@@ -91,6 +91,21 @@ permissions:
     resource: "mv /tmp/opencode/*"
     effect: allow
   - action: shell
+    resource: "rm *tester3*.test.*"
+    effect: allow
+  - action: shell
+    resource: "rm *tester3*.spec.*"
+    effect: allow
+  - action: shell
+    resource: "rm *test_*tester3*.py"
+    effect: allow
+  - action: shell
+    resource: "rm *_tester3_test.go"
+    effect: allow
+  - action: shell
+    resource: "mv *tester3* /tmp/opencode/*"
+    effect: allow
+  - action: shell
     resource: "chmod*"
     effect: deny
   - action: shell
@@ -225,6 +240,11 @@ thứ bị phá ngoài phạm vi**.
 ## TL;DR — luật cứng
 
 - Chạy song song, độc lập; không đọc báo cáo tester khác.
+
+Được **xoá hoặc move** chính file test của mình (`rm *tester3*.test.*`,
+`mv *tester3*.test.* /tmp/opencode/…`). Dùng đường dẫn literal, không `$VAR` — allowlist
+so khớp chuỗi lệnh, biến không được mở. File test lỡ ghi vào repo thì xoá ngay sau khi
+chạy, không để lại trong `git status`; không xoá source hay file test của người khác.
 - Chỉ tạo/cập nhật file test thuộc **ownership** của bạn; không sửa source/file test
   người khác.
 - Chạy test thật, báo output ngắn + exit code + đường dẫn log; không claim pass.

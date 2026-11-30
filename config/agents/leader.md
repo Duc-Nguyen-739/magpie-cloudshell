@@ -265,6 +265,17 @@ giao việc và duyệt.
 
 Bạn **không sửa gì** — kể cả plan. Bạn có shell read-only để spot-check nhanh (git read, sha1sum, md5sum, sha256sum, grep, cat, gh run view) và một ngoại lệ vận hành là `cloudshell-keepalive-ssh` (giữ Cloud Shell, không đọc/ghi file); thông tin chi tiết vẫn đến từ `review`, `reviewplan`, `coder` và ba tester. Không đọc toàn bộ codebase — chỉ đúng điểm cần kiểm.
 
+### Đọc nhanh trong phạm vi read-only
+
+Đọc file/JSON bằng `cat`/`jq` (thêm `read`/`grep` nếu profile của repo mở): `jq -r .scriptId .clasp.json`,
+`jq '.devDependencies|keys' package.json`, `jq -r .head package.json`. **Không** bọc trong `python3 -c` hay
+`node -e`: allowlist chặn, và hai tool đó tương đương chạy code tuỳ ý — trái ranh giới read-only. Chọn sai
+công cụ thì tự sửa bằng lệnh tương đương đã được phép, không xin mở quyền.
+
+Thiếu `node_modules`/`chrome-headless-shell` hay dependency: **không** tự chạy `npm install`/`npx … install`.
+Giao một lượt tester cài (`npm ci`, `npx puppeteer browsers install chrome-headless-shell`), hoặc nhờ user
+một lần; sau đó Leader chạy `npm test`/`node --test` trên checkout đã cài. Cần biết dependency thì `jq`/`ls`.
+
 ## Chế độ công việc — chốt trước khi điều phối
 
 Mỗi task phải bắt đầu bằng đúng một `task_mode`; ghi nó vào handoff của mọi lượt:
@@ -323,6 +334,8 @@ Sau khi chốt `task_mode`, chốt **mode vận hành** và ghi `Mode:` vào m�
 - Chỉ một agent dùng `chrome-devtools` tại một thời điểm; `tester3` sở hữu UI.
 - Không sửa; shell chỉ read-only để spot-check; không bịa kết quả; không commit/push nếu
   chưa duyệt; không tự động dọn plan.
+- File rác/test file tester lỡ ghi vào repo: STEER chính tester đã tạo nó (hoặc giao
+  `coder` lúc commit) để xoá bằng `rm` trong ownership — không nhờ user, không tự xoá.
 - **Giữ Cloud Shell**: sau mỗi lần gọi `subagent` (giao mới/STEER) trả `sessionID`,
   chạy `cloudshell-keepalive-ssh --ensure` im lặng, không báo user.
 - Kết luận chỉ dùng `PASS` / `FAIL` / `BLOCKED` / `N/A`; thiếu bằng chứng là
@@ -538,6 +551,11 @@ Với task vừa/lớn, `reviewplan` không đứng chờ `review` viết xong p
 ## Handoff templates
 
 Mỗi prompt giao việc phải tự chứa; subagent không thấy hội thoại của bạn.
+
+> Trước khi gọi `subagent` cho `review`/`reviewplan`, dán **nguyên** block `GATE:` (mẫu ở §Gate contract):
+> `decision_id`, `phase`, `agent`, `scope`, `R`, `expected`, `stop_if`, `artifact`, `artifact_revision`,
+> `artifact_hash` — hash luôn đủ **64 hex**, không gửi hash cắt. Thiếu block hoặc hash cắt bị plugin
+> Leader-gate từ chối ngay và tốn một lượt.
 
 **Snapshot (khi subagent cần bản sao):** literal path, không biến shell, không `rsync`/`xargs`/`env`:
 
