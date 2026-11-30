@@ -410,7 +410,7 @@ magpie group set leader levels=low,high,max classifier=opencode-zen/jev-1.13-fre
 
 Các group còn lại giữ như [`groups.md`](groups.md). Trỏ agent:
 `magpie opencode group/leader`, `magpie openchamber group/leader`,
-`magpie opencode small default` (small model để mặc định).
+`magpie opencode small magpie/group/free` (tác vụ phụ → group/free).
 
 ## Kiểm tra
 
@@ -421,7 +421,7 @@ magpie group reviewplan
 magpie group leader
 
 grep -H '^model:' ~/.config/opencode/agents/{leader,review,reviewplan,coder,tester,tester2,tester3}.md
-magpie opencode            # magpie/group/leader, small —
+magpie opencode            # magpie/group/leader, small magpie/group/free
 magpie openchamber         # magpie/group/leader, defaultAgent leader
 
 python3 scripts/check-agents.py

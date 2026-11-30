@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # setup-agents.sh — trỏ các agent đang cài vào group đúng: OpenCode → group/leader
 # (lùi về group/main nếu máy chưa có leader), OpenChamber → group/leader.
-# Small model của OpenCode để mặc định (không ghim model riêng).
+# Small model của OpenCode (title/tóm tắt) trỏ group/free khi máy có group đó
+# (group/compress nếu chưa có free); máy chưa có cả hai thì để mặc định.
 #
 #   bash scripts/setup-agents.sh
 #   bash scripts/setup-agents.sh --dry-run
@@ -47,8 +48,16 @@ if have_agent "OpenCode"; then
   say "OpenCode → $oc_group"
   run magpie opencode "$oc_group" && ok "OpenCode xong"
 
-  # Small model: để OpenCode tự chọn (máy hiện tại không ghim model riêng).
-  if magpie opencode small 2>/dev/null | grep -q 'magpie/'; then
+  # Small model: tác vụ phụ (title, tóm tắt) trỏ group/free (bản sao của
+  # group/compress) — nơi người dùng tự quản ladder model. Máy chưa có free thì
+  # dùng group/compress; chưa có cả hai thì để OpenCode tự chọn.
+  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
+    say "OpenCode small → group/free"
+    run magpie opencode small magpie/group/free && ok "small model → group/free"
+  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
+    say "OpenCode small → group/compress"
+    run magpie opencode small magpie/group/compress && ok "small model → group/compress"
+  elif magpie opencode small 2>/dev/null | grep -q 'magpie/'; then
     say "OpenCode small → mặc định"
     run magpie opencode small default && ok "small model về mặc định"
   fi

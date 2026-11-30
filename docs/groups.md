@@ -1,4 +1,4 @@
-# Routing group — tám group mẫu + group/compress
+# Routing group — tám group mẫu + group/compress + group/free
 
 Group là nhiều model mà agent chọn như **một**. OpenCode và OpenChamber trỏ vào
 `group/leader`; gateway quyết định model nào trả lời từng lượt, và tự chuyển model kế
@@ -15,6 +15,7 @@ ba tester mở levels `low,high,max`; `review`/`reviewplan` mở
 `none,low,high,max` (FreePi không expose mức reasoning nhưng magpie vẫn mở levels khi
 đặt `effort=auto`). `group/compress` là group riêng của billion-context, do người dùng
 tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
+`group/free` là bản sao của nó, dùng cho small model (title, tóm tắt).
 
 ### `group/main` — chat thường ngày (ví dụ)
 
@@ -137,6 +138,12 @@ magpie group add "compress" \
 `levels` của group này do magpie tự suy từ các model, không phải tay đặt — đừng cố ghim
 levels cho nó. Config billion-context chỉ trỏ `magpie/group/compress`; xem
 [`billion-context.md`](billion-context.md).
+
+### `group/free` — bản sao của `group/compress` cho tác vụ phụ
+
+Cũng do **người dùng tự tạo**. Tạo bằng `magpie group copy compress Free`: cùng ladder,
+`routing=rotate`, `stays=off`. OpenCode và OpenChamber trỏ small model (title, tóm tắt)
+vào `magpie/group/free`, nên sửa ladder ở đây không ảnh hưởng việc nén.
 
 ### Provider đang tắt
 

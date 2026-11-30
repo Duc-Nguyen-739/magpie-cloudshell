@@ -72,10 +72,14 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người dùng đã sửa.
   Muốn reset: `magpie group rm <id>` rồi chạy lại script.
 - Group dùng cho nén của billion-context là `group/compress` (do người dùng tự tạo,
-  `routing=rotate`, `stays=off`), không phải `group/free` cũ. Trên máy tham chiếu:
+  `routing=rotate`, `stays=off`). `group/free` là **bản sao mới** của `group/compress`
+  (cùng ladder, routing, stays), dùng cho tác vụ phụ (small model: title, tóm tắt);
+  nó không phải `group/free` cũ đã đổi tên thành compress. Trên máy tham chiếu:
   `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` →
   `openrouter/particle-ai/particle-1:free` → `kilo/particle-ai/particle-1:free` →
-  `workbuddy-ai/hy4flash-free`; config chỉ trỏ `magpie/group/compress`.
+  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `workbuddy-ai/hy4flash-free` →
+  `opencode-zen-free/deepseek-v4.1-flash-free`; config nén chỉ trỏ
+  `magpie/group/compress`.
 - Ladder dưới đây là **ví dụ** trong repo, không phải bản sao group đang chạy trên
   máy tham chiếu. Máy tham chiếu hiện **tắt `group/main`** (`disabled` trong
   `providers.json`); OpenCode và OpenChamber đều trỏ `group/leader`.
@@ -117,7 +121,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   đó có `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`, `xingchi/…`):
   OpenCode V2 hỏi thẳng
   `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
-  `opencode.json`. `model: magpie/group/leader`, small model để mặc định (không ghim).
+  `opencode.json`. `model: magpie/group/leader`, small model trỏ
+  `magpie/group/free` (tác vụ phụ: title, tóm tắt — người dùng tự quản ladder ở đó).
   OpenChamber đặt
   `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`
   trong `~/.config/openchamber/settings.json`; agent `leader` + 6 subagent `review`,
@@ -139,6 +144,12 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `scripts/plan-hash.py` vào `~/.config/opencode/scripts/`; dự án dùng GATE
   `artifact_hash` cần có helper này trong `scripts/` của project (hoặc gọi thẳng
   đường dẫn đã cài).
+- Agent riêng cho từng repo: bảy profile cũng cài được vào `<repo>/.opencode/agents/`
+  bằng `bash scripts/setup-project-agents.sh <repo>` (thêm `--sync` để cập nhật file
+  đã có, `--dry-run` để xem trước, `--no-model-check` để giữ nguyên model). Model
+  **do người dùng chọn** trong dòng `model:` của từng file; script chỉ lùi về
+  `magpie/group/leader` khi máy thiếu group/model đã ghi. Không cần biết trước repo
+  tên gì — chạy trong bất kỳ repo nào. Đừng commit `.opencode/agents/backups/`.
 - Skill: agent **chỉ** nạp skill của repo đang làm (các thư mục trong `skills/` khai
   báo ở `opencode.json`) cộng hai skill môi trường `opencode`, `report`. **Cấm** nạp
   skill từ thư viện magpie (`magpie-skills`, `banner-design`, `brand`, `design`,
@@ -296,12 +307,12 @@ bash scripts/finish.sh # từ repo
 Kiểm tra:
 
 ```sh
-magpie groups           # 8 group mẫu (+ group/compress nếu người dùng đã tạo)
+magpie groups           # 8 group mẫu (+ group/compress, group/free nếu người dùng đã tạo)
 magpie group main       # ladder ví dụ; model do người dùng chọn
 magpie group leader     # ladder ví dụ; OpenCode + OpenChamber dùng
 magpie group review     # classifier jev, levels high/max
 magpie group reviewplan # classifier jev, levels high/max
-magpie opencode         # model: magpie/group/leader · small —
+magpie opencode         # model: magpie/group/leader · small magpie/group/free
 magpie openchamber      # model: magpie/group/leader · variant max
 ```
 

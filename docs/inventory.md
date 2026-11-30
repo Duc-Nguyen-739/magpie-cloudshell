@@ -141,7 +141,7 @@ gom cùng model từ nhiều provider; `auto-beam-free` đã bị ẩn.
 
 | Agent | Model | File magpie sửa |
 |---|---|---|
-| OpenCode | `magpie/group/leader`; small model **không ghim** (`—`) | `~/.config/opencode/opencode.jsonc` |
+| OpenCode | `magpie/group/leader`; small model `magpie/group/free` | `~/.config/opencode/opencode.jsonc` |
 | OpenChamber | `magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader` | `~/.config/openchamber/settings.json` |
 | Gemini CLI | (auth google, không đặt model) | `~/.gemini/settings.json` |
 | Antigravity CLI | — | `~/.gemini/antigravity-cli/settings.json` |
@@ -152,7 +152,7 @@ gom cùng model từ nhiều provider; `auto-beam-free` đã bị ẩn.
 - Provider `magpie`: `baseURL: http://127.0.0.1:3425/v1`, `apiKey: magpie` (chuỗi giả).
   OpenCode V2 hỏi `/v1/models` và thấy **95 model** = 8 `group/*` + 87 model lẻ.
   File hiện tại không có khoá `models`.
-- `model: magpie/group/leader`; small model để trống.
+- `model: magpie/group/leader`; small model `magpie/group/free` (`agents.title.model`).
 - `compaction.auto: false` (billion-context tự nén).
 - `disabled_providers`: `pendraa`, `kenari`, `kira`, `tokenharbor`, `tokenhabor`,
   `openrouter`, `kiro`, `amdradeon`, `dsh`. Các provider gọi thẳng còn khai báo:
@@ -243,7 +243,7 @@ reasoning `none,minimal,low,medium,high,xhigh,max` cho cả bảy provider.
 ~/.config/magpie/library/               skill dùng chung
 ~/.local/state/magpie/headless.log      log supervisor
 ~/.config/opencode/opencode.jsonc       OpenCode config (magpie ghi)
-~/.config/opencode/agents/              leader.md + 6 subagent
+~/.config/opencode/agents/              leader.md + 6 subagent (toàn máy; bản riêng repo ở <repo>/.opencode/agents/)
 ~/.config/openchamber/settings.json     OpenChamber (defaultModel/Variant/Agent)
 ~/.config/billion-context/billion-context.json  config nén
 ~/.npm-global/lib/node_modules/@openchamber/web

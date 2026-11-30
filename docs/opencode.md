@@ -63,7 +63,15 @@ magpie để mọi agent dùng chung — xem `docs/providers.md` mục "Thêm re
 
 ## Agent tự viết (leader + 6 subagent)
 
-`~/.config/opencode/agents/` chứa bảy agent, mỗi file có frontmatter chọn model:
+Bảy agent có thể nằm ở **một trong hai chỗ**:
+
+- `~/.config/opencode/agents/` — toàn máy, mọi repo thấy (do `bootstrap.sh` /
+  `scripts/setup-opencode.sh` cài).
+- `<repo>/.opencode/agents/` — riêng một repo, commit theo repo được. Cài bằng
+  `bash scripts/setup-project-agents.sh <đường-dẫn-repo>` (thêm `--sync` để cập nhật,
+  `--dry-run` để xem trước). Script chỉ cài 7 file `.md`, không đụng group/MCP/plugin.
+
+Mỗi file có frontmatter chọn model:
 
 | File | Vai trò | Model |
 |---|---|---|
@@ -79,6 +87,12 @@ magpie để mọi agent dùng chung — xem `docs/providers.md` mục "Thêm re
 `magpie/group/leader`** nếu máy chưa có group/model đó. Muốn cập nhật cả file đã có:
 `bash scripts/setup-opencode.sh --sync --no-mcp` — backup, giữ dòng `model:` cục bộ,
 ghi atomic từng file, không đụng group/MCP. Sửa model bằng cách sửa dòng `model:`.
+
+Bản trong repo dùng cùng logic nhưng ghi vào `<repo>/.opencode/agents/`:
+`bash scripts/setup-project-agents.sh <repo> [--sync|--dry-run|--no-model-check]`.
+Model **không bị ghim** — chọn group/model riêng cho từng máy; máy thiếu group/model
+thì lùi về `group/leader`, hoặc giữ nguyên bằng `--no-model-check`. Đừng commit
+`.opencode/agents/backups/`.
 
 Leader chỉ được gọi `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3`;
 các subagent đặt `permissions: subagent resource:"*" effect: deny` — không được tự gọi
@@ -199,6 +213,6 @@ Trong OpenCode: `/models` phải thấy `magpie/group/leader` và các model `ma
 | Model không có trong `/models` | magpie chưa ghi lại config | `magpie opencode group/leader` |
 | Đổi model mà agent không đổi | agent đọc model lúc khởi động | mở phiên mới / restart OpenCode |
 | Subagent lỗi "model not found" | group riêng chưa có | chạy `bash scripts/setup-groups.sh`, rồi mở phiên mới |
-| Title/tóm tắt chậm hoặc lỗi | small model để mặc định, dùng chính group/leader | ghim model nhanh: `magpie opencode small magpie/workbuddy-ai/hy4flash-free` |
+| Title/tóm tắt chậm hoặc lỗi | small model trỏ `group/free` (rotate nhiều model) | đổi ladder của `group/free`, hoặc ghim model nhanh: `magpie opencode small magpie/workbuddy-ai/hy4flash-free` |
 
 Tài liệu OpenCode V2: <https://opencode.ai/v2/docs/>

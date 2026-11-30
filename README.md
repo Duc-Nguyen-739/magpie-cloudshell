@@ -68,7 +68,7 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | 14 plugin provider | `~/.config/magpie/plugins/` | AutoClaw, WorkBuddy, OpenCode Zen Free (+ `opencode-zen-freex`), Kiro, Cline, agnes, FreePi, FreePi2, FreePi3, FreePi4, FreePi5, FreePi6, FreePi7 |
 | OpenCode v2 | `~/.opencode/bin/opencode` | agent code trong terminal |
 | OpenChamber | `~/.npm-global/bin/openchamber` | web UI cho OpenCode (cổng 3000) |
-| 7 agent | `~/.config/opencode/agents/` | `leader` + `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` |
+| 7 agent | `~/.config/opencode/agents/` (toàn máy) hoặc `<repo>/.opencode/agents/` (riêng repo) | `leader` + `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` |
 | skill thư viện | `~/.config/magpie/library/skills/` | 7 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
 | dữ liệu magpie | `~/.config/magpie/` (600) | provider, group, auth, web-key |
@@ -229,6 +229,26 @@ Sau khi đăng nhập thêm provider, `finish.sh` chỉ áp lại giá/context/o
 còn thiếu; muốn thêm model vào group đã có thì chạy
 `magpie group set <id> models+=<provider/model>`.
 
+### Cài 7 agent riêng cho một repo
+
+`bootstrap.sh` cài 7 agent **toàn máy** vào `~/.config/opencode/agents/`. Muốn repo tự
+mang agent (commit theo repo, máy khác clone về là có), cài vào `.opencode/agents/` của
+chính repo đó:
+
+```sh
+cd /đường/dẫn/repo-cua-ban
+bash /đường/dẫn/magpie-cloudshell/scripts/setup-project-agents.sh .
+```
+
+- Mặc định chỉ thêm file còn thiếu; `--sync` mới ghi đè file đã có (backup trong
+  `.opencode/agents/backups/`), `--dry-run` chỉ in việc sẽ làm.
+- **Model do bạn chọn**: sửa dòng `model:` trong `.opencode/agents/*.md` theo group/model
+  máy đang có. Khi máy chưa có group/model đó, script tự lùi về `magpie/group/leader`;
+  bỏ bước kiểm tra bằng `--no-model-check`.
+- Không cần biết repo tên gì — chạy trong bất kỳ repo nào, đường dẫn do bạn truyền.
+- `.opencode/agents/` nằm trong repo: thêm `backups/` vào `.gitignore` nếu commit.
+- Mở OpenCode/OpenChamber **trong repo đó** để nhận agent.
+
 ## Giá và input/output của model
 
 `scripts/setup-model-settings.sh` chạy tự động trong `finish.sh` (và `bootstrap.sh`),
@@ -290,7 +310,8 @@ scripts/
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)
   install-openchamber.sh    @openchamber/web vào ~/.npm-global
-  setup-opencode.sh         agent leader + 6 subagent (không cài skill; --sync để cập nhật có backup)
+  setup-opencode.sh         agent leader + 6 subagent toàn máy (không cài skill; --sync để cập nhật có backup)
+  setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run)
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)
@@ -303,7 +324,7 @@ scripts/
   agnes-login.mjs           server của trang đó
   login.sh                  trạng thái + đăng nhập từng provider
   setup-groups.sh           tám group mẫu: main, leader, review, reviewplan, coder, tester, tester-2, tester-3
-  setup-agents.sh           OpenCode + OpenChamber → group/leader; small model mặc định
+  setup-agents.sh           OpenCode + OpenChamber → group/leader; small model → group/free
   finish.sh                 settings + model-settings + groups + agents + doctor
   doctor.sh                 kiểm tra sức khoẻ toàn bộ
   magpie-headless*          supervisor không cần systemd
