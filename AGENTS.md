@@ -198,7 +198,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   [`config/billion-context.json`](config/billion-context.json), cài bằng
   `scripts/setup-billion-context.sh`; config chạy ở
   `~/.config/billion-context/billion-context.json`, sửa xong phải
-  `curl -X POST 127.0.0.1:18787/__bili/config/reload`; xem
+  `curl -X POST 127.0.0.1:18788/__bili/config/reload` (0.1.218 tự sinh proxy trên
+  18788; 18787 chỉ là lane chạy tay của bản cũ); xem
   [`docs/billion-context.md`](docs/billion-context.md). Target nén là
   `magpie/group/compress`; group/model do người dùng tự tạo.
 - Đích chính xác của cấu hình: [`docs/inventory.md`](docs/inventory.md).

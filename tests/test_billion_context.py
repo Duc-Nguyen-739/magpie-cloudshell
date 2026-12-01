@@ -29,19 +29,42 @@ class BillionContextConfigTests(unittest.TestCase):
         self.assertEqual(ext["budget"]["totalTimeoutMs"], 600000)
         self.assertEqual(ext["budget"]["maxSummaryBytes"], 131072)
 
-    def test_leader_keeps_long_memory(self) -> None:
+    def test_leader_profile_fits_freepi_byte_limit(self) -> None:
         leader = self.models["group/leader"]["compress"]
-        self.assertEqual(leader["preserveRecentTokens"], 160000)
-        self.assertEqual(leader["preserveRecentMessages"], 24)
-        self.assertEqual(leader["maxSummaryLength"], 60000)
-        self.assertEqual(leader["maxContextLimit"], "48%")
+        self.assertEqual(leader["nudgeGrowthTokens"], 30000)
+        self.assertEqual(leader["preserveRecentTokens"], 40000)
+        self.assertEqual(leader["preserveRecentMessages"], 8)
+        self.assertEqual(leader["maxSummaryLength"], 30000)
+        self.assertEqual(leader["maxContextLimit"], "18%")
+
+    def test_every_gateway_model_folds_at_18_percent(self) -> None:
+        # 18% của cửa sổ 1M là ~183k token: kể cả văn xuôi tiếng Việt dày
+        # (6,5 byte/token) cũng chỉ ~1,2 MB, dưới trần 1,5 MB của FreePi.
+        for name, entry in self.models.items():
+            compress = (entry or {}).get("compress") or {}
+            self.assertEqual(compress.get("maxContextLimit"), "18%", name)
+
+    def test_new_session_models_have_entries(self) -> None:
+        # Trước 01/12 bốn model này không có entry nên rơi về mặc định 75%
+        # (~750k token ≈ 2,5 MB) — đúng lỗi 413 của FreePi.
+        for name in (
+            "group/main",
+            "group/free",
+            "workbuddy-ai/glm-5.4",
+            "workbuddy-ai/hy4flash-free",
+        ):
+            self.assertIn(name, self.models, name)
+
+    def test_byte_guards(self) -> None:
+        self.assertEqual(self.data["network"]["httpOutboundBytes"], 1300000)
+        self.assertEqual(self.data["storage"]["jsonWriter"], "on")
 
     def test_review_protects_recent_reads(self) -> None:
         for name in ("group/review", "group/reviewplan"):
             compress = self.models[name]["compress"]
             self.assertEqual(compress["neverPreserveRecentTools"], [])
             self.assertEqual(compress["preserveRecentTools"], ["bash"])
-            self.assertEqual(compress["maxContextLimit"], "20%")
+            self.assertEqual(compress["maxContextLimit"], "18%")
             self.assertEqual(compress["preserveRecentTokens"], 32000)
 
     def test_compress_provider_output_is_large_enough(self) -> None:

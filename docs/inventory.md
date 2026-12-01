@@ -28,7 +28,7 @@ người/agent cài lại máy khác biết đích cần đạt tới. Số li�
 | 3425 | magpie gateway | `127.0.0.1` | mọi agent trỏ vào đây |
 | 3430 | magpie web UI | `0.0.0.0` | cần `?k=<web-key>`; Cloud Shell xem qua `https://3430-$WEB_HOST/` |
 | 3000 | OpenChamber | `127.0.0.1` | UI code; gọi OpenCode service |
-| 18787 | billion-context proxy | `127.0.0.1` | `/__bili/` để xem config; reload bằng POST |
+| 18788 | billion-context proxy | `127.0.0.1` | 0.1.218 tự sinh khi mở phiên; `/__bili/` để xem config; reload bằng POST (18787 chỉ là lane chạy tay của bản cũ) |
 
 Tiến trình: một supervisor (`magpie-headless`, vòng lặp bash) chạy `magpie serve
 --web=0.0.0.0:3430`; OpenCode service do OpenChamber/CLI tự bật.
@@ -40,7 +40,7 @@ Tiến trình: một supervisor (`magpie-headless`, vòng lặp bash) chạy `ma
 | magpie | 0.1.4851 | `~/.local/bin/magpie` | bản terminal (`MAGPIE_CLI=1`) |
 | OpenCode | v2.4.1 | `~/.opencode/bin/opencode` | cài bằng script curl |
 | OpenChamber | 2.8.0 | `~/.npm-global/bin/openchamber` | npm global, `@openchamber/web` |
-| billion-context | 0.1.216 | `~/.local/lib/node_modules/billion-context` | plugin shim trong `~/.config/opencode/plugins/billion-context` |
+| billion-context | 0.1.218 | `~/.local/lib/node_modules/billion-context` | plugin shim trong `~/.config/opencode/plugins/billion-context` |
 | bun (cho plugin) | 1.4.4 | `~/.cache/magpie/bun/` | magpie tự tải khi cần plugin |
 
 Lệnh tiện dụng tự viết trong `~/.local/bin`:

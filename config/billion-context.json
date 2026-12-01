@@ -23,11 +23,11 @@
       "models": {
         "group/leader": {
           "compress": {
-            "nudgeGrowthTokens": 100000,
-            "preserveRecentTokens": 160000,
-            "preserveRecentMessages": 24,
-            "maxSummaryLength": 60000,
-            "maxContextLimit": "48%"
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
           }
         },
         "group/review": {
@@ -35,7 +35,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000,
             "neverPreserveRecentTools": [],
             "preserveRecentTools": [
@@ -48,7 +48,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000,
             "neverPreserveRecentTools": [],
             "preserveRecentTools": [
@@ -61,7 +61,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -70,7 +70,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -79,7 +79,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -88,26 +88,26 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
         "workbuddy-ai/deepseek-v4.1-flash-sg": {
           "compress": {
-            "nudgeGrowthTokens": 100000,
-            "preserveRecentTokens": 160000,
-            "preserveRecentMessages": 24,
-            "maxSummaryLength": 60000,
-            "maxContextLimit": "48%"
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
           }
         },
         "xingchi/gpt-6.1-sol": {
           "compress": {
-            "nudgeGrowthTokens": 100000,
-            "preserveRecentTokens": 160000,
-            "preserveRecentMessages": 24,
-            "maxSummaryLength": 60000,
-            "maxContextLimit": "48%"
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
           }
         },
         "freepi4/deepseek-v4.1-flash": {
@@ -115,7 +115,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000,
             "neverPreserveRecentTools": [],
             "preserveRecentTools": [
@@ -128,7 +128,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000,
             "neverPreserveRecentTools": [],
             "preserveRecentTools": [
@@ -141,7 +141,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -150,7 +150,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -159,7 +159,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -168,7 +168,7 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 32000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "20%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
@@ -177,16 +177,53 @@
             "nudgeGrowthTokens": 40000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 6,
-            "maxContextLimit": "22%",
+            "maxContextLimit": "18%",
             "maxSummaryLength": 30000
           }
         },
         "freepi7/deepseek-v4.1-flash": {
           "compress": {
-            "nudgeGrowthTokens": 40000,
+            "nudgeGrowthTokens": 30000,
             "preserveRecentTokens": 40000,
-            "preserveRecentMessages": 6,
-            "maxContextLimit": "22%"
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
+          }
+        },
+        "group/main": {
+          "compress": {
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
+          }
+        },
+        "group/free": {
+          "compress": {
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
+          }
+        },
+        "workbuddy-ai/hy4flash-free": {
+          "compress": {
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
+          }
+        },
+        "workbuddy-ai/glm-5.4": {
+          "compress": {
+            "nudgeGrowthTokens": 30000,
+            "preserveRecentTokens": 40000,
+            "preserveRecentMessages": 8,
+            "maxSummaryLength": 30000,
+            "maxContextLimit": "18%"
           }
         }
       }
@@ -212,5 +249,11 @@
         "maxSummaryBytes": 131072
       }
     }
+  },
+  "network": {
+    "httpOutboundBytes": 1300000
+  },
+  "storage": {
+    "jsonWriter": "on"
   }
 }

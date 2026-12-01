@@ -35,7 +35,7 @@ run() {
   if [ "$DRY" = 1 ]; then printf '  \033[2m[dry-run]\033[0m %s\n' "$*" >&2; else "$@"; fi
 }
 
-BILI_VERSION="${BILI_VERSION:-0.1.216}"
+BILI_VERSION="${BILI_VERSION:-0.1.218}"
 PREFIX="${BILI_PREFIX:-$HOME/.local}"
 BILI_ROOT="$PREFIX/lib/node_modules/billion-context"
 CONFIG_DIR="$HOME/.config/billion-context"
@@ -132,43 +132,70 @@ else
   warn "chưa có $OC_CONFIG — cài OpenCode trước rồi chạy lại"
 fi
 
+# ---------------------------------------------------------------- port
+# 0.1.218: plugin tự sinh proxy trên 18788 mỗi khi mở phiên; 18787 chỉ còn là
+# lane chạy tay của bản cũ. Dò 18788 trước, rồi 18787, mặc định 18788.
+BILI_PORT="${BILI_PORT:-}"
+if [ -z "$BILI_PORT" ]; then
+  for p in 18788 18787; do
+    if curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:$p/__bili/" 2>/dev/null; then
+      BILI_PORT="$p"; break
+    fi
+  done
+fi
+[ -n "$BILI_PORT" ] || BILI_PORT=18788
+say "proxy: 127.0.0.1:$BILI_PORT"
+
 # ---------------------------------------------------------------- credential
 if [ -f "$CRED" ]; then
   ok "đã có credential file (không đọc/in nội dung)"
 else
-  warn "chưa có credential 'magpie' — mở http://127.0.0.1:18787/__bili/ → Settings → Credentials → thêm tên 'magpie'"
+  warn "chưa có credential 'magpie' — mở http://127.0.0.1:$BILI_PORT/__bili/ → Settings → Credentials → thêm tên 'magpie'"
 fi
 
 # ---------------------------------------------------------------- proxy
-if curl -fsS -o /dev/null --max-time 2 http://127.0.0.1:18787/__bili/ 2>/dev/null; then
+if curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:$BILI_PORT/__bili/" 2>/dev/null; then
   if [ "$DRY" = 1 ]; then
     say "[dry-run] POST /__bili/config/reload"
-  elif curl -fsS -X POST --max-time 10 http://127.0.0.1:18787/__bili/config/reload >/dev/null; then
+  elif curl -fsS -X POST --max-time 10 "http://127.0.0.1:$BILI_PORT/__bili/config/reload" >/dev/null; then
     ok "đã reload config"
   else
     warn "reload thất bại — xem ~/.local/state/billion-context/bili.log"
   fi
 else
   if [ "$START" = 1 ]; then
-    say "bật proxy 127.0.0.1:18787…"
+    say "bật proxy 127.0.0.1:$BILI_PORT…"
     run mkdir -p "$HOME/.local/state/billion-context"
     if [ "$DRY" != 1 ]; then
-      nohup "$PREFIX/bin/bili" start --host 127.0.0.1 --port 18787 \
+      nohup "$PREFIX/bin/bili" start --host 127.0.0.1 --port "$BILI_PORT" \
         >>"$HOME/.local/state/billion-context/bili.log" 2>&1 &
       sleep 2
-      if curl -fsS -o /dev/null --max-time 2 http://127.0.0.1:18787/__bili/ 2>/dev/null; then
+      if curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:$BILI_PORT/__bili/" 2>/dev/null; then
         ok "proxy đã chạy"
       else
         warn "proxy chưa trả lời — xem ~/.local/state/billion-context/bili.log"
       fi
     fi
   else
-    say "proxy chưa chạy. Bật bằng:"
-    say "  $PREFIX/bin/bili start --host 127.0.0.1 --port 18787"
+    say "proxy chưa chạy. Bật bằng một trong hai:"
+    say "  mở một phiên OpenCode (0.1.218 tự bật proxy trên $BILI_PORT)"
+    say "  $PREFIX/bin/bili start --host 127.0.0.1 --port $BILI_PORT"
     say "hoặc chạy lại script với --start"
   fi
 fi
 
+# ---------------------------------------------------------------- target group
+# Config trỏ external summary vào magpie/group/compress; thiếu group thì chain
+# bị tắt lúc chạy (chỉ cảnh báo, không lỗi) và model tự viết summary.
+if command -v magpie >/dev/null 2>&1; then
+  if magpie group compress >/dev/null 2>&1; then
+    ok "đã có group/compress (target của external summary)"
+  else
+    warn "chưa có group/compress — external summary sẽ bị tắt; tạo group (routing=rotate, stays=off) rồi thêm model, xem docs/billion-context.md"
+  fi
+else
+  warn "chưa có magpie trên PATH — bỏ qua kiểm tra group/compress"
+fi
+
 say ""
-say "group/compress: tự tạo group (routing=rotate, stays=off) và thêm model; config chỉ trỏ target."
 ok "xong. Mở phiên OpenCode mới để plugin nạp."
