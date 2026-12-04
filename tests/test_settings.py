@@ -21,7 +21,9 @@ class ModelSettingsTests(unittest.TestCase):
     def test_input_output_and_efforts_are_pinned(self) -> None:
         self.assertIn("FREEPI_CONTEXT=1048576", self.script)
         self.assertIn("FREEPI_OUTPUT=32768", self.script)
-        self.assertIn("FREEPI_EFFORTS=none,minimal,low,medium,high,xhigh,max", self.script)
+        self.assertIn("FREEPI_EFFORTS=low,high,max", self.script)
+        self.assertIn("FREEPI_EFFORT_OVERRIDE=low,medium,high,max", self.script)
+        self.assertIn("--reasoning-override", self.script)
         self.assertIn("--context", self.script)
         self.assertIn("--output", self.script)
         self.assertIn("--vision on", self.script)

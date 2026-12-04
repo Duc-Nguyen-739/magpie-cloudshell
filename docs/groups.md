@@ -12,8 +12,8 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 Tám group mẫu. Tất cả dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`, **không group nào có rule**. `main`/`leader`/`coder` và
 ba tester mở levels `low,high,max`; `review`/`reviewplan` mở
-`none,low,high,max` (FreePi không expose mức reasoning nhưng magpie vẫn mở levels khi
-đặt `effort=auto`). `group/compress` là group riêng của billion-context, do người dùng
+`none,low,high,max` (FreePi expose `low,high,max`; magpie vẫn mở levels khi đặt
+`effort=auto`). `group/compress` là group riêng của billion-context, do người dùng
 tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
 `group/free` là bản sao của nó, dùng cho small model (title, tóm tắt).
 
@@ -46,8 +46,8 @@ magpie group set leader levels=low,high,max classifier=opencode-zen/jev-1.13-fre
 ### `group/review` — khảo sát codebase và viết plan
 
 `stays=turn` để sau này thêm bậc failover mà không phải đổi kiểu giữ hội thoại.
-Levels `none,low,high,max` (magpie mở levels khi đặt `effort=auto`; FreePi không
-expose mức reasoning nhưng vẫn ghim `:high`), classifier
+Levels `none,low,high,max` (magpie mở levels khi đặt `effort=auto`; FreePi expose
+`low,high,max` nhưng vẫn ghim `:high`), classifier
 `opencode-zen/jev-1.13-free` + `effort=auto` như các group khác.
 
 ```sh

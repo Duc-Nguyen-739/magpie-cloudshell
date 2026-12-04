@@ -352,8 +352,8 @@ magpie group reviewplan
 - `routing=order`, `stays=turn`; máy tham chiếu: `review` dùng
   `freepi4/deepseek-v4.1-flash:high`, `reviewplan` dùng
   `freepi/deepseek-v4.1-flash:high`.
-- Levels `high,max` (magpie mở levels khi đặt `effort=auto`; FreePi không expose mức
-  reasoning nhưng vẫn ghim `:high`), classifier `opencode-zen/jev-1.13-free`,
+- Levels `high,max` (magpie mở levels khi đặt `effort=auto`; FreePi expose
+  `low,high,max` nhưng vẫn ghim `:high`), classifier `opencode-zen/jev-1.13-free`,
   `effort=auto`.
 - Thêm bậc bằng `magpie group set review models+=<provider/model>`.
 - `scripts/setup-groups.sh` **chỉ tạo khi thiếu**; `finish.sh` không dùng `--force`,

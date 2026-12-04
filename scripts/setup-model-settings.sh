@@ -67,7 +67,11 @@ FREEPI_IDS=(freepi freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
 FREEPI_MODEL=deepseek-v4.1-flash
 FREEPI_CONTEXT=1048576
 FREEPI_OUTPUT=32768
-FREEPI_EFFORTS=none,minimal,low,medium,high,xhigh,max
+# Catalog FreePi chỉ khai low/medium/high, nên `max` bị lọc mất nếu chỉ đặt
+# `--reasoning`. `--reasoning-override` khai lại danh sách model hỗ trợ để giữ
+# `max`; sau đó `--reasoning` mới thu hẹp được còn low/high/max.
+FREEPI_EFFORT_OVERRIDE=low,medium,high,max
+FREEPI_EFFORTS=low,high,max
 
 # Provider FreePi: một request một lúc mỗi tài khoản, queue 32, không giới hạn RPM.
 # `freepi` có hai entry tài khoản trong providers.json nên đặt theo từng account id;
@@ -112,9 +116,10 @@ for id in "${FREEPI_IDS[@]}"; do
     warn "bỏ qua $m — provider chưa đăng nhập hoặc chưa expose model"
     continue
   fi
-  if run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
-       --vision on --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
-    ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision on · efforts 7 mức"
+  if run magpie model spec "$m" --reasoning-override "$FREEPI_EFFORT_OVERRIDE" >/dev/null 2>&1 \
+     && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
+          --vision on --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
+    ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision on · efforts $FREEPI_EFFORTS"
   else
     warn "$m: không đặt được context/output/efforts"
   fi

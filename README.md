@@ -258,7 +258,8 @@ bash /đường/dẫn/magpie-cloudshell/scripts/setup-project-agents.sh .
   write, USD mỗi 1M token), `*/jev-1.13-free` = `0,0,0,0`, hai model WorkBuddy
   đang expose = `1,4,0.1,1.25`.
 - **FreePi input/output**: cả bảy `freepi*/deepseek-v4.1-flash` đặt
-  `--context 1048576 --output 32768 --vision on --reasoning none…max`.
+  `--context 1048576 --output 32768 --vision on --reasoning low,high,max`;
+  `--reasoning-override low,medium,high,max` giữ mức `max` mà catalog FreePi không khai.
 - **FreePi provider**: expose `deepseek-v4.1-flash`, queue 32, account-concurrency 1,
   RPM off, `routing=drain` cho `freepi`.
 - **Xingchi**: model đang có dùng Responses API.

@@ -79,13 +79,15 @@ Cùng kiểu sáu provider kia:
 
 ```sh
 magpie provider models freepi7 deepseek-v4.1-flash      # thay vì deepseek-v4-flash lúc đầu
-magpie model efforts freepi7/deepseek-v4.1-flash none,minimal,low,medium,high,xhigh,max
+magpie model spec freepi7/deepseek-v4.1-flash --reasoning-override low,medium,high,max
+magpie model spec freepi7/deepseek-v4.1-flash --reasoning low,high,max
 magpie provider account-concurrency freepi7 thuylinh-coder 1
 magpie provider queue freepi7 32
 ```
 
 Gateway trả `freepi7/deepseek-v4.1-flash` với `1048576` input / `32768` output và
-cùng bảy mức reasoning như `freepi`…`freepi6`. Đã test `magpie provider test` ✓.
+cùng ba mức reasoning `low,high,max` như `freepi`…`freepi6`. Đã test
+`magpie provider test` ✓.
 Máy tham chiếu đang dùng FreePi7 ở `group/tester-2`; `setup-model-settings.sh`
 đặt lại context/output/efforts và queue/slot mỗi lần chạy `finish.sh`.
 
@@ -205,7 +207,7 @@ khác nhau:
 | `freepi3` | `hoangphat-coder` |
 | `freepi4` | `phucth2002-spec` |
 | `freepi5` | `ngocson-coder` |
-| `freepi6` | `haiquan-tbs` |
+| `freepi6` | `dangtrung-coder` |
 | `freepi7` | `thuylinh-coder` (Pi7 - Tester 2) |
 
 FreePi7 tách `x-session-id`, token, thư mục trạng thái và budget. **Không tách

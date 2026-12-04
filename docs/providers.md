@@ -163,7 +163,7 @@ bản sao của nhau:
 | `magpie-freepi3-auth` | `freepi3` | `hoangphat-coder` | 1 / 28 — `deepseek-v4.1-flash` |
 | `magpie-freepi4-auth` | `freepi4` | `phucth2002-spec` | 1 / 28 — `deepseek-v4.1-flash` |
 | `magpie-freepi5-auth` | `freepi5` | `ngocson-coder` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi6-auth` | `freepi6` | `haiquan-tbs` | 1 / 28 — `deepseek-v4.1-flash` |
+| `magpie-freepi6-auth` | `freepi6` | `dangtrung-coder` | 1 / 28 — `deepseek-v4.1-flash` |
 | `magpie-freepi7-auth` | `freepi7` | `thuylinh-coder` | 1 / 28 — `deepseek-v4.1-flash` |
 
 Mỗi tài khoản có budget riêng (15.000 credits/ngày; riêng FreePi2/FreePi3/FreePi5/
@@ -182,9 +182,10 @@ magpie provider rpm <id> off
 ```
 
 `scripts/setup-model-settings.sh` tự làm bốn việc này cho mọi provider FreePi đang
-đăng nhập, cộng `magpie provider models <id> deepseek-v4.1-flash` và
-`magpie model spec <id>/deepseek-v4.1-flash --context 1048576 --output 32768
---vision on --reasoning none,minimal,low,medium,high,xhigh,max`.
+đăng nhập, cộng `magpie provider models <id> deepseek-v4.1-flash`,
+`magpie model spec <id>/deepseek-v4.1-flash --reasoning-override low,medium,high,max`
+và `magpie model spec <id>/deepseek-v4.1-flash --context 1048576 --output 32768
+--vision on --reasoning low,high,max`.
 
 Sáu plugin local FreePi2/3/4/5/6/7 còn giữ 1 giây sau mỗi reply và retry 429
 `concurrent` tối đa 5 lần; `freepi` là plugin npm nên chỉ có queue của magpie.
@@ -525,7 +526,7 @@ dùng một tài khoản FreePi riêng mà không đụng `freepi` / `freepi2` /
 | JWT giữ ở | `~/.config/magpie/plugin-auth.json`, khoá `freepi6` |
 | `x-session-id` | `~/.freepi6/session-id` — UUID ngẫu nhiên, file 0600, thư mục 0700 |
 | Đổi thư mục | `FREEPI6_HOME=/đường/dẫn/khác` |
-| Tài khoản trên máy này | `haiquan-tbs` — 6.000 credits/ngày, 1 slot |
+| Tài khoản trên máy này | `dangtrung-coder` — 6.000 credits/ngày, 1 slot |
 | Client version | tự canh từ `/client-version` (như `freepi`) |
 | Ad gate | tự báo `GET /ads/next?slot=banner` → `POST /ads/impression` (như `freepi`) |
 

@@ -61,7 +61,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `scripts/setup-model-settings.sh`: `*/deepseek-v4.1-flash` = `1,4,0.1,1.25`,
   `*/jev-1.13-free` = `0,0,0,0`, hai model WorkBuddy đang expose = `1,4,0.1,1.25`; FreePi
   (cả bảy tài khoản) = context `1048576`, output `32768`, efforts
-  `none…max`. Script cũng đặt queue 32, account-concurrency 1, RPM off và
+  `low,high,max` (override `low,medium,high,max` để giữ `max`). Script cũng đặt
+  queue 32, account-concurrency 1, RPM off và
   `routing=drain` cho `freepi`. Chạy lại sau mỗi lần đăng nhập (`finish.sh` gọi).
 - Các routing group **mẫu** (model trong group do người dùng tự chọn; repo không
   đồng bộ ladder từ máy tham chiếu): `group/main` (chat thường ngày, `stays=session`),

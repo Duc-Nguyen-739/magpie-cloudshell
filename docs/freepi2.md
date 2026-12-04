@@ -189,7 +189,7 @@ khác nhau:
 | `freepi3` | `hoangphat-coder` |
 | `freepi4` | `phucth2002-spec` |
 | `freepi5` | `ngocson-coder` |
-| `freepi6` | `haiquan-tbs` |
+| `freepi6` | `dangtrung-coder` |
 | `freepi7` | `thuylinh-coder` (Pi7 - Tester 2) |
 
 FreePi2 tách `x-session-id`, token, thư mục trạng thái và budget. **Không tách

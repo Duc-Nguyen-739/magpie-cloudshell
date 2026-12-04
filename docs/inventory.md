@@ -200,7 +200,7 @@ tế OpenChamber đọc/ghi là `settings.json`.
 | `textSize` | `110` | cỡ chữ UI (khoá cũ; OpenChamber dùng `fontSize`) |
 | `sessionReads` | `{asked: true, all: true}` | đã cho phép đọc lại phiên |
 | `pluginCheckins` | `{autoclaw: true, qoder: true}` | điểm danh hằng ngày |
-| `modelEfforts` | FreePi 1–7: `none…max` | magpie tự sinh theo model/level |
+| `modelEfforts` | FreePi 1–7: `low,high,max` | override `low,medium,high,max` giữ `max` |
 | `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash`: `32768` | output cap do người dùng đặt |
 | `modelImages` | FreePi 1–7 `deepseek-v4.1-flash`: `true` | model nhận ảnh (vision input) |
 | `modelPrices` | xem dưới | giá input/output/cache |
@@ -216,7 +216,9 @@ Giá model đang đặt (`magpie model prices`):
 | `workbuddy-ai/glm-5.3-flash` | 1 | 4 | 0.1 | 1.25 |
 
 Context/output của FreePi (`magpie model spec`): `1048576` input / `32768` output,
-reasoning `none,minimal,low,medium,high,xhigh,max` cho cả bảy provider.
+reasoning `low,high,max` cho cả bảy provider. Catalog FreePi chỉ khai
+`low,medium,high`, nên `max` cần `--reasoning-override low,medium,high,max` mới
+không bị lọc.
 
 `scripts/setup-settings.sh` chỉ **thêm khoá còn thiếu**, không ghi đè giá trị đã có;
 `scripts/setup-model-settings.sh` áp giá/context/output/efforts và cấu hình FreePi
