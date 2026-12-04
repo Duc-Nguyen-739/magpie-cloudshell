@@ -130,6 +130,9 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
     resource: "git restore*"
     effect: deny
   - action: shell
@@ -164,6 +167,24 @@ permissions:
     effect: allow
   - action: shell
     resource: "git tag*"
+    effect: deny
+  - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git tag -d*"
+    effect: deny
+  - action: shell
+    resource: "git tag --delete*"
     effect: deny
   - action: shell
     resource: "git branch -d*"
@@ -567,6 +588,8 @@ Chạy và đọc:
 - `git diff` (hoặc `git diff HEAD` nếu có staged)
 - `git diff --cached`
 - `git status --porcelain` (thấy cả untracked)
+
+Kiểm tag/ref chỉ đọc bằng `git tag -l/--list`, `git tag -n`, `git show-ref --tags`; không tạo/xoá/di chuyển tag. Nguồn ngoài dùng `webfetch`, không `curl` ngoài (chỉ mở `curl` localhost).
 
 Kiểm:
 

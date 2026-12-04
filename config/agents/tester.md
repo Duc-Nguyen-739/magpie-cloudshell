@@ -73,6 +73,30 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
+    resource: "git tag*"
+    effect: deny
+  - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git tag -d*"
+    effect: deny
+  - action: shell
+    resource: "git tag --delete*"
+    effect: deny
+  - action: shell
     resource: "git apply*"
     effect: deny
   - action: shell
@@ -121,6 +145,9 @@ permissions:
     resource: "kill*"
     effect: deny
   - action: shell
+    resource: "kill -0 *"
+    effect: allow
+  - action: shell
     resource: "curl *"
     effect: deny
   - action: shell
@@ -150,6 +177,12 @@ permissions:
   - action: shell
     resource: "xargs*"
     effect: deny
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
   - action: shell
     resource: "curl -X POST*"
     effect: deny
@@ -401,7 +434,8 @@ chạy được không, chỉ kết luận trong coverage được giao. R/AC ng
 
 - Dán output ngắn: lệnh, thư mục, exit code, số test pass/fail, phần fail quan
   trọng; lưu log đầy đủ đã che bí mật vào `/tmp/opencode/<slug>/` và báo đường dẫn.
-- Dùng đường dẫn literal `/tmp/opencode/<slug>/gates.log` với `tee` hoặc `>`; permission chỉ mở `tee /tmp/opencode/*`, không dùng `tee "$LOG"`.
+- Dùng đường dẫn literal `/tmp/opencode/<slug>/gates.log` với `tee` hoặc `>`; permission chỉ mở `tee /tmp/opencode/*`, không dùng `tee "$LOG"`. Sau `cd /tmp/opencode/<slug>`, vẫn phải dùng absolute path cho `tee`/`sed -i`/`rm`/`mv` — path tương đối bị deny.
+- Kiểm baseline/tag chỉ đọc: `git tag -l/--list`, `git show-ref --tags`, `git stash list`; không tạo/xoá tag.
 - Dán hash/snapshot của file test thực tế, và đối chiếu số test / tên test với plan.
 - Nếu file thực tế khác plan (thiếu test, sai case, bị ghi đè), kết luận
   **FAIL** dù test chạy xanh.

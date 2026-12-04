@@ -142,6 +142,9 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
     resource: "git restore*"
     effect: deny
   - action: shell
@@ -176,6 +179,24 @@ permissions:
     effect: allow
   - action: shell
     resource: "git tag*"
+    effect: deny
+  - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git tag -d*"
+    effect: deny
+  - action: shell
+    resource: "git tag --delete*"
     effect: deny
   - action: shell
     resource: "git branch -d*"
@@ -436,6 +457,7 @@ Không dùng MCP để lấy code của dự án thay cho việc đọc file.
 "Chỉ đọc" = không ghi file tracked. Được chạy: `git status/diff/log/show/rev-parse/ls-files/grep`, `grep/rg`, `sha1sum`, `npm test`, `npm run test:py`, `npm run check:drift`, `git diff --check`. Cấm trong BRIEF/PLAN: `npm run build:local`, `npm run build:type`, `npm run test:chrome`, `npm run test:app` (ghi `index.local.html`/`index.html`). TEST/AUDIT được chạy build/browser test, artifact để trong `/tmp/opencode`; không commit.
 Repo tạm: dùng `git -C /tmp/opencode/<slug>` cho **mọi** lệnh git (init/add/commit/...); `cd` rồi `git add` sẽ khớp deny `git add*` và bị chặn.
 Probe quyền: **không** tạo/xoá file trong repo; mọi probe ghi dùng `/tmp/opencode`.
+Kiểm tag/ref chỉ đọc bằng `git tag -l/--list`, `git tag -n`, `git show-ref --tags`; không tạo/xoá/di chuyển tag. Nguồn ngoài dùng `webfetch`, không `curl` ngoài (chỉ mở `curl` localhost).
 
 ## Thu thập bằng chứng
 

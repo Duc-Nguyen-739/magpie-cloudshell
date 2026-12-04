@@ -73,6 +73,30 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
+    resource: "git tag*"
+    effect: deny
+  - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git tag -d*"
+    effect: deny
+  - action: shell
+    resource: "git tag --delete*"
+    effect: deny
+  - action: shell
     resource: "git apply*"
     effect: deny
   - action: shell
@@ -118,6 +142,12 @@ permissions:
     resource: "systemctl*"
     effect: deny
   - action: shell
+    resource: "kill*"
+    effect: deny
+  - action: shell
+    resource: "kill -0 *"
+    effect: allow
+  - action: shell
     resource: "curl *"
     effect: deny
   - action: shell
@@ -147,6 +177,12 @@ permissions:
   - action: shell
     resource: "xargs*"
     effect: deny
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
   - action: shell
     resource: "curl -X POST*"
     effect: deny
@@ -448,7 +484,8 @@ phụ trách”, không tự coi là lỗi.
 
 - Dán output ngắn: lệnh, thư mục, exit code, phần fail quan trọng; lưu log đầy đủ đã
   che bí mật vào `/tmp/opencode/<slug>/` và báo đường dẫn.
-- Dùng đường dẫn literal `/tmp/opencode/<slug>/gates.log` với `tee` hoặc `>`; permission chỉ mở `tee /tmp/opencode/*`, không dùng `tee "$LOG"`.
+- Dùng đường dẫn literal `/tmp/opencode/<slug>/gates.log` với `tee` hoặc `>`; permission chỉ mở `tee /tmp/opencode/*`, không dùng `tee "$LOG"`. Sau `cd /tmp/opencode/<slug>`, vẫn phải dùng absolute path cho `tee`/`sed -i`/`rm`/`mv` — path tương đối bị deny.
+- Kiểm baseline/tag chỉ đọc: `git tag -l/--list`, `git show-ref --tags`, `git stash list`; không tạo/xoá tag.
 - Ghi rõ: lệnh gì, ở thư mục nào, exit code, phần fail đầy đủ.
 - Nếu source hoặc file test của bạn thay đổi giữa lúc chạy (hash trước/sau khác,
   `git status` đổi): báo **BLOCKED** và nêu hiện tượng; bỏ qua file của tester khác.

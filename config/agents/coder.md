@@ -140,6 +140,42 @@ permissions:
     resource: "git tag*"
     effect: deny
   - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git tag pre-perf-*"
+    effect: allow
+  - action: shell
+    resource: "git tag -f pre-perf-*"
+    effect: allow
+  - action: shell
+    resource: "git tag -d*"
+    effect: deny
+  - action: shell
+    resource: "git tag --delete*"
+    effect: deny
+  - action: shell
+    resource: "git push --tags*"
+    effect: deny
+  - action: shell
+    resource: "git push *--tags*"
+    effect: deny
+  - action: shell
+    resource: "git push *--follow-tags*"
+    effect: deny
+  - action: shell
+    resource: "git push *refs/tags/*"
+    effect: deny
+  - action: shell
     resource: "git branch -D*"
     effect: deny
   - action: shell
@@ -388,6 +424,8 @@ Leader phải gửi đủ: `plan path`, `plan hash`, `snapshot_id`, files đư�
    của task khác không có hiệu lực.
 2. Ghi baseline trước khi sửa: `git status --short`, `git diff --stat`,
    `git diff --cached --stat`; xác nhận file/hunk có sẵn của user không thuộc task.
+   Baseline là **đọc trạng thái**, không tạo tag/commit. Chỉ tạo tag local `pre-perf-*`
+   khi plan ghi rõ; không push tag.
 3. Đọc code có sẵn ở những file plan nhắc tới, để hiểu cách project đang làm.
 4. Làm **theo đúng thứ tự các bước trong plan**. Mỗi bước xong thì sang bước kế;
    cập nhật trạng thái `PENDING` / `APPLIED` / `PARTIAL` / `BLOCKED` nếu plan có.

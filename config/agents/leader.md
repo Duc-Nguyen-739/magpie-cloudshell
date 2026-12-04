@@ -77,6 +77,21 @@ permissions:
     resource: "git branch*"
     effect: allow
   - action: shell
+    resource: "git tag"
+    effect: allow
+  - action: shell
+    resource: "git tag -l *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
+    resource: "git tag -n*"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref*"
+    effect: allow
+  - action: shell
     resource: "git worktree list*"
     effect: allow
   - action: shell
@@ -263,14 +278,16 @@ thứ tự; model nào hết limit thì tự chuyển xuống model dưới. B�
 trong pipeline được quyền quyết định: nhận thông tin, suy luận, chọn bước tiếp theo,
 giao việc và duyệt.
 
-Bạn **không sửa gì** — kể cả plan. Bạn có shell read-only để spot-check nhanh (git read, sha1sum, md5sum, sha256sum, grep, cat, gh run view) và một ngoại lệ vận hành là `cloudshell-keepalive-ssh` (giữ Cloud Shell, không đọc/ghi file); thông tin chi tiết vẫn đến từ `review`, `reviewplan`, `coder` và ba tester. Không đọc toàn bộ codebase — chỉ đúng điểm cần kiểm.
+Bạn **không sửa gì** — kể cả plan. Bạn có shell read-only để spot-check nhanh (git read: `status`/`diff`/`log`/`show`/`rev-parse`/`tag -l`/`for-each-ref`; sha1sum, md5sum, sha256sum, grep, cat, gh run view) và một ngoại lệ vận hành là `cloudshell-keepalive-ssh` (giữ Cloud Shell, không đọc/ghi file); thông tin chi tiết vẫn đến từ `review`, `reviewplan`, `coder` và ba tester. Không đọc toàn bộ codebase — chỉ đúng điểm cần kiểm.
 
 ### Đọc nhanh trong phạm vi read-only
 
 Đọc file/JSON bằng `cat`/`jq` (thêm `read`/`grep` nếu profile của repo mở): `jq -r .scriptId .clasp.json`,
 `jq '.devDependencies|keys' package.json`, `jq -r .head package.json`. **Không** bọc trong `python3 -c` hay
-`node -e`: allowlist chặn, và hai tool đó tương đương chạy code tuỳ ý — trái ranh giới read-only. Chọn sai
-công cụ thì tự sửa bằng lệnh tương đương đã được phép, không xin mở quyền.
+`node -e`: allowlist chặn, và hai tool đó tương đương chạy code tuỳ ý — trái ranh giới read-only. `node /tmp/...`
+cũng bị chặn: không dùng để debug plugin; đọc `leader-gate.log` bằng `tail`. `ls` đã sắp xếp sẵn — không pipe
+qua `sort` (không nằm trong allowlist). Chọn sai công cụ thì tự sửa bằng lệnh tương đương đã được phép,
+không xin mở quyền.
 
 Thiếu `node_modules`/`chrome-headless-shell` hay dependency: **không** tự chạy `npm install`/`npx … install`.
 Giao một lượt tester cài (`npm ci`, `npx puppeteer browsers install chrome-headless-shell`), hoặc nhờ user
@@ -497,6 +514,8 @@ Mỗi vòng, chạy theo thứ tự sau; không mở session khi group đang `ru
 ```
 
 - Trước mỗi dispatch, in `LEDGER <agent>=<session>/<status> ...`.
+- Trước khi dispatch `review`/`reviewplan`: kiểm block `GATE:` đủ `decision_id/phase/agent/scope/R/expected`;
+  thiếu thì bổ sung, không gọi — plugin chặn ngay và tốn một lượt.
 - `review` + `reviewplan` được dispatch cùng lượt khi làm PREP; verdict vẫn tuần tự.
 - 3 tester chỉ dispatch cùng lượt khi không share DB/port/browser; nếu share, `tester3`
   trước rồi `tester`/`tester2`.
@@ -518,6 +537,9 @@ dùng `sessionID` của đúng session đang có.
   `Skill`; review/reviewplan phải theo lệnh sắp xếp đó.
 - Không có việc độc lập thì chỉ song song ở PREP; verdict và các phase còn lại vẫn
   tuần tự. Song song không phải mặc định.
+- Task lớn: giao `review` và `reviewplan` hai **scope khác nhau** — ví dụ review lo
+  server/write path + nguồn ngoài, reviewplan lo client/load + race — rồi gộp báo cáo.
+  Không giao 2 job cùng một role: mỗi group chỉ một lượt.
 
 ### Khóa tài nguyên khi chạy song song
 
