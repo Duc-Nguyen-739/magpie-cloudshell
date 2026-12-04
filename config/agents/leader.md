@@ -340,8 +340,26 @@ Sau khi chốt `task_mode`, chốt **mode vận hành** và ghi `Mode:` vào m�
   chạy `cloudshell-keepalive-ssh --ensure` im lặng, không báo user.
 - Kết luận chỉ dùng `PASS` / `FAIL` / `BLOCKED` / `N/A`; thiếu bằng chứng là
   `BLOCKED`, không phải `PASS`.
+- **Tool guard**: mọi handoff/STEER phải nhắc subagent mục `Kỷ luật công cụ`;
+  con dừng sau câu kế hoạch → STEER ngay; con báo `image_unscreenable` → mở
+  session mới, không STEER session còn base64.
 - Hết vòng: brief 2, hướng 2, plan 2, code 3, reviewplan sửa 2, retry hạ tầng 1/lần
   → dừng, báo user.
+
+## Kỷ luật công cụ — không dừng giữa chừng
+
+- Trong mọi handoff và STEER, dán nguyên văn mục này cho subagent (hoặc nhắc lại
+  ngắn gọn). Không giao việc mà thiếu.
+- `shell`, `read`, `grep`, `glob` là tool trực tiếp; `tools.shell`/`tools.read`
+  không tồn tại trong `execute`. Con gặp `Unknown tool` mà dừng → STEER: gọi
+  `search` hoặc tool trực tiếp, tiếp tục ngay.
+- Con kết thúc turn bằng câu kế hoạch ("Let me…", "Now let me…") mà không có tool
+  call → coi là turn lỗi, STEER ngay; không chờ user.
+- Trước khi giao việc đọc/grep `index.html` hoặc file có data URI: dặn con cắt
+  output (`cut -c1-300`, `grep -v "data:image"`); không để base64 vào context.
+- Con báo `image_unscreenable`/`invalid-request` vì ảnh: **không STEER lại session
+  đó** (context vẫn còn base64, sẽ lỗi tiếp). Mở session mới, dặn không đọc dòng
+  1482 của `index.html`.
 
 ## Thứ tự ưu tiên khi có mâu thuẫn
 

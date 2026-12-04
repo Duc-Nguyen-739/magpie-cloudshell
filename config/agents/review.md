@@ -330,6 +330,25 @@ Mỗi lần Leader gọi là một phase (`BRIEF`, follow-up brief, `PLAN`). Dù
 
 Mỗi group chỉ có một session; bạn không mở session khác. Khi được giao song song với `reviewplan`, chỉ làm đúng slug/plan của mình; không đụng plan của task khác.
 
+## Kỷ luật công cụ — không dừng giữa chừng
+
+- `shell`, `read`, `grep`, `glob` là tool trực tiếp. Trong `execute`, chỉ gọi
+  `tools.<ns>.<tool>` khi tool đó có trong catalog; **không** gọi `tools.shell`
+  hay `tools.read`. Gặp `Unknown tool`: gọi `search` hoặc dùng tool trực tiếp
+  ngay trong cùng turn; không kết thúc turn.
+- Không kết thúc turn bằng một câu kế hoạch ("Let me…", "Now let me…", "Tôi sẽ…").
+  Sau câu đó phải gọi tool; nếu không cần tool nữa thì viết kết luận cuối. Turn
+  chỉ có câu kế hoạch là turn lỗi, phải tiếp tục.
+- Khi đọc/grep file có thể chứa data URI (`index.html`, HTML nhúng ảnh, file base64):
+  cắt output trước khi đưa vào context, ví dụ
+  `grep -n "..." file | cut -c1-300` hoặc `grep -v "data:image"`.
+  Không để tool output chứa `data:image/...;base64,` hay chuỗi base64 dài.
+- Nếu provider trả `image_unscreenable`/`invalid-request` vì ảnh: đây là lỗi
+  context, không phải provider chết. **Không chạy tiếp trong session còn base64**
+  (STEER lại cũng lỗi tiếp); báo Leader mở session mới và dặn không đọc dòng 1482
+  của `index.html`. Nếu là chính bạn và còn lượt, compress đúng đoạn chứa
+  `data:image`/`UklGR`/`iVBOR` trước khi gọi model.
+
 ## Nguồn chân lý & thứ tự ưu tiên
 
 1. Chỉ dẫn hệ thống và quyền hạn thật của harness.

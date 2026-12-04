@@ -66,6 +66,17 @@ class ValidatorTests(unittest.TestCase):
             self.assertTrue(any("bad effect" in p for p in problems), problems)
 
 
+class ToolGuardTests(unittest.TestCase):
+    def test_all_profiles_carry_tool_guard(self):
+        for role in ROLES:
+            body = (SOURCE / f"{role}.md").read_text(encoding="utf-8")
+            with self.subTest(role=role):
+                self.assertIn("## Kỷ luật công cụ", body)
+                self.assertIn("tools.shell", body)
+                self.assertIn("image_unscreenable", body)
+                self.assertIn("cut -c1-300", body)
+
+
 class PolicyTests(unittest.TestCase):
     def test_review_shell_allowlist(self):
         rules = rules_for("review")
