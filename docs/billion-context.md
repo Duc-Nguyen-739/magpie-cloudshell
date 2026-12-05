@@ -107,13 +107,64 @@ Lưu ý: entry model thật đi kèm ladder phải mang profile của **vai đó
 leader = `freepi7/deepseek-v4.1-flash`, nên config chạy mirror profile leader vào entry
 `freepi7/…`; mẫu trong repo để nguyên các entry `freepiN` của máy tham chiếu.
 
+## Lỗi đã gặp (2026-12-05): reference quá lớn + cửa sổ 262k
+
+Session `Hiệu năng ghi load` gọi compress 153 lần: 96 thành công, 52 fail, 5 no-op.
+Trong 52 fail: 33 `invalid_summary`, 14 `External summary input exceeds the target
+context budget`, 3 `response did not complete`, 1 timeout 300 s, 1 `unknown ref`
+(`startId=b138`). Từ 08:44 đến 08:47 local là 9 lần fail liên tiếp; circuit breaker
+bật sau 3 lần, khoá external summary 10 phút.
+
+Hai nguyên nhân độc lập:
+
+1. **Config ghim cửa sổ 262.144.** `providers.magpie.models["group/compress"]` trong
+   `config/billion-context.json` đặt `contextWindow: 262144`, `outputTokens: 32768`.
+   Plugin lấy đúng entry này, nên ngân sách input chỉ còn ~229k token
+   (262.144 − 32.768 − 256), dù magpie `/v1/models` báo `group/compress` 1M.
+2. **Reference phình theo session.** Plugin gửi kèm toàn bộ user message + toàn bộ
+   summary của active block. Session có ~1.018.198 raw token, 137 block (10 active),
+   ~681 KB user message; chỉ riêng reference đã ~200k token. Vì vậy range
+   `m02355–m02366` (12 message, ~2k token) vẫn báo `input exceeds`; thu nhỏ range
+   không sửa được.
+
+Lỗi `invalid_summary` (33 lần) là model summary trả dài hơn `summaryMaxChars`:
+2.322 > 2.000, 9.860 > 6.000, 13.236 > 11.000, 27.007 > 16.000… Plugin từ chối
+nguyên khối thay vì cắt.
+
+**Đã sửa:**
+
+- `config/billion-context.json`: `group/compress.contextWindow` → **1.048.576**.
+- `scripts/patch-billion-context.py`: patch bundle 0.1.218 (idempotent):
+  - reference chỉ còn **20 message cuối** + **8 active block cuối**;
+  - range có content ≥ 20.000 ký tự dùng `maxSummaryLength` (30.000), kể cả khi
+    caller truyền `summaryMaxChars` thấp hơn.
+- `scripts/setup-billion-context.sh` gọi patch script sau khi cài package.
+
+Kiểm tra:
+
+```sh
+python3 scripts/patch-billion-context.py --check
+# OK: both patches applied to .../opencode-native.js
+```
+
+Sau khi sửa phải **restart OpenCode** (bundle được nạp lúc khởi động; reload config
+không nạp lại code). Sau restart, mở phiên mới, nén một range lớn và xem
+`bili.log`: không còn `input exceeds`, `attempts=[t0:success]`.
+
+Lưu ý: `group/compress` hiện có member `nvidia/nemotron-3.5-super-vl-120b-a12b`
+output chỉ 8.192 token. Nếu summary dài gần 30k ký tự và rotate trúng member này,
+có thể bị cắt; bỏ member đó hoặc đặt routing `order` với `workbuddy`/`tinsel` trước.
+
 ## Cài trên máy khác
 
 Template: `config/billion-context.json`. Script: `scripts/setup-billion-context.sh`
-(`--force` ghi đè config, `--start` bật proxy). Script cài package, plugin shim, copy
-config, đặt `compaction.auto=false` và reload proxy. Credential `magpie` vẫn phải thêm
+(`--force` ghi đè config, `--start` bật proxy). Script cài package, **patch bundle**
+(`scripts/patch-billion-context.py`), tạo plugin shim, copy config, đặt
+`compaction.auto=false` và reload proxy. Credential `magpie` vẫn phải thêm
 một lần qua web UI; repo không chứa key. Script **không** tạo group/model: tự tạo
-`group/compress` (`routing=rotate`, `stays=off`) và thêm model trước khi nén.
+`group/compress` (`routing=rotate`, `stays=off`) và thêm model trước khi nén. Config
+mẫu đặt `group/compress.contextWindow` = **1.048.576**; nếu máy đã có config cũ
+(`262144`), chạy `--force` hoặc sửa tay rồi restart OpenCode.
 
 ## Cấu hình đang dùng (cập nhật 2026-12-01)
 
@@ -122,7 +173,7 @@ một lần qua web UI; repo không chứa key. Script **không** tạo group/mo
 `externalSummary`: bật, `concurrency: 8`, target `magpie/group/compress`,
 `targetTimeoutMs: 300000`, `totalTimeoutMs: 600000`, `maxSummaryBytes: 131072`.
 Provider `group/compress`:
-`contextWindow: 262144`, `outputTokens: 32768`; `hy4flash-free`: `contextWindow: 960000`,
+`contextWindow: 1048576`, `outputTokens: 32768`; `hy4flash-free`: `contextWindow: 960000`,
 `outputTokens: 32768`.
 
 Per-model (merge global → provider → model):
@@ -221,6 +272,9 @@ chiếu, **chưa đo lại** ladder hiện tại.
 | `target-timeout` | tăng `budget.targetTimeoutMs` (đang 300s) hoặc đưa model nhanh lên đầu `group/compress` |
 | `batch-deadline` | tăng `budget.totalTimeoutMs` (đang 600s) hoặc giảm số range mỗi batch |
 | `attempts=[t0:error]` | lỗi upstream (429/5xx/refusal); group/compress rotate model do bạn cấu hình |
+| `External summary input exceeds the target context budget` | kiểm tra `providers.magpie.models["group/compress"].contextWindow` (phải 1.048.576) và reference; chạy `scripts/patch-billion-context.py --check`, restart OpenCode. Xem mục 2026-12-05 |
+| `invalid_summary` (summary dài hơn cap) | patch large-range cap hoặc truyền `summaryMaxChars: 30000`; xem mục 2026-12-05 |
+| `unknown ref` / `startId=bNNN` | chỉ dùng `mNNNNN` hoặc block đã tồn tại; `b138` là block chưa tạo |
 | summary bị từ chối vì dài | tăng `compress.maxSummaryLength` (Leader 60k, còn lại 30k) hoặc giảm `summaryMaxChars` từng range |
 | `maxSummaryBytes` | tăng (tối đa 1 MiB); hiện 131072 |
 | `[storage] REFUSING TO START … PROVEN CORRUPT` + `model traffic goes direct (uncompressed)` | `index.db` hỏng, proxy không chạy, request đi thẳng không nén. Đổi tên `index.db{,.chk,.lock}` thành `*.corrupt-<ngày>` rồi mở phiên mới (mục Lỗi 2026-12-01) |

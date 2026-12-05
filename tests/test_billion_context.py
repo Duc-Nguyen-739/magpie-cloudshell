@@ -2,7 +2,11 @@
 """Guard the portable billion-context profile and the compress group definition."""
 from __future__ import annotations
 
+import importlib.util
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -72,6 +76,12 @@ class BillionContextConfigTests(unittest.TestCase):
         self.assertEqual(provider["group/compress"]["outputTokens"], 32768)
         self.assertEqual(provider["workbuddy-ai/hy4flash-free"]["outputTokens"], 32768)
 
+    def test_compress_provider_context_is_full_window(self) -> None:
+        # 262144 là cửa sổ cũ của member opencode-zen-free; group hiện 1M.
+        # Giữ entry này ở 1M để plugin không tự hạ ngân sách input xuống ~229k.
+        provider = self.data["providers"]["magpie"]["models"]
+        self.assertGreaterEqual(provider["group/compress"]["contextWindow"], 1048576)
+
     def test_resolved_models_are_present(self) -> None:
         for name in (
             "workbuddy-ai/deepseek-v4.1-flash-sg",
@@ -86,6 +96,50 @@ class BillionContextConfigTests(unittest.TestCase):
             "autoclaw/zai_glm-5.3-flash",
         ):
             self.assertIn(name, self.models, name)
+
+
+class PatchScriptTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        script = ROOT / "scripts" / "patch-billion-context.py"
+        spec = importlib.util.spec_from_file_location("patch_billion_context", script)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.script = script
+        cls.patches = module.PATCHES
+
+    def test_patch_script_is_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            bundle = Path(td) / "bundle.js"
+            bundle.write_text(
+                "\n".join(old for _, old, _ in self.patches), encoding="utf-8"
+            )
+
+            first = subprocess.run(
+                [sys.executable, str(self.script), str(bundle)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            patched = bundle.read_text(encoding="utf-8")
+            for _, _, new in self.patches:
+                self.assertIn(new, patched)
+
+            second = subprocess.run(
+                [sys.executable, str(self.script), str(bundle)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(bundle.read_text(encoding="utf-8"), patched)
+
+            check = subprocess.run(
+                [sys.executable, str(self.script), "--check", str(bundle)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(check.returncode, 0, check.stderr)
 
 
 if __name__ == "__main__":

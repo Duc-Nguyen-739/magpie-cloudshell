@@ -69,6 +69,22 @@ else
   ok "đã cài package"
 fi
 
+# ---------------------------------------------------------------- patch
+# Reference cap + large-range cap; xem docs/billion-context.md mục 2026-12-05.
+PATCHER="$REPO_DIR/scripts/patch-billion-context.py"
+if [ -f "$PATCHER" ]; then
+  say "patch bundle: reference cap + large-range cap"
+  if [ "$DRY" = 1 ]; then
+    say "[dry-run] python3 $PATCHER $BILI_ROOT/dist/agent/opencode-native.js"
+  elif python3 "$PATCHER" "$BILI_ROOT/dist/agent/opencode-native.js"; then
+    ok "bundle đã patch"
+  else
+    warn "patch bundle thất bại (version mới?) — xem scripts/patch-billion-context.py"
+  fi
+else
+  warn "thiếu $PATCHER — bỏ qua patch bundle"
+fi
+
 # ---------------------------------------------------------------- plugin
 if [ -f "$PLUGIN" ] && grep -qF "$BILI_ROOT/dist/agent/opencode-native.js" "$PLUGIN" 2>/dev/null; then
   ok "plugin đã trỏ đúng package"
