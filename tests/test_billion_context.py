@@ -113,7 +113,7 @@ class PatchScriptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             bundle = Path(td) / "bundle.js"
             bundle.write_text(
-                "\n".join(old for _, old, _ in self.patches), encoding="utf-8"
+                "\n".join(olds[0] for _, olds, _ in self.patches), encoding="utf-8"
             )
 
             first = subprocess.run(

@@ -10,9 +10,9 @@ This script applies two idempotent replacements to the installed bundle:
 
 1. Reference cap: keep only the last 20 messages and the last 8 active block
    summaries in the read-only reference.
-2. Large-range cap: when the collected range content is >= 20,000 characters,
-   use compress.maxSummaryLength (30,000) even if the caller passed a lower
-   per-range summaryMaxChars.
+2. Large-range cap: when the collected range content is >= 10,000 characters
+   or the range covers >= 20 messages, use compress.maxSummaryLength (30,000)
+   even if the caller passed a lower per-range summaryMaxChars.
 
 The script is safe to run after every package update. If the bundle no longer
 contains the expected anchors (a new billion-context version), it exits 2 and
@@ -41,13 +41,18 @@ DEFAULT = Path(
 PATCHES = [
     (
         "reference-cap",
-        'currentContext:messages.filter((message,index2)=>!covered.has(message.id)&&(message.role==="user"||index2>=messages.length-5)).map(({role,text:text2})=>({role,text:text2})),otherSummaries:state8.blocks.filter(candidate=>candidate.active&&!directBlockIds.has(candidate.blockId)).map(({topic,summary})=>({topic,summary}))',
+        [
+            'currentContext:messages.filter((message,index2)=>!covered.has(message.id)&&(message.role==="user"||index2>=messages.length-5)).map(({role,text:text2})=>({role,text:text2})),otherSummaries:state8.blocks.filter(candidate=>candidate.active&&!directBlockIds.has(candidate.blockId)).map(({topic,summary})=>({topic,summary}))',
+        ],
         'currentContext:messages.filter((message,index2)=>!covered.has(message.id)&&index2>=Math.max(0,messages.length-20)).map(({role,text:text2})=>({role,text:text2})),otherSummaries:state8.blocks.filter(candidate=>candidate.active&&!directBlockIds.has(candidate.blockId)).slice(-8).map(({topic,summary})=>({topic,summary}))',
     ),
     (
         "large-range-cap",
-        "const maxSummaryChars=Math.min(range.summaryMaxChars??Infinity,ctx.config.compress.maxSummaryLength);",
-        "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=20000?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
+        [
+            "const maxSummaryChars=Math.min(range.summaryMaxChars??Infinity,ctx.config.compress.maxSummaryLength);",
+            "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=20000?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
+        ],
+        "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=10000||covered.size>=20?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
     ),
 ]
 
@@ -79,16 +84,17 @@ def main() -> int:
     missing: list[str] = []
     applied: list[str] = []
 
-    for name, old, new in PATCHES:
+    for name, olds, new in PATCHES:
         if text.count(new) == 1:
             applied.append(name)
             continue
-        if text.count(old) != 1:
+        matches = [old for old in olds if text.count(old) == 1]
+        if len(matches) != 1:
             missing.append(name)
             continue
         if check:
             continue
-        text = text.replace(old, new, 1)
+        text = text.replace(matches[0], new, 1)
         applied.append(name)
 
     if missing:

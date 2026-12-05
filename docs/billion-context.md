@@ -136,8 +136,8 @@ nguyên khối thay vì cắt.
 - `config/billion-context.json`: `group/compress.contextWindow` → **1.048.576**.
 - `scripts/patch-billion-context.py`: patch bundle 0.1.218 (idempotent):
   - reference chỉ còn **20 message cuối** + **8 active block cuối**;
-  - range có content ≥ 20.000 ký tự dùng `maxSummaryLength` (30.000), kể cả khi
-    caller truyền `summaryMaxChars` thấp hơn.
+  - range có content ≥ 10.000 ký tự **hoặc** ≥ 20 message dùng
+    `maxSummaryLength` (30.000), kể cả khi caller truyền `summaryMaxChars` thấp hơn.
 - `scripts/setup-billion-context.sh` gọi patch script sau khi cài package.
 
 Kiểm tra:
