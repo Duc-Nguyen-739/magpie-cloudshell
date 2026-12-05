@@ -141,6 +141,33 @@ class PatchScriptTests(unittest.TestCase):
             )
             self.assertEqual(check.returncode, 0, check.stderr)
 
+    def test_patch_script_migrates_current_cap_expression(self) -> None:
+        reference_new = self.patches[0][2]
+        cap_old = self.patches[1][1][-1]
+        cap_new = self.patches[1][2]
+        with tempfile.TemporaryDirectory() as td:
+            bundle = Path(td) / "bundle.js"
+            bundle.write_text(
+                "\n".join([reference_new, cap_old]), encoding="utf-8"
+            )
+
+            result = subprocess.run(
+                [sys.executable, str(self.script), str(bundle)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            patched = bundle.read_text(encoding="utf-8")
+            self.assertIn(cap_new, patched)
+            self.assertNotIn(cap_old, patched)
+
+            check = subprocess.run(
+                [sys.executable, str(self.script), "--check", str(bundle)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(check.returncode, 0, check.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

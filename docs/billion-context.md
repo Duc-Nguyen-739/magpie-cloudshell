@@ -128,16 +128,17 @@ Hai nguyên nhân độc lập:
    không sửa được.
 
 Lỗi `invalid_summary` (33 lần) là model summary trả dài hơn `summaryMaxChars`:
-2.322 > 2.000, 9.860 > 6.000, 13.236 > 11.000, 27.007 > 16.000… Plugin từ chối
-nguyên khối thay vì cắt.
+2.322 > 2.000, 3.217 > 3.000, 9.860 > 6.000, 13.236 > 11.000, 27.007 > 16.000…
+Plugin từ chối nguyên khối thay vì cắt. Vì vậy patch đặt sàn **16.000** cho range nhỏ.
 
 **Đã sửa:**
 
 - `config/billion-context.json`: `group/compress.contextWindow` → **1.048.576**.
 - `scripts/patch-billion-context.py`: patch bundle 0.1.218 (idempotent):
   - reference chỉ còn **20 message cuối** + **8 active block cuối**;
-  - range có content ≥ 10.000 ký tự **hoặc** ≥ 20 message dùng
-    `maxSummaryLength` (30.000), kể cả khi caller truyền `summaryMaxChars` thấp hơn.
+  - range nhỏ dùng tối thiểu **16.000** ký tự; range có content ≥ 10.000 ký tự
+    **hoặc** ≥ 20 message dùng `maxSummaryLength` (30.000), kể cả khi caller
+    truyền `summaryMaxChars` thấp hơn.
 - `scripts/setup-billion-context.sh` gọi patch script sau khi cài package.
 
 Kiểm tra:

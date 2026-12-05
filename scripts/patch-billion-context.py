@@ -10,9 +10,10 @@ This script applies two idempotent replacements to the installed bundle:
 
 1. Reference cap: keep only the last 20 messages and the last 8 active block
    summaries in the read-only reference.
-2. Large-range cap: when the collected range content is >= 10,000 characters
-   or the range covers >= 20 messages, use compress.maxSummaryLength (30,000)
-   even if the caller passed a lower per-range summaryMaxChars.
+2. Range cap: small ranges use at least 16,000 characters; when the collected
+   range content is >= 10,000 characters or the range covers >= 20 messages,
+   use compress.maxSummaryLength (30,000). This overrides a lower per-range
+   summaryMaxChars so near-miss overshoots are not rejected.
 
 The script is safe to run after every package update. If the bundle no longer
 contains the expected anchors (a new billion-context version), it exits 2 and
@@ -47,12 +48,13 @@ PATCHES = [
         'currentContext:messages.filter((message,index2)=>!covered.has(message.id)&&index2>=Math.max(0,messages.length-20)).map(({role,text:text2})=>({role,text:text2})),otherSummaries:state8.blocks.filter(candidate=>candidate.active&&!directBlockIds.has(candidate.blockId)).slice(-8).map(({topic,summary})=>({topic,summary}))',
     ),
     (
-        "large-range-cap",
+        "range-cap",
         [
             "const maxSummaryChars=Math.min(range.summaryMaxChars??Infinity,ctx.config.compress.maxSummaryLength);",
             "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=20000?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
+            "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=10000||covered.size>=20?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
         ],
-        "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=10000||covered.size>=20?ctx.config.compress.maxSummaryLength:0)||Infinity,ctx.config.compress.maxSummaryLength);",
+        "const maxSummaryChars=Math.min(Math.max(range.summaryMaxChars??0,content.length>=10000||covered.size>=20?ctx.config.compress.maxSummaryLength:16000),ctx.config.compress.maxSummaryLength);",
     ),
 ]
 
