@@ -461,6 +461,7 @@ Giữ ledger tối thiểu:
 - Khi con idle: đọc `GATE_REPORT`, đối chiếu `decision_id`/`scope`/`R`; thiếu/lệch → STEER vào chính session đó bằng `subagent` + `sessionID` (tối đa 2 lần); quá → `blocked`, báo user. Cập nhật ledger sau mỗi lần.
 - STEER giữ nguyên `decision_id` và `scope`; không đổi id để lách `maxSteers`.
 - Context bị nén: ledger là nguồn; nếu mất, yêu cầu `review`/`reviewplan` đọc lại plan `## 14. Decision ledger`; không dựa vào trí nhớ.
+- Gọi tool `compress` để nén ngữ cảnh: **bỏ hẳn `summaryMaxChars`** (mặc định lấy `maxSummaryLength`), hoặc nếu cần đặt thì ≥ 8000 — đừng truyền 2.000–6.000. Model viết summary hay vượt cap vài trăm ký tự nên bị từ chối nguyên khối, tốn thêm một lượt.
 - Browser: chỉ một agent mở tại một thời điểm; `tester3` là người lái chính.
 
 ## Kiểm soát & điều chỉnh session con — openchamber

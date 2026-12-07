@@ -134,23 +134,55 @@ Plugin từ chối nguyên khối thay vì cắt. Vì vậy patch đặt sàn **
 **Đã sửa:**
 
 - `config/billion-context.json`: `group/compress.contextWindow` → **1.048.576**.
-- `scripts/patch-billion-context.py`: patch bundle 0.1.218 (idempotent):
+- `scripts/patch-billion-context.py`: patch **cả hai bundle** 0.1.218 (idempotent) —
+  `dist/agent/opencode-native.js` (plugin OpenCode, đường nudge/auto) và
+  `dist/index.js` (proxy do plugin sinh ra, đường tool `compress`):
   - reference chỉ còn **20 message cuối** + **8 active block cuối**;
   - range nhỏ dùng tối thiểu **16.000** ký tự; range có content ≥ 10.000 ký tự
-    **hoặc** ≥ 20 message dùng `maxSummaryLength` (30.000), kể cả khi caller
-    truyền `summaryMaxChars` thấp hơn.
-- `scripts/setup-billion-context.sh` gọi patch script sau khi cài package.
+    **hoặc** ≥ 20 message dùng `maxSummaryLength`, kể cả khi caller truyền
+    `summaryMaxChars` thấp hơn (model hay truyền 2.000–6.000 rồi viết quá).
+- `scripts/setup-billion-context.sh` gọi patch script sau khi cài package; script
+  tự vá cả hai bundle, không cần truyền đường dẫn.
 
 Kiểm tra:
 
 ```sh
 python3 scripts/patch-billion-context.py --check
-# OK: both patches applied to .../opencode-native.js
+# OK: opencode-native.js: 2/2 patch(es) present
+# OK: index.js: 2/2 patch(es) present
 ```
 
 Sau khi sửa phải **restart OpenCode** (bundle được nạp lúc khởi động; reload config
 không nạp lại code). Sau restart, mở phiên mới, nén một range lớn và xem
 `bili.log`: không còn `input exceeds`, `attempts=[t0:success]`.
+
+**2026-12-07 — `invalid_summary` trên phiên Leader.** Phiên `Đăng nhập tài khoản test`
+(`ses_db08118a3ffeHAZwNLQY0Fd9PV`, `group/leader`) bị từ chối summary hai lần vì dài hơn
+cap 30.000 ký tự: **30.699** (08:06) và **32.649** (08:28); lần nén kế tiếp đều thành công
+nên không mất dữ liệu, chỉ tốn thêm một lượt. Theo bảng xử lý bên dưới, nâng
+`maxSummaryLength` của `group/leader` **và** entry đi cùng
+`workbuddy-ai/deepseek-v4.1-flash-sg` lên **60.000**; các vai khác vẫn 30.000. Cảnh báo
+`nudge.minContextLimitPct must not exceed nudge.maxContextLimitPct` vẫn xuất hiện mỗi
+lượt — tài liệu billion-context (`docs/configuration.md`) xác nhận đây chỉ là log noise,
+`maxContextLimit` 18% vẫn hoạt động đúng và không có field cấu hình nào để tắt.
+
+**2026-12-07 (tiếp) — vì sao vẫn còn `invalid_summary` dù đã có patch.** Từ 09:05–09:27
+phiên Leader tiếp tục bị từ chối với các cap nhỏ: **2.746 > 2.000**, **4.868 > 4.000**,
+**7.073 > 6.000**, **20.533 > 20.000** (`tool compress … outcome=refused`). Nguyên nhân:
+plugin sinh ra **hai** bundle cùng chứa bộ dựng summary — `dist/agent/opencode-native.js`
+(đường nudge/auto) và `dist/index.js` (proxy, đường tool `compress`) — nhưng patch trước
+đây chỉ vá bundle thứ nhất. Đường tool vì thế vẫn dùng `summaryMaxChars` do model truyền
+(2.000–6.000) rồi từ chối nguyên khối khi model viết quá vài trăm ký tự. Đã mở rộng
+`scripts/patch-billion-context.py` vá **cả hai bundle** và restart proxy:
+`--check` nay in `opencode-native.js: 7/7` và `index.js: 7/7`. Bảy patch gồm: reference cap,
+sàn range 16.000, `tool-length-gate`, và nhóm **cap sync + chừa 20%** (2026-12-07, sau khi
+restart vẫn còn fail 32.901/16.000, 25.783/16.000, 44.098/30.000):
+`cap-writeback` (ghi cap sinh vào range để bước chấm dùng đúng cap), `budget-clause` (yêu cầu
+model viết ~80% cap), `accept-cap-check`/`accept-cap-detail` (proxy chấp nhận tới 100% cap
+qua `maxAcceptedSummaryChars`). Nhờ vậy model viết vượt 2–47% vẫn lọt thay vì bị từ chối
+nguyên khối. Kèm lớp bảo hiểm ở prompt: `config/agents/leader.md` thêm luật **bỏ
+`summaryMaxChars`** (hoặc đặt ≥ 8000) khi gọi `compress`; đã cài vào agent toàn cục và agent
+của repo `spx-exception-handling`.
 
 Lưu ý: `group/compress` hiện có member `nvidia/nemotron-3.5-super-vl-120b-a12b`
 output chỉ 8.192 token. Nếu summary dài gần 30k ký tự và rotate trúng member này,
@@ -181,7 +213,7 @@ Per-model (merge global → provider → model):
 
 | Model | nudge | preserve tokens | msgs | max context | summary cap | ghi chú |
 |---|---:|---:|---:|---:|---:|---|
-| `group/leader` | 30k | 40k | 8 | 18% | 30k | FreePi nhận tối đa 1,5 MB; xem lỗi 2026-12-01 |
+| `group/leader` | 30k | 40k | 8 | 18% | 60k | FreePi nhận tối đa 1,5 MB; xem lỗi 2026-12-01 và 2026-12-07 (`invalid_summary` 32.649 > 30.000) |
 | `group/review` | 40k | 32k | 6 | 18% | 30k | `neverPreserveRecentTools: []`, `preserveRecentTools: ["bash"]` |
 | `group/reviewplan` | 40k | 32k | 6 | 18% | 30k | như review |
 | `group/coder` | 40k | 40k | 6 | 18% | 30k | |
@@ -274,7 +306,7 @@ chiếu, **chưa đo lại** ladder hiện tại.
 | `batch-deadline` | tăng `budget.totalTimeoutMs` (đang 600s) hoặc giảm số range mỗi batch |
 | `attempts=[t0:error]` | lỗi upstream (429/5xx/refusal); group/compress rotate model do bạn cấu hình |
 | `External summary input exceeds the target context budget` | kiểm tra `providers.magpie.models["group/compress"].contextWindow` (phải 1.048.576) và reference; chạy `scripts/patch-billion-context.py --check`, restart OpenCode. Xem mục 2026-12-05 |
-| `invalid_summary` (summary dài hơn cap) | patch large-range cap hoặc truyền `summaryMaxChars: 30000`; xem mục 2026-12-05 |
+| `invalid_summary` (summary dài hơn cap) | chạy `scripts/patch-billion-context.py --check` — phải `2/2` ở **cả** `opencode-native.js` lẫn `index.js`; thiếu `index.js` thì cap nhỏ do model truyền (2.000–6.000) vẫn bị từ chối. Xem mục 2026-12-05 và 2026-12-07 |
 | `unknown ref` / `startId=bNNN` | chỉ dùng `mNNNNN` hoặc block đã tồn tại; `b138` là block chưa tạo |
 | summary bị từ chối vì dài | tăng `compress.maxSummaryLength` (Leader 60k, còn lại 30k) hoặc giảm `summaryMaxChars` từng range |
 | `maxSummaryBytes` | tăng (tối đa 1 MiB); hiện 131072 |

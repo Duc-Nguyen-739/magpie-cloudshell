@@ -26,7 +26,7 @@
             "nudgeGrowthTokens": 30000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 8,
-            "maxSummaryLength": 30000,
+            "maxSummaryLength": 60000,
             "maxContextLimit": "18%"
           }
         },
@@ -97,7 +97,7 @@
             "nudgeGrowthTokens": 30000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 8,
-            "maxSummaryLength": 30000,
+            "maxSummaryLength": 60000,
             "maxContextLimit": "18%"
           }
         },

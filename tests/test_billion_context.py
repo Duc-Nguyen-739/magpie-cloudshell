@@ -38,8 +38,16 @@ class BillionContextConfigTests(unittest.TestCase):
         self.assertEqual(leader["nudgeGrowthTokens"], 30000)
         self.assertEqual(leader["preserveRecentTokens"], 40000)
         self.assertEqual(leader["preserveRecentMessages"], 8)
-        self.assertEqual(leader["maxSummaryLength"], 30000)
+        self.assertEqual(leader["maxSummaryLength"], 60000)
         self.assertEqual(leader["maxContextLimit"], "18%")
+        # Leader và entry đi cùng được nâng lên 60k sau lỗi invalid_summary
+        # 30.699/32.649; các vai khác vẫn giữ 30k.
+        self.assertEqual(
+            self.models["workbuddy-ai/deepseek-v4.1-flash-sg"]["compress"]["maxSummaryLength"],
+            60000,
+        )
+        for name in ("group/review", "group/reviewplan", "group/coder", "group/tester"):
+            self.assertEqual(self.models[name]["compress"]["maxSummaryLength"], 30000, name)
 
     def test_every_gateway_model_folds_at_18_percent(self) -> None:
         # 18% của cửa sổ 1M là ~183k token: kể cả văn xuôi tiếng Việt dày
@@ -107,66 +115,67 @@ class PatchScriptTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         cls.script = script
-        cls.patches = module.PATCHES
+        cls.patch_sets = module.PATCH_SETS
 
-    def test_patch_script_is_idempotent(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = Path(td) / "bundle.js"
-            bundle.write_text(
-                "\n".join(olds[0] for _, olds, _ in self.patches), encoding="utf-8"
-            )
+    def run_script(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(self.script), *args],
+            capture_output=True,
+            text=True,
+        )
 
-            first = subprocess.run(
-                [sys.executable, str(self.script), str(bundle)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(first.returncode, 0, first.stderr)
-            patched = bundle.read_text(encoding="utf-8")
-            for _, _, new in self.patches:
-                self.assertIn(new, patched)
+    def make_bundle(self, td: str, name: str, patches: list) -> Path:
+        bundle = Path(td) / name
+        bundle.write_text(
+            "\n".join(olds[0] for _, olds, _ in patches), encoding="utf-8"
+        )
+        return bundle
 
-            second = subprocess.run(
-                [sys.executable, str(self.script), str(bundle)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(second.returncode, 0, second.stderr)
-            self.assertEqual(bundle.read_text(encoding="utf-8"), patched)
+    def test_patch_script_is_idempotent_for_each_bundle(self) -> None:
+        for name, patches in self.patch_sets.items():
+            with self.subTest(bundle=name), tempfile.TemporaryDirectory() as td:
+                bundle = self.make_bundle(td, name, patches)
 
-            check = subprocess.run(
-                [sys.executable, str(self.script), "--check", str(bundle)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(check.returncode, 0, check.stderr)
+                first = self.run_script(str(bundle))
+                self.assertEqual(first.returncode, 0, first.stderr)
+                patched = bundle.read_text(encoding="utf-8")
+                for _, _, new in patches:
+                    self.assertIn(new, patched)
+
+                second = self.run_script(str(bundle))
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertEqual(bundle.read_text(encoding="utf-8"), patched)
+
+                check = self.run_script("--check", str(bundle))
+                self.assertEqual(check.returncode, 0, check.stderr)
+                self.assertIn(f"{name}: {len(patches)}/{len(patches)}", check.stdout)
 
     def test_patch_script_migrates_current_cap_expression(self) -> None:
-        reference_new = self.patches[0][2]
-        cap_old = self.patches[1][1][-1]
-        cap_new = self.patches[1][2]
-        with tempfile.TemporaryDirectory() as td:
-            bundle = Path(td) / "bundle.js"
-            bundle.write_text(
-                "\n".join([reference_new, cap_old]), encoding="utf-8"
-            )
+        for name, patches in self.patch_sets.items():
+            by_name = {patch[0]: patch for patch in patches}
+            reference_new = by_name["reference-cap"][2]
+            cap_old = by_name["range-cap"][1][-1]
+            cap_new = by_name["range-cap"][2]
+            with self.subTest(bundle=name), tempfile.TemporaryDirectory() as td:
+                parts = []
+                for patch_name, olds, new in patches:
+                    if patch_name == "reference-cap":
+                        parts.append(reference_new)
+                    elif patch_name == "range-cap":
+                        parts.append(cap_old)
+                    else:
+                        parts.append(olds[0])
+                bundle = Path(td) / name
+                bundle.write_text("\n".join(parts), encoding="utf-8")
 
-            result = subprocess.run(
-                [sys.executable, str(self.script), str(bundle)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            patched = bundle.read_text(encoding="utf-8")
-            self.assertIn(cap_new, patched)
-            self.assertNotIn(cap_old, patched)
+                result = self.run_script(str(bundle))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                patched = bundle.read_text(encoding="utf-8")
+                self.assertIn(cap_new, patched)
+                self.assertNotIn(cap_old, patched)
 
-            check = subprocess.run(
-                [sys.executable, str(self.script), "--check", str(bundle)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(check.returncode, 0, check.stderr)
+                check = self.run_script("--check", str(bundle))
+                self.assertEqual(check.returncode, 0, check.stderr)
 
 
 if __name__ == "__main__":
