@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # setup-opencode.sh — thêm agent Leader + 6 subagent (review, reviewplan, coder,
-# tester, tester2, tester3) vào OpenCode. Không cài skill: agent chỉ nạp skill của
-# project đang làm, cộng hai skill môi trường opencode/report.
+# tester, tester2, tester3) vào OpenCode. Cũng cài plugin toàn máy:
+# leader-gate (GATE) và sanitize-inline-data (chặn data URI base64 bị cắt).
+# Không cài skill: agent chỉ nạp skill của project đang làm, cộng hai skill môi
+# trường opencode/report.
 #
 # Mặc định: chỉ cài file còn thiếu, không ghi đè file đã có.
 #   --sync     cập nhật cả file đã có (backup, giữ dòng model cục bộ)
@@ -46,6 +48,9 @@ mkdir -p "$CONF/plugins"
 install -m 644 "$REPO_DIR/config/plugins/leader-gate.js" "$CONF/plugins/leader-gate.js"
 install -m 644 "$REPO_DIR/config/leader-gate.json" "$CONF/leader-gate.json"
 ok "leader-gate plugin + config"
+
+install -m 644 "$REPO_DIR/config/plugins/sanitize-inline-data.js" "$CONF/plugins/sanitize-inline-data.js"
+ok "sanitize-inline-data plugin (data URI base64 dài không còn lọt vào request)"
 
 mkdir -p "$CONF/scripts"
 install -m 644 "$REPO_DIR/scripts/plan-hash.py" "$CONF/scripts/plan-hash.py"

@@ -142,6 +142,12 @@ for a in leader review reviewplan coder tester tester2 tester3; do
   [ -f "$f" ] && ok "agent $a" || warn "thiếu $f (bash scripts/setup-opencode.sh)"
 done
 
+if [ -f "$HOME/.config/opencode/plugins/sanitize-inline-data.js" ]; then
+  ok "sanitize-inline-data plugin"
+else
+  warn "thiếu sanitize-inline-data plugin (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
 if command -v python3 >/dev/null 2>&1 && [ -f "$REPO_DIR/scripts/check-agents.py" ] && [ -d "$REPO_DIR/config/agents" ]; then
   if python3 "$REPO_DIR/scripts/check-agents.py" --source "$REPO_DIR/config/agents" >/dev/null 2>&1; then
     ok "7 agent profiles hợp lệ (contract/permissions)"

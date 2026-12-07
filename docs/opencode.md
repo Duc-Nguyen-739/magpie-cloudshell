@@ -133,6 +133,19 @@ trong `opencode.json`.
 Leader giữ bảng "Task → Skill repo → Giao cho" và bảng skill theo vai; `Skill: tự chọn`
 chỉ mở trong đúng danh sách của vai đó. Id không khớp thì giao `Skill: không`.
 
+## Plugin toàn máy
+
+`scripts/setup-opencode.sh` cài hai plugin vào `~/.config/opencode/plugins/`:
+
+| Plugin | Vai trò |
+|---|---|
+| `leader-gate.js` | Gác GATE (`PASS` / `BLOCKED` / `PREP_READY` / `PREP_BLOCKED`, `artifact_hash`), giới hạn STEER |
+| `sanitize-inline-data.js` | Thay data URI base64 dài bằng placeholder trước khi gửi model, chặn lỗi FreePi `image_unscreenable` |
+
+Plugin sanitize chạy ở tầng OpenCode nên áp dụng cho mọi provider/account đi qua
+OpenCode, kể cả 7 FreePi. Chi tiết nguyên nhân và cách kiểm chứng:
+[`docs/sanitize-inline-data.md`](sanitize-inline-data.md).
+
 ## MCP server
 
 `scripts/setup-mcp.sh` thêm bốn server vào thư viện magpie rồi ghi vào OpenCode
