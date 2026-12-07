@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # setup-agents.sh — trỏ các agent đang cài vào group đúng: OpenCode → group/leader
-# (lùi về group/main nếu máy chưa có leader), OpenChamber → group/leader.
+# (lùi về group/main nếu máy chưa có leader), OpenChamber → group/free (lùi về
+# group/leader nếu máy chưa có free).
 # Small model của OpenCode (title/tóm tắt) trỏ group/free khi máy có group đó
 # (group/compress nếu chưa có free); máy chưa có cả hai thì để mặc định.
 #
@@ -67,8 +68,18 @@ fi
 
 # --------------------------------------------------------------- OpenChamber
 if have_agent "OpenChamber"; then
-  say "OpenChamber → group/leader"
-  run magpie openchamber group/leader && ok "OpenChamber xong"
+  # OpenChamber chạy trên group/free (nhóm model nhỏ, người dùng tự quản ladder);
+  # máy chưa có free thì lùi về group/leader.
+  oc_group="group/leader"
+  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
+    oc_group="group/free"
+  fi
+  say "OpenChamber → $oc_group"
+  run magpie openchamber "$oc_group" && ok "OpenChamber xong"
+  if [ "$oc_group" = "group/free" ]; then
+    say "OpenChamber small → group/free"
+    run magpie openchamber small magpie/group/free && ok "small model → group/free"
+  fi
 
   # Hai khoá này OpenChamber tự lưu trong settings.json, không có lệnh magpie.
   # Chỉ ghi khi app đang tắt (cổng 3000 không trả lời); app đang chạy sẽ ghi đè.
