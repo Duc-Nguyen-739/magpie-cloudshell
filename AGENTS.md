@@ -391,6 +391,7 @@ magpie provider test autoclaw zai_auto
 | AiHubMix/`aihubmix` trả "Sorry, to prevent abuse of free resources…" | tài khoản chưa nạp tiền; cả 36 model `-free` trả cùng câu này | nạp tiền hoặc `magpie provider off aihubmix` — `magpie provider test` vẫn tick xanh vì chỉ kiểm HTTP 200 |
 | Subagent `coder` lỗi model | thiếu `group/coder` hoặc model chưa expose | `setup-opencode.sh` đã lùi về `group/leader`; hoặc sửa dòng `model:` |
 | OpenCode báo `Compression FAILED … target-timeout` | billion-context hết `targetTimeoutMs` (đang 300 s) | sửa budget rồi reload — [`docs/billion-context.md`](docs/billion-context.md) |
+| Model WorkBuddy tự tắt sau khi chạy script | `magpie provider models <id> a b` **thay** danh sách, không phải thêm | bật lại bằng `magpie provider models workbuddy-ai +<model>`; `setup-settings.sh` đã bỏ đoạn thay thế |
 
 ## Plugin AutoClaw — bản đang chạy (2026-11-25: 0.2.9)
 
