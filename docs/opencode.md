@@ -63,7 +63,9 @@ chung — xem `docs/providers.md` mục "Thêm relay".
 
 - `plugins` trong `opencode.json` phải chứa đường dẫn
   `~/.config/opencode/plugins/billion-context`; `scripts/setup-billion-context.sh`
-  thêm mục này khi thiếu (OpenCode V2 chỉ nạp plugin khai báo ở đây).
+  thêm mục này khi thiếu. Các plugin một file trong `~/.config/opencode/plugins/`
+  (`leader-gate.js`, `sanitize-inline-data.js`, `jev-builtin.js`) tự nạp, không cần
+  khai báo.
 - `~/.config/opencode/AGENTS.md` là instructions toàn cục (tiếng Việt + phong cách).
   `scripts/setup-opencode.sh` cài khi thiếu; `--sync` mới ghi đè (có backup). Nội dung
   này cũng được `setup-openchamber.sh` dùng làm `globalBehaviorPrompt`.
@@ -136,21 +138,23 @@ thiếu chỉ cảnh báo. Không hard-code rằng mọi project có đủ danh 
 
 `~/.config/opencode/skills/magpie-skills` vẫn tồn tại trên máy — đó là bundle do magpie
 quản lý (symlink vào `~/.config/magpie/skill-router/<hash>`) — nhưng agent không dùng;
-đừng giao id trong đó. `scripts/setup-opencode.sh` **không cài skill nào**: thư viện
-magpie tự hand over qua `magpie library`, còn skill của project do chính project khai
-trong `opencode.json`.
+đừng giao id trong đó. `scripts/setup-opencode.sh` cài **một skill Jev** `jev-judge`
+vào `~/.config/opencode/skills/jev-judge/` (protocol gọi `jev.decide`); thư viện magpie
+vẫn tự hand over qua `magpie library`, còn skill của project do chính project khai
+trong `opencode.json`. Không đụng các skill khác.
 
 Leader giữ bảng "Task → Skill repo → Giao cho" và bảng skill theo vai; `Skill: tự chọn`
 chỉ mở trong đúng danh sách của vai đó. Id không khớp thì giao `Skill: không`.
 
 ## Plugin toàn máy
 
-`scripts/setup-opencode.sh` cài hai plugin vào `~/.config/opencode/plugins/`:
+`scripts/setup-opencode.sh` cài ba plugin vào `~/.config/opencode/plugins/`:
 
 | Plugin | Vai trò |
 |---|---|
 | `leader-gate.js` | Gác GATE (`PASS` / `BLOCKED` / `PREP_READY` / `PREP_BLOCKED`, `artifact_hash`), giới hạn STEER |
 | `sanitize-inline-data.js` | Thay data URI base64 dài bằng placeholder trước khi gửi model, chặn lỗi FreePi `image_unscreenable` |
+| `jev-builtin.js` | Tool `jev.decide` + permission gate staging/main + screen `webfetch`/`websearch`; dùng `opencode/jev-1.13-free`, không key riêng |
 
 Plugin sanitize chạy ở tầng OpenCode nên áp dụng cho mọi provider/account đi qua
 OpenCode, kể cả 7 FreePi. Chi tiết nguyên nhân và cách kiểm chứng:

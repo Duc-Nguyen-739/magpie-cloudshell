@@ -148,8 +148,31 @@ else
   warn "thiếu sanitize-inline-data plugin (bash scripts/setup-opencode.sh --no-mcp)"
 fi
 
+if [ -f "$HOME/.config/opencode/plugins/jev-builtin.js" ]; then
+  ok "jev-builtin plugin (jev.decide + staging/main gate + screen)"
+else
+  warn "thiếu jev-builtin plugin (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
+if [ -f "$HOME/.config/opencode/skills/jev-judge/SKILL.md" ]; then
+  ok "skill jev-judge"
+else
+  warn "thiếu skill jev-judge (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
+if [ -f "$HOME/.config/opencode/jev-phase3-design.md" ]; then
+  ok "jev-phase3-design.md"
+else
+  warn "thiếu jev-phase3-design.md (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
 if [ -f "$HOME/.config/opencode/AGENTS.md" ]; then
   ok "AGENTS.md toàn cục (instructions OpenCode)"
+  if grep -qF "## Lớp trọng tài Jev" "$HOME/.config/opencode/AGENTS.md"; then
+    ok "AGENTS.md có phần Jev"
+  else
+    warn "AGENTS.md thiếu phần Jev (bash scripts/setup-opencode.sh --no-mcp)"
+  fi
 else
   warn "thiếu ~/.config/opencode/AGENTS.md (bash scripts/setup-opencode.sh)"
 fi

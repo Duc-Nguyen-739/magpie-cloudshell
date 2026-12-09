@@ -108,6 +108,7 @@ else
   bash "$REPO_DIR/scripts/install-opencode.sh" || warn "OpenCode chưa cài được"
   bash "$REPO_DIR/scripts/install-openchamber.sh" || warn "OpenChamber chưa cài được"
   bash "$REPO_DIR/scripts/setup-opencode.sh" || warn "subagent/skill chưa cài được"
+  bash "$REPO_DIR/scripts/test-jev.sh" || warn "Jev self-test chưa pass — xem scripts/test-jev.sh"
 fi
 
 # ------------------------------------------------------------ 6. bật magpie

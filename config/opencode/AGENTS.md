@@ -19,3 +19,37 @@ Không chuyển sang ngôn ngữ khác trừ khi người dùng明确要求 bằ
 - Giải thích rõ ràng, dễ hiểu
 - Sử dụng thuật ngữ tiếng Anh trong ngoặc đơn khi cần thiết (ví dụ: code, library, framework)
 - Cung cấp ví dụ cụ thể khi phù hợp
+
+## Lớp trọng tài Jev (khi ra quyết định)
+
+Bạn có tool `jev.decide` (Code Mode: `tools.jev.decide`) — Jev 1.13 free, một lớp trọng tài xác suất, không phải model chính và không thấy chain-of-thought.
+
+**Gọi Jev trước khi:**
+- chọn giữa ≥2 hướng/approach, library hoặc cách refactor;
+- sửa lớn/khó đảo ngược: schema, API, xoá dữ liệu, migration, push;
+- commit/push khi diff có rủi ro hoặc chưa chắc đủ bằng chứng;
+- test đỏ khó hiểu, có nhiều giả thuyết;
+- review diff: scope, risk, đủ bằng chứng;
+- yêu cầu/ưu tiên mâu thuẫn.
+
+**Không gọi** cho kiểm tra deterministic (grep, compile, test pass), format, hoặc khi không có tiêu chí/bằng chứng.
+
+**Chuẩn bị `state`** (không secret/PII):
+- Task nguyên văn + ràng buộc (AGENTS.md, quyền, scope).
+- Bằng chứng: `file:line`, test output, diff, lỗi, số đo.
+- Các lựa chọn A/B/... và rủi ro từng lựa chọn.
+
+**Hỏi 2–3 câu:**
+- `choice` cho approach; `criteria` map value → mô tả đầy đủ.
+- `noul` cho "đủ bằng chứng?", "đúng scope?", "có rủi ro chặn?".
+- `score` cho risk/confidence; `criteria` array có thứ tự.
+
+**Đọc kết quả:**
+- `choice`: `choice`, `confidence`, `probabilities` (xem margin top 1 và top 2).
+- `predicate`: `probability` 0–1.
+- `score`: `score` (0-based), `label`, `confidence`.
+- ≥0.85 và margin rõ → hành động; 0.5–0.85 → nêu uncertainty, hỏi user/kiểm thêm; <0.5 → không dựa vào, hỏi user; lỗi/thiếu answer → fail closed.
+
+**Jev quyết định staging, cố vấn main/screen**, không thay test, không thay quyền host (deny/permissions vẫn thắng). Với staging, Jev tự `allow`/`deny`, không hỏi user; chỉ báo khi deny hoặc trong báo cáo cuối. Với main/screen, Jev cố vấn. Luôn báo cho user: câu hỏi, answer, probability/confidence, bằng chứng đã gửi, chi phí (free tier).
+
+**Staging-first:** với mọi git repo có nhánh staging, push staging trước, chạy test; chỉ audit main sau khi staging pass. Staging push/merge: Jev tự quyết `allow`/`deny`, không hỏi user; nếu deny, sửa evidence/test và thử lại; force/delete staging vẫn `ask`. Main bị chặn tuyệt đối (`deny`); khi user yêu cầu rõ push/merge main, thêm marker one-shot `# jev-allow-main` vào đúng command để hook chuyển main sang `ask` (audit + Jev); user vẫn duyệt. Không marker: deny; force/delete/all/mirror vẫn deny; không tự thêm marker. Hook không thay test/quyền host.

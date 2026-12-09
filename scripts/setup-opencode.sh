@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # setup-opencode.sh — thêm agent Leader + 6 subagent (review, reviewplan, coder,
 # tester, tester2, tester3) vào OpenCode. Cũng cài plugin toàn máy:
-# leader-gate (GATE) và sanitize-inline-data (chặn data URI base64 bị cắt).
-# Không cài skill: agent chỉ nạp skill của project đang làm, cộng hai skill môi
-# trường opencode/report.
+# leader-gate (GATE), sanitize-inline-data (chặn data URI base64 bị cắt) và
+# jev-builtin (tool jev.decide + gate staging/main + screen).
+# Cài skill Jev `jev-judge` + design doc; thư viện magpie vẫn do `magpie library`.
 #
-# Mặc định: chỉ cài file còn thiếu, không ghi đè file đã có.
-#   --sync     cập nhật cả file đã có (backup, giữ dòng model cục bộ)
+# Mặc định: agent/AGENTS chỉ cài khi thiếu; plugin/skill/design Jev luôn đồng bộ.
+#   --sync     cập nhật cả agent/AGENTS đã có (backup, giữ dòng model cục bộ)
 #   --no-mcp   không chạy setup-mcp.sh (dùng khi chỉ muốn đồng bộ agent)
 set -uo pipefail
 
@@ -52,6 +52,9 @@ ok "leader-gate plugin + config"
 install -m 644 "$REPO_DIR/config/plugins/sanitize-inline-data.js" "$CONF/plugins/sanitize-inline-data.js"
 ok "sanitize-inline-data plugin (data URI base64 dài không còn lọt vào request)"
 
+install -m 644 "$REPO_DIR/config/plugins/jev-builtin.js" "$CONF/plugins/jev-builtin.js"
+ok "jev-builtin plugin (jev.decide + staging/main gate + screen)"
+
 mkdir -p "$CONF/scripts"
 install -m 644 "$REPO_DIR/scripts/plan-hash.py" "$CONF/scripts/plan-hash.py"
 ok "plan-hash helper (SELF hash cho GATE artifact_hash)"
@@ -76,6 +79,22 @@ if [ -f "$SRC_AGENTS" ]; then
 else
   warn "thiếu $SRC_AGENTS — bỏ qua AGENTS.md toàn cục"
 fi
+
+# Phần Jev: nếu AGENTS.md đã có nhưng thiếu section, append (có backup).
+JEV_AGENTS="$REPO_DIR/config/opencode/AGENTS.jev.md"
+if [ -f "$GLOBAL_AGENTS" ] && [ -f "$JEV_AGENTS" ] && ! grep -qF "## Lớp trọng tài Jev" "$GLOBAL_AGENTS"; then
+  cp -a "$GLOBAL_AGENTS" "$GLOBAL_AGENTS.bak-$(date +%Y%m%d-%H%M%S)"
+  printf '\n' >> "$GLOBAL_AGENTS"
+  cat "$JEV_AGENTS" >> "$GLOBAL_AGENTS"
+  ok "AGENTS.md: đã thêm phần Jev (backup .bak-…)"
+fi
+
+install -d "$CONF/skills/jev-judge"
+install -m 644 "$REPO_DIR/config/skills/jev-judge/SKILL.md" "$CONF/skills/jev-judge/SKILL.md"
+ok "skill jev-judge (protocol gọi Jev)"
+
+install -m 644 "$REPO_DIR/config/opencode/jev-phase3-design.md" "$CONF/jev-phase3-design.md"
+ok "jev-phase3-design.md (design + rollback)"
 
 
 if [ "$SYNC" = 1 ]; then
@@ -146,9 +165,9 @@ if [ "$SYNC" = 0 ]; then
   install_agent tester3
 fi
 
-# Skill: repo này không cài skill vào OpenCode. Thư viện magpie (13 skill) do
+# Skill Jev: đã cài `jev-judge` ở trên. Thư viện magpie (13 skill) vẫn do
 # `magpie library` quản lý và hand over thành symlink trong ~/.config/opencode/skills;
-# agent không nạp chúng (xem docs/opencode.md).
+# không đụng các skill khác.
 
 # --------------------------------------------------------------- MCP servers
 if [ "$NO_MCP" = 0 ] && [ -x "$REPO_DIR/scripts/setup-mcp.sh" ]; then

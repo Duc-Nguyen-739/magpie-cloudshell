@@ -33,6 +33,11 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - Repo chỉ đồng bộ **settings** (magpie, OpenCode, OpenChamber, billion-context, agent,
   plugin, script). Tài khoản provider và model/ladder do người dùng tự đăng nhập/chọn;
   không đưa vào repo.
+- **Jev 1.13**: plugin `jev-builtin` + skill `jev-judge` + section Jev trong global
+  `AGENTS.md`. Tool `jev.decide` dùng `opencode/jev-1.13-free` (không key riêng); hook
+  staging/main/screen chạy cho mọi git repo. `bootstrap.sh` cài và chạy self-test;
+  restart OpenChamber/OpenCode để plugin nạp. Design/rollback:
+  `config/opencode/jev-phase3-design.md`.
 - Một lệnh cho máy mới: `bash install.sh` (hoặc
   `bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)`).
   Script clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`; chạy
@@ -249,7 +254,19 @@ bash bootstrap.sh --from-source     # clone + make cli + install vào ~/.local/b
 
 Nếu người dùng chỉ muốn gateway (không OpenCode/OpenChamber): `bash bootstrap.sh --minimal`.
 
-Kiểm tra:
+Jev 1.13 được cài trong bước 5 (cùng OpenCode): plugin `jev-builtin`, skill `jev-judge`,
+section Jev trong `~/.config/opencode/AGENTS.md`, design doc. `bootstrap.sh` tự chạy
+`scripts/test-jev.sh` (mock, 45 checks). Nếu AGENTS.md đã có từ trước, script append
+section Jev (có backup); muốn đồng bộ cả file: `bash scripts/setup-opencode.sh --sync`.
+Sau khi cài, restart OpenChamber/OpenCode để plugin nạp. Kiểm tra Jev:
+
+```sh
+test -f ~/.config/opencode/plugins/jev-builtin.js
+test -f ~/.config/opencode/skills/jev-judge/SKILL.md
+bash scripts/test-jev.sh
+```
+
+Kiểm tra chung:
 
 ```sh
 magpie --version                  # có số phiên bản

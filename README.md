@@ -68,14 +68,28 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | OpenCode v2 | `~/.opencode/bin/opencode` | agent code trong terminal |
 | OpenChamber | `~/.npm-global/bin/openchamber` | web UI cho OpenCode (cổng 3000) |
 | 7 agent | `~/.config/opencode/agents/` (toàn máy) hoặc `<repo>/.opencode/agents/` (riêng repo) | `leader` + `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` |
-| OpenCode plugin | `~/.config/opencode/plugins/` | `leader-gate` (GATE) + `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) |
+| OpenCode plugin | `~/.config/opencode/plugins/` | `leader-gate` (GATE) + `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) + `jev-builtin` (tool `jev.decide`, gate staging/main, screen) |
 | skill thư viện | `~/.config/magpie/library/skills/` | 13 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
+| skill Jev | `~/.config/opencode/skills/jev-judge/` | protocol gọi `jev.decide`; design doc `~/.config/opencode/jev-phase3-design.md` |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
 | dữ liệu magpie | `~/.config/magpie/` (600) | provider, group, auth, web-key |
 | log | `~/.local/state/magpie/headless.log` | log supervisor |
 
 Cổng: **3425** gateway · **3430** magpie web UI · **3000** OpenChamber.
 Kiểm kê chi tiết (phiên bản, tài khoản, model, rule): [`docs/inventory.md`](docs/inventory.md).
+
+## Jev 1.13 — lớp trọng tài (tự động)
+
+Repo cài kèm plugin `jev-builtin` + skill `jev-judge`:
+
+- `jev.decide`: tool gọi Jev 1.13 free qua OpenCode built-in decisions API; không cần key riêng.
+- Hook permission: staging push/merge do Jev tự `allow`/`deny`, không hỏi; main `deny` mặc định, chỉ mở bằng marker one-shot `# jev-allow-main` khi user yêu cầu; force/delete staging `ask`; `--all`/`--mirror` deny; `gh pr merge` deny/marker.
+- Hook screen: `webfetch`/`websearch` được Jev chấm prompt injection/unsafe; ≥0.9 giữ lại, 0.5–0.9 cảnh báo.
+- Phạm vi: mọi git repo; bỏ qua thư mục không phải git.
+- Prerequisite: OpenCode 2.5+ và model `opencode/jev-1.13-free` có trong provider OpenCode Zen. Không cần API key riêng.
+- Cài: `bootstrap.sh` tự cài; máy đã cài thì `bash scripts/setup-opencode.sh --sync` (AGENTS.md có backup) rồi restart OpenChamber/OpenCode.
+- Test: `bash scripts/test-jev.sh` (mock, 45 checks; không gọi mạng).
+- Design/rollback: `config/opencode/jev-phase3-design.md`.
 
 ## Bạn cần gì
 
@@ -140,8 +154,9 @@ qua các plugin đó, provider còn lại vẫn cài bình thường.
    (kèm bản sao scripts/config ở `~/.local/share/magpie-cloudshell`).
 4. Thêm khối PATH + tự bật vào `~/.bashrc` (đánh dấu `# >>> magpie-cloudshell >>>`).
 5. Cài OpenCode (script curl chính thức) và OpenChamber (`npm -g @openchamber/web`),
-   kèm plugin OpenCode `leader-gate` + `sanitize-inline-data`; cài instructions toàn
-   cục `~/.config/opencode/AGENTS.md`.
+   kèm plugin OpenCode `leader-gate` + `sanitize-inline-data` + `jev-builtin`; cài
+   instructions toàn cục `~/.config/opencode/AGENTS.md`, skill `jev-judge` và design
+   doc Jev.
 6. Bật gateway + web UI, in link đã kèm key.
 7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision,
    redaction, check-in AutoClaw, cỡ chữ…), bật `opencode-zen` nhưng chỉ expose
