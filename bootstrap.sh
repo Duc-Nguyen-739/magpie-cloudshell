@@ -115,10 +115,11 @@ step "6/9 · bật gateway + web UI"
 "$HOME/.local/bin/openmagpie" || die "không bật được magpie"
 
 # ------------------------------------------------------- 7. cấu hình magpie
-step "7/9 · cấu hình magpie (settings, provider tắt, giá/context/output)"
+step "7/9 · cấu hình magpie + OpenChamber (settings, provider tắt, giá/context/output)"
 bash "$REPO_DIR/scripts/setup-settings.sh" || warn "chưa đặt được settings"
 bash "$REPO_DIR/scripts/setup-model-settings.sh" || warn "chưa đặt được giá/context/output (đăng nhập rồi chạy lại)"
 if [ "$MINIMAL" != 1 ]; then
+  bash "$REPO_DIR/scripts/setup-openchamber.sh" || warn "chưa đặt được settings OpenChamber"
   bash "$REPO_DIR/scripts/setup-billion-context.sh" || warn "billion-context chưa cài được"
 fi
 

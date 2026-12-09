@@ -193,8 +193,8 @@ có thể bị cắt; bỏ member đó hoặc đặt routing `order` với `work
 Template: `config/billion-context.json`. Script: `scripts/setup-billion-context.sh`
 (`--force` ghi đè config, `--start` bật proxy). Script cài package, **patch bundle**
 (`scripts/patch-billion-context.py`), tạo plugin shim, copy config, đặt
-`compaction.auto=false` và reload proxy. Credential `magpie` vẫn phải thêm
-một lần qua web UI; repo không chứa key. Script **không** tạo group/model: tự tạo
+`compaction.auto=false`, **thêm plugin shim vào `plugins` của `opencode.json`** và
+reload proxy. Credential `magpie` vẫn phải thêm một lần qua web UI; repo không chứa key. Script **không** tạo group/model: tự tạo
 `group/compress` (`routing=rotate`, `stays=off`) và thêm model trước khi nén. Config
 mẫu đặt `group/compress.contextWindow` = **1.048.576**; nếu máy đã có config cũ
 (`262144`), chạy `--force` hoặc sửa tay rồi restart OpenCode.

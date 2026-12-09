@@ -440,7 +440,8 @@ lại agent khi file đổi; phiên đang chạy vẫn giữ model/quyền của
   `--force`, nên không reset ladder người dùng đã sửa. Muốn reset một group:
   `magpie group rm <id>` rồi chạy lại script.
 - `--force` cũng tạo lại `group/main` ở trạng thái bật. Trên máy tham chiếu group này
-  đang tắt; OpenCode/OpenChamber dùng `group/leader`.
+  đang bật nhưng không agent nào dùng mặc định; OpenCode/OpenChamber dùng
+  `group/leader`.
 - `scripts/setup-opencode.sh` mặc định không ghi đè file agent đã có. Muốn cập nhật
   cả file đã có, dùng `bash scripts/setup-opencode.sh --sync --no-mcp`: script backup
   vào `~/.config/opencode/agents/backups/<timestamp>/`, giữ dòng `model:` cục bộ, ghi

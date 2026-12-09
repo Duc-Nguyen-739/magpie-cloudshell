@@ -18,7 +18,7 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `freepi5` | FreePi5 | OAuth (plugin riêng, repo private) | tài khoản FreePi thứ năm | `magpie provider test freepi5 deepseek-v4.1-flash` |
 | `freepi6` | FreePi6 | OAuth (plugin riêng, repo private) | tài khoản FreePi thứ sáu | `magpie provider test freepi6 deepseek-v4.1-flash` |
 | `freepi7` | FreePi7 | OAuth (plugin riêng, repo private) | tài khoản FreePi thứ bảy | `magpie provider test freepi7 deepseek-v4.1-flash` |
-| `cline` | Cline | OAuth (plugin) | tài khoản Cline | **bật** (plugin đã cài) |
+| `cline` | Cline | OAuth (plugin) | tài khoản Cline | **tắt** (plugin đã cài, hiện không dùng) |
 | `kiro` | Kiro | OAuth Google (plugin) | tài khoản Kiro | **bật** (plugin đã cài) |
 | `agnes` | Agnes | plugin + API key `cpk-…` | key từ `platform.agnes-ai.com` | **tắt** (`magpie provider on agnes`) |
 | `kilo` | Kilo Gateway | API key `eyJ…` | key từ kilo.ai | `magpie provider test kilo` |
@@ -658,18 +658,17 @@ magpie provider add kilo eyJ…
 magpie provider test kilo
 ```
 
-418 model trong catalog; máy này chỉ expose **2**: `particle-ai/particle-1:free` và
-`reflection/beam-free`. Kilo **đang bật** vì `group/compress` dùng `particle-1:free`.
-Đổi danh sách expose bằng `magpie provider models kilo …`; tắt bằng
-`magpie provider off kilo`.
+410 model trong catalog; máy này từng expose **2**: `particle-ai/particle-1:free` và
+`reflection/beam-free`. Kilo hiện **tắt** (không còn group nào dùng); bật lại bằng
+`magpie provider on kilo` nếu muốn dùng `particle-1:free` trong `group/free`/`compress`.
+Đổi danh sách expose bằng `magpie provider models kilo …`.
 
 ### OpenCode Zen Free — `opencode-zen-free`
 
-**Đang tắt.** Provider này từng giữ hai rung cuối của ladder, nhưng bể free của Zen tính
-theo **IP dùng chung** nên cạn và không hồi lại (429 liên tục sau hơn 40 phút) — không dùng
-làm đường dự phòng được nữa. Đã `magpie provider off`; plugin vẫn cài nên bật lại được bằng
-một lệnh. Xác thực bằng credential công khai dùng chung của client OpenCode (không cần tài
-khoản, không cần key riêng). Bằng chứng và cách bật lại: [`zen-free.md`](zen-free.md).
+**Đang bật** (free tier hoạt động lại 2026-11-25). Trước đó provider từng bị tắt vì bể
+free của Zen tính theo **IP dùng chung** nên cạn và không hồi lại (429 liên tục sau hơn
+40 phút). Xác thực bằng credential công khai dùng chung của client OpenCode (không cần tài
+khoản, không cần key riêng). Bằng chứng và cách bật/tắt: [`zen-free.md`](zen-free.md).
 
 ```sh
 magpie plugin add @magpie-community/opencode-zen-free-auth
@@ -679,10 +678,9 @@ magpie provider off opencode-zen-free    # tắt khi bể IP dùng chung cạn q
 
 ## Thêm relay OpenAI-compatible của riêng bạn
 
-Máy tham chiếu còn khai báo provider gọi thẳng trong `opencode.jsonc` (`bynara`,
-`kiraai`, `kiro`, `pendraa`, `amdradeon`, `tokenharbor`, `kira`, `dsh`, `tokenhabor`),
-phần lớn nằm trong `disabled_providers`. Cách gọn hơn là đưa chúng vào magpie, để mọi
-agent dùng chung:
+Máy tham chiếu còn khai báo provider gọi thẳng trong `opencode.json` (`kiraai`,
+`takenbarbor`, `dsh`, `xingchi`); `disabled_providers` hiện là `kiraai`, `takenbarbor`,
+`dsh`, `kilo`. Cách gọn hơn là đưa chúng vào magpie, để mọi agent dùng chung:
 
 ```sh
 magpie provider add "My Relay" url=https://relay.example.com/v1 key=sk-…

@@ -30,8 +30,16 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 ## Bạn đang dựng gì
 
 - magpie bản terminal trong `~/.local/bin` (không desktop, không systemd).
-- **21 provider** hiện trong `magpie providers`, **18 bật / 3 tắt** (`aihubmix`,
-  `copilot`, `agnes`). `providers.json` còn record `qoder` và `antigravity` nhưng
+- Repo chỉ đồng bộ **settings** (magpie, OpenCode, OpenChamber, billion-context, agent,
+  plugin, script). Tài khoản provider và model/ladder do người dùng tự đăng nhập/chọn;
+  không đưa vào repo.
+- Một lệnh cho máy mới: `bash install.sh` (hoặc
+  `bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)`).
+  Script clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`; chạy
+  lại vẫn an toàn.
+- **21 provider** hiện trong `magpie providers`, **14 bật / 7 tắt** (`aihubmix`,
+  `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`). `providers.json` còn record
+  `qoder` và `antigravity` nhưng
   không hiện vì thiếu plugin. Mười bốn entry plugin đang cài: AutoClaw (Zhipu) 0.2.9,
   WorkBuddy, OpenCode Zen Free + `opencode-zen-freex`, Kiro, Cline, agnes, FreePi,
   FreePi2, FreePi3, FreePi4, FreePi5, FreePi6, FreePi7. `scripts/plugins.sh` cài
@@ -57,6 +65,10 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   tác dụng); `opencode-zen` (API key) **bật nhưng chỉ mở `jev-1.13-free`** làm
   classifier; `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); xem
   [`docs/zen-free.md`](docs/zen-free.md).
+- Settings giao diện OpenChamber nằm ở `config/openchamber-settings.json`, cài bằng
+  `scripts/setup-openchamber.sh` (chỉ thêm khoá thiếu): theme dark, response style
+  detailed, notification, small model `group/free`; `defaultModel` vẫn
+  `magpie/group/leader`. `globalBehaviorPrompt` lấy từ `config/opencode/AGENTS.md`.
 - Giá model (**input/output/cache**) và context/output/reasoning nằm ở
   `scripts/setup-model-settings.sh`: `*/deepseek-v4.1-flash` = `1,4,0.1,1.25`,
   `*/jev-1.13-free` = `0,0,0,0`, hai model WorkBuddy đang expose = `1,4,0.1,1.25`; FreePi
@@ -73,60 +85,49 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người dùng đã sửa.
   Muốn reset: `magpie group rm <id>` rồi chạy lại script.
 - Group dùng cho nén của billion-context là `group/compress` (do người dùng tự tạo,
-  `routing=rotate`, `stays=off`). `group/free` là **bản sao mới** của `group/compress`
-  (cùng ladder, routing, stays), dùng cho tác vụ phụ (small model: title, tóm tắt);
-  nó không phải `group/free` cũ đã đổi tên thành compress. Trên máy tham chiếu:
+  `routing=rotate`, `stays=off`); trên máy này hiện là
+  `workbuddy-ai/deepseek-v4.1-flash` · `freepi7/deepseek-v4.1-flash`. `group/free` là
+  group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt, docs) — bản sao
+  ladder của `group/compress`, người dùng tự quản; trên máy này:
   `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` →
-  `openrouter/particle-ai/particle-1:free` → `kilo/particle-ai/particle-1:free` →
-  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `workbuddy-ai/hy4flash-free` →
-  `opencode-zen-free/deepseek-v4.1-flash-free`; config nén chỉ trỏ
-  `magpie/group/compress`.
-- Ladder dưới đây là **ví dụ** trong repo, không phải bản sao group đang chạy trên
-  máy tham chiếu. Máy tham chiếu hiện **tắt `group/main`** (`disabled` trong
-  `providers.json`); OpenCode và OpenChamber đều trỏ `group/leader`.
-- `group/main` (ví dụ): `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` →
-  `agy-cli/gemini-3.8-flash` → `agy-cli/gemini-2.5-flash-lite` →
-  `autoclaw/zai_glm-5.3-flash` → `workbuddy-ai/glm-5.3-flash`.
-- `group/leader` (ví dụ): `xingchi/gpt-6.1-sol:high` → `freepi6/deepseek-v4.1-flash` →
-  `agy-cli/claude-opus-4-6-thinking` → `workbuddy-ai/deepseek-v4.1-flash-sg`.
-  `xingchi/gpt-6-astra` đã bị bỏ khỏi group
-  (2026-11-17): model vẫn nằm trong danh mục Xingchi nhưng pool upstream trả 503, và
-  vì nó đứng đầu nên mỗi lượt OpenChamber mất 34 s keepalive rồi mới nhảy sang sol.
-  Ghim `:high` cho sol vì magpie gửi level đó thành `reasoning_effort` — đo được
-  4,6 s → 2,0 s; để trống thì upstream dùng mặc định chậm hơn.
-- `group/review`: `freepi/deepseek-v4.1-flash:high` →
-  `workbuddy-ai/deepseek-v4.1-flash-sg:high` → `workbuddy-ai/hy4flash-free:high`
-  (`stays=turn`; repo đã có ba bậc, thêm bằng `magpie group set review models+=…`).
-- `group/reviewplan`: `freepi5/deepseek-v4.1-flash:high` →
-  `workbuddy-ai/deepseek-v4.1-flash-sg:high` → `workbuddy-ai/hy4flash-free:high`;
-  nên thêm model khác family để kiểm chứng độc lập.
-- `group/coder`: `freepi/deepseek-v4.1-flash:high` →
-  `workbuddy-ai/deepseek-v4.1-flash-sg:high`.
-- `group/tester`: `freepi4/deepseek-v4.1-flash` → `workbuddy-ai/glm-5.3-flash`.
-- `group/tester-2`: `freepi2/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` →
-  `autoclaw/zai_glm-5.3-flash`.
-- `group/tester-3`: `freepi3/deepseek-v4.1-flash` → `kiro/claude-haiku-4.5` →
-  `autoclaw/zai_glm-5.3-flash` → `agy-cli/gemini-3.8-flash` →
-  `workbuddy-ai/hy4flash-free` → `workbuddy-ai/deepseek-v4.1-flash-sg`.
+  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` →
+  `openrouter/openrouter/free`. Config nén chỉ trỏ `magpie/group/compress`, không trỏ
+  `group/free`.
+- Ladder dưới đây là **trạng thái máy tham chiếu ngày 2026-12-09**; model trong group
+  do người dùng tự chọn, repo không đồng bộ ladder. OpenCode và OpenChamber đều trỏ
+  `group/leader`; `group/main` vẫn bật nhưng không agent nào dùng mặc định.
+- `group/main` (`stays=session`): `freepi/deepseek-v4.1-flash` →
+  `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` (hai bậc `agy-cli` và
+  `glm-5.3-flash` đang thiếu/không expose).
+- `group/leader` (`stays=turn`, levels `high,max`): `workbuddy-ai/minimax-m4:max` →
+  `workbuddy-ai/deepseek-v4.1-flash:max`.
+- `group/review`: `freepi/deepseek-v4.1-flash:max` (`stays=turn`).
+- `group/reviewplan`: `freepi5/deepseek-v4.1-flash:max` (`stays=turn`).
+- `group/coder`: `freepi6/deepseek-v4.1-flash:max` (`stays=turn`).
+- `group/tester`: `freepi4/deepseek-v4.1-flash:high` (`stays=turn`).
+- `group/tester-2`: `freepi2/deepseek-v4.1-flash:high` (`stays=turn`).
+- `group/tester-3`: `freepi3/deepseek-v4.1-flash:high` (`stays=turn`).
 - Bảy tài khoản FreePi chia cho các group để các lượt chạy song song không giành slot
-  "one request at a time" của cùng tài khoản. Trên máy tham chiếu: `review` FreePi4,
-  `reviewplan` FreePi, `coder` FreePi3, `tester` FreePi2, `tester-2` FreePi7,
-  `tester-3` FreePi5, `leader` FreePi6; `main` dùng FreePi chính.
-- Provider đang tắt: `aihubmix`, `copilot`, `agnes`. WorkBuddy
-  chỉ expose `deepseek-v4.1-flash-sg`, `glm-5.3-flash`, `hy4flash-free`; `kilo` **bật**
-  vì `group/compress` dùng `particle-1:free`; `kiro`/`cline`/`groq` **bật** (đã cài
-  plugin); `agy-cli` **không cài** trên máy tham chiếu; `aihubmix` đang tắt, nếu bật
-  thì 36 model `-free` chỉ trả câu từ chối (tài khoản chưa nạp tiền) — xem mục lỗi
-  thường gặp.
-- OpenCode thấy **44 model** của provider `magpie` (8 `group/*` + 36 model lẻ, trong
-  đó có `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`, `xingchi/…`):
-  OpenCode V2 hỏi thẳng
-  `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
+  "one request at a time" của cùng tài khoản. Trên máy tham chiếu: `review` FreePi,
+  `reviewplan` FreePi5, `coder` FreePi6, `tester` FreePi4, `tester-2` FreePi2,
+  `tester-3` FreePi3, `group/compress` FreePi7; `main` dùng FreePi chính; `leader`
+  dùng WorkBuddy.
+- Provider đang tắt: `aihubmix`, `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`.
+  WorkBuddy expose 4 model: `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`,
+  `minimax-m4`, `hy4flash-free`; AutoClaw expose `zai_glm-5.3-flash`; `kiro`,
+  `openrouter`, `nvidia`, `opencode-zen`, `opencode-zen-free` **bật**; `agy-cli`
+  **không cài**. `aihubmix` nếu bật thì 36 model `-free` chỉ trả câu từ chối (tài
+  khoản chưa nạp tiền) — xem mục lỗi thường gặp.
+- OpenCode thấy **69 model** của provider `magpie` (10 `group/*` + 59 model lẻ, trong
+  đó có `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`): OpenCode V2 hỏi
+  thẳng `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
   `opencode.json`. `model: magpie/group/leader`, small model trỏ
-  `magpie/group/free` (tác vụ phụ: title, tóm tắt — người dùng tự quản ladder ở đó).
-  OpenChamber đặt
-  `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`
-  trong `~/.config/openchamber/settings.json`; agent `leader` + 6 subagent `review`,
+  `magpie/group/free` (tác vụ phụ: title, tóm tắt, docs — người dùng tự quản ladder ở
+  đó). OpenChamber đặt
+  `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`,
+  `smallModelOverride: magpie/group/free` trong `~/.config/openchamber/settings.json`;
+  settings giao diện khác lấy từ `config/openchamber-settings.json`; agent `leader` +
+  6 subagent `review`,
   `reviewplan`, `coder`, `tester`, `tester2`, `tester3`; mỗi agent có mục `## Skill`,
   Leader gửi `Skill: <id> (required|optional)` trong prompt. `config/agents/leader.md`
   mở đầu bằng luật Session: mỗi `group/*` chỉ chạy **một lượt thực thi tại một thời
@@ -221,10 +222,17 @@ tự tìm. Đừng cài node bằng sudo nếu không cần.
 
 ### 1. Cài (không cần con người)
 
-Cách nhanh:
+Cách nhanh — một lệnh, tự clone repo nếu chưa có:
 
 ```sh
-bash bootstrap.sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)
+```
+
+Hoặc đang đứng trong repo:
+
+```sh
+bash install.sh        # = clone/pull + bootstrap.sh
+bash bootstrap.sh      # nếu repo đã có sẵn
 ```
 
 Muốn magpie build từ **repo chính chủ** (<https://github.com/yetone/magpie>) thay vì bản
@@ -296,7 +304,8 @@ Provider còn "not signed in" thì bỏ qua — group chỉ dựng từ model th
 ### 4. Group + agent (đã tự chạy — chỉ kiểm tra)
 
 `login.sh` đã gọi `finish.sh` (= `setup-settings.sh` + `setup-model-settings.sh` +
-`setup-groups.sh` + `setup-agents.sh` + `doctor.sh`) sau mỗi lần đăng nhập. Nếu người
+`setup-groups.sh` + `setup-agents.sh` + `setup-openchamber.sh` + `doctor.sh`) sau mỗi
+lần đăng nhập. Nếu người
 dùng đăng nhập qua **web UI** (cách dùng trên Cloud Shell), `openmagpie` /
 `openchamber` tự gọi `magpie-finish` một lần khi thấy có model mà chưa có
 `group/leader`. Chạy tay khi cần:
@@ -309,13 +318,13 @@ bash scripts/finish.sh # từ repo
 Kiểm tra:
 
 ```sh
-magpie groups           # 8 group mẫu (+ group/compress, group/free nếu người dùng đã tạo)
-magpie group main       # ladder ví dụ; model do người dùng chọn
-magpie group leader     # ladder ví dụ; OpenCode + OpenChamber dùng
+magpie groups           # 8 group mẫu + group/compress + group/free (người dùng tạo)
+magpie group main       # ladder hiện tại; model do người dùng chọn
+magpie group leader     # ladder hiện tại; OpenCode + OpenChamber dùng
 magpie group review     # classifier jev, levels high/max
 magpie group reviewplan # classifier jev, levels high/max
 magpie opencode         # model: magpie/group/leader · small magpie/group/free
-magpie openchamber      # model: magpie/group/leader · variant max
+magpie openchamber      # model: magpie/group/leader · small group/free · variant max
 ```
 
 `setup-groups.sh` chỉ đưa vào group model đang có, nên cấu hình một phần vẫn chạy.
@@ -385,7 +394,7 @@ magpie provider test autoclaw zai_auto
 ## Plugin AutoClaw — bản đang chạy (2026-11-25: 0.2.9)
 
 Máy tham chiếu đang chạy **`@magpie-community/opencode-autoclaw-auth@0.2.9`**
-(magpie `0.1.4851`). Bản **0.2.11** đã kiểm tra `magpie provider test autoclaw zai_auto`
+(magpie `0.1.6012`). Bản **0.2.11** đã kiểm tra `magpie provider test autoclaw zai_auto`
 → `✓ chat 1180 ms` ngày 2026-11-22 (magpie `0.1.4625`); dùng 0.2.11 khi muốn nâng,
 và quay về 0.2.9 nếu bản mới trả 401/`invalid_request_error`/
 `exports no OpenCode plugin function`.

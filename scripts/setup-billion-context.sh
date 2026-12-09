@@ -148,6 +148,57 @@ else
   warn "chưa có $OC_CONFIG — cài OpenCode trước rồi chạy lại"
 fi
 
+# ------------------------------------------- OpenCode nạp plugin billion-context
+# OpenCode V2 chỉ nạp plugin khai báo trong `plugins` của opencode.json; shim nằm
+# trong ~/.config/opencode/plugins/ không tự được nạp. Giữ nguyên thứ tự cũ, chỉ
+# thêm khi thiếu.
+if [ -f "$OC_CONFIG" ]; then
+  if [ "${OC_CONFIG##*.}" = "json" ]; then
+    if [ "$DRY" = 1 ]; then
+      if OC_CONFIG="$OC_CONFIG" PLUGIN_DIR="$PLUGIN_DIR" python3 - <<'PY'
+import json, os, sys
+try:
+    data = json.load(open(os.environ["OC_CONFIG"], encoding="utf-8"))
+except Exception:
+    raise SystemExit(1)
+raise SystemExit(0 if os.environ["PLUGIN_DIR"] in (data.get("plugins") or []) else 1)
+PY
+      then
+        ok "OpenCode: billion-context đã có trong plugins"
+      else
+        say "[dry-run] sẽ thêm billion-context vào plugins"
+      fi
+    else
+      state="$(OC_CONFIG="$OC_CONFIG" PLUGIN_DIR="$PLUGIN_DIR" python3 - <<'PY'
+import json, os, sys
+p = os.environ["OC_CONFIG"]
+plugin = os.environ["PLUGIN_DIR"]
+with open(p, encoding="utf-8") as f:
+    data = json.load(f)
+plugins = data.get("plugins")
+if not isinstance(plugins, list):
+    plugins = []
+if plugin in plugins:
+    print("present")
+else:
+    plugins.append(plugin)
+    data["plugins"] = plugins
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("added")
+PY
+)" || { warn "không đọc/ghi được $OC_CONFIG — thêm tay vào plugins: $PLUGIN_DIR"; state=""; }
+      case "$state" in
+        added)   ok "OpenCode: đã thêm billion-context vào plugins" ;;
+        present) ok "OpenCode: billion-context đã có trong plugins" ;;
+      esac
+    fi
+  else
+    warn "OpenCode dùng $OC_CONFIG (JSONC) — thêm tay vào plugins: $PLUGIN_DIR"
+  fi
+fi
+
 # ---------------------------------------------------------------- port
 # 0.1.218: plugin tự sinh proxy trên 18788 mỗi khi mở phiên; 18787 chỉ còn là
 # lane chạy tay của bản cũ. Dò 18788 trước, rồi 18787, mặc định 18788.

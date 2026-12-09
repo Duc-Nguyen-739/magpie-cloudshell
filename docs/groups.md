@@ -10,17 +10,20 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 ## Định nghĩa
 
 Tám group mẫu. Tất cả dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`, **không group nào có rule**. `main`/`leader`/`coder` và
-ba tester mở levels `low,high,max`; `review`/`reviewplan` mở
-`none,low,high,max` (FreePi expose `low,high,max`; magpie vẫn mở levels khi đặt
-`effort=auto`). `group/compress` là group riêng của billion-context, do người dùng
-tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
-`group/free` là bản sao của nó, dùng cho small model (title, tóm tắt).
+`opencode-zen/jev-1.13-free`, **không group nào có rule**. Levels hiện tại trên máy
+tham chiếu: `main` `low,high,max`; `leader` `high,max`; `review`/`reviewplan`/`coder`
+`max`; ba tester `high`. `group/compress` là group riêng của billion-context, do
+người dùng tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
+`group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
+docs), thường là bản sao ladder của `group/compress`.
 
 ### `group/main` — chat thường ngày (ví dụ)
 
 `stays=session` để hội thoại bám một tài khoản, prompt cache còn giá trị. Máy tham
-chiếu hiện **tắt** group này; OpenCode/OpenChamber dùng `group/leader`.
+chiếu **bật** group này (không agent nào dùng mặc định; OpenCode/OpenChamber dùng
+`group/leader`). Ladder hiện tại: `freepi/deepseek-v4.1-flash` →
+`workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` (hai bậc `agy-cli` và
+`glm-5.3-flash` đang thiếu/không expose).
 
 ```sh
 magpie group add "Main" \
@@ -32,8 +35,9 @@ magpie group set main levels=low,high,max classifier=opencode-zen/jev-1.13-free 
 
 ### `group/leader` — OpenChamber: plan + điều phối
 
-`stays=turn`; `gpt-6.1-sol` ghim `:high` đứng đầu (viết plan), FreePi6, Opus và
-DeepSeek SG dự phòng. `gpt-6-astra` đã bỏ khỏi group vì pool upstream của Xingchi
+`stays=turn`; máy tham chiếu hiện dùng `workbuddy-ai/minimax-m4:max` →
+`workbuddy-ai/deepseek-v4.1-flash:max`, levels `high,max`. Đây là group **ví dụ**;
+model do bạn chọn. `gpt-6-astra` từng bị bỏ khỏi group vì pool upstream của Xingchi
 trả 503 — xem [`providers.md`](providers.md).
 
 ```sh
@@ -126,12 +130,12 @@ magpie group set tester-3 levels=low,high,max classifier=opencode-zen/jev-1.13-f
 ### `group/compress` — chỉ cho việc nén của billion-context
 
 Do **người dùng tự tạo**, không có trong `setup-groups.sh`. Không classifier, `stays=off`:
-mỗi lần nén là một request độc lập, chọn model free nhanh nhất còn sống. Trên máy tham
-chiếu:
+mỗi lần nén là một request độc lập, chọn model nhanh nhất còn sống. Trên máy tham chiếu
+hiện tại:
 
 ```sh
 magpie group add "compress" \
-  models=nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b,openrouter/particle-ai/particle-1:free,kilo/particle-ai/particle-1:free,workbuddy-ai/hy4flash-free \
+  models=workbuddy-ai/deepseek-v4.1-flash,freepi7/deepseek-v4.1-flash \
   routing=rotate stays=off
 ```
 
@@ -139,25 +143,30 @@ magpie group add "compress" \
 levels cho nó. Config billion-context chỉ trỏ `magpie/group/compress`; xem
 [`billion-context.md`](billion-context.md).
 
-### `group/free` — bản sao của `group/compress` cho tác vụ phụ
+### `group/free` — group cho tác vụ phụ
 
-Cũng do **người dùng tự tạo**. Tạo bằng `magpie group copy compress Free`: cùng ladder,
-`routing=rotate`, `stays=off`. OpenCode và OpenChamber trỏ small model (title, tóm tắt)
-vào `magpie/group/free`, nên sửa ladder ở đây không ảnh hưởng việc nén.
+Cũng do **người dùng tự tạo**. Thường tạo bằng `magpie group copy compress Free`: cùng
+ladder, `routing=rotate`, `stays=off`. OpenCode và OpenChamber trỏ **small model**
+(title, tóm tắt, docs) vào `magpie/group/free`, nên sửa ladder ở đây không ảnh hưởng
+việc nén. Trên máy tham chiếu hiện tại: `nvidia/...super-vl...` →
+`nvidia/...lightning...` → `kiro/claude-haiku-4.5` → `openrouter/openrouter/free`.
 
 ### Provider đang tắt
 
-`aihubmix`, `copilot` và `agnes` đang tắt vì không nằm trong group
-nào; `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `qoder`/`antigravity` chỉ còn record trong `providers.json` và không hiện vì thiếu
-plugin. `kilo` **bật** vì `group/compress` dùng `particle-1:free`; `openrouter` và
-`nvidia` bật vì `group/compress` cần. `kiro`, `cline`, `groq` **bật**; `agy-cli` **không cài** trên máy
-tham chiếu (repo vẫn cài như tuỳ chọn). `aihubmix` nếu bật thì 36 model `-free` chỉ trả
-câu từ chối (tài khoản chưa nạp tiền) — đừng đưa vào group nào. `opencode-zen` vẫn bật
-nhưng **chỉ** giữ `jev-1.13-free` làm classifier, không phải rung fallback: script đọc
-danh sách đang expose rồi bỏ mọi model khác, nên model free mới của Zen không tự lọt vào.
+Đang tắt: `aihubmix`, `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`.
+`opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `qoder`/`antigravity`
+chỉ còn record trong `providers.json` và không hiện vì thiếu plugin. `openrouter` và
+`nvidia` bật vì `group/free`/`group/compress` cần; `kiro` bật; `agy-cli` **không cài**
+trên máy tham chiếu (repo vẫn cài như tuỳ chọn). `aihubmix` nếu bật thì 36 model
+`-free` chỉ trả câu từ chối (tài khoản chưa nạp tiền) — đừng đưa vào group nào.
+`opencode-zen` vẫn bật nhưng **chỉ** giữ `jev-1.13-free` làm classifier, không phải
+rung fallback: script đọc danh sách đang expose rồi bỏ mọi model khác, nên model free
+mới của Zen không tự lọt vào.
 
-Group đã bỏ khỏi định nghĩa (`code`, `glm`, `deepseek`, `free`) được
-`setup-groups.sh --force` xoá bằng `magpie group rm`, vì `group add` không dọn group thừa.
+Group đã bỏ khỏi định nghĩa (`code`, `glm`, `deepseek`) được
+`setup-groups.sh --force` xoá bằng `magpie group rm`, vì `group add` không dọn group
+thừa. `free` **không** nằm trong danh sách này: nó là group tác vụ phụ đang dùng, không
+phải tên cũ của group nén.
 
 ## Vì sao như vậy
 
@@ -168,11 +177,11 @@ ba tester chạy song song mà không tranh nhau một ladder.
 
 **Thứ tự model.**
 
-- `main` (ví dụ): FreePi trước (free 15k token/ngày), rồi Hy4 flash (free, 1M),
-  GLM-5.3 Flash của AutoClaw, cuối là WorkBuddy GLM-5.3-Flash. Nếu FreePi đầu ladder
-  429 nhiều thì bỏ khỏi group hoặc tắt tạm bằng `magpie group off main`.
-- `leader`: `xingchi/gpt-6.1-sol:high` trước (đo được 2,0 s so với 4,6 s khi để
-  mặc định), FreePi6, Opus và DeepSeek SG dự phòng.
+- `main`: FreePi trước, rồi Hy4 flash (free, 1M), rồi GLM-5.3 Flash của AutoClaw.
+  Nếu FreePi đầu ladder 429 nhiều thì bỏ khỏi group hoặc tắt tạm bằng
+  `magpie group off main`.
+- `leader`: WorkBuddy MiniMax-M4 `:max` trước, DeepSeek V4.1 Flash `:max` dự phòng.
+  Đây là ladder hiện tại của máy tham chiếu; bạn có thể đổi sang model khác.
 - `review`/`reviewplan`: FreePi DeepSeek V4.1 Flash; `reviewplan` dùng tài khoản
   FreePi5 để không giành slot với `review`. Review đọc nhiều file nên cần theo dõi
   quota; Reviewplan nên có model khác family khi thêm bậc.

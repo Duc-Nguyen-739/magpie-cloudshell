@@ -1,7 +1,7 @@
 # magpie trên Cloud Shell — cài một lần, chỉ còn đăng nhập
 
 Dựng lại **đúng** cấu hình magpie đang chạy trên một máy Cloud Shell thật: 21 provider
-(18 bật), 8 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
+(14 bật), 8 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
 headless không cần systemd, và hai lệnh `openchamber` / `openmagpie` in ra **link web đã
 kèm key** — bấm là vào, không phải dán gì. Model trong group do bạn tự chọn; repo không
 đồng bộ ladder từ máy tham chiếu.
@@ -42,9 +42,8 @@ only manual step left is signing in to providers.
 git clone https://github.com/yetone/magpie.git ~/.local/src/magpie
 cd ~/.local/src/magpie && make cli && install -m755 magpie ~/.local/bin/magpie
 
-# 2) this repo's setup: plugins, wrappers, OpenCode + OpenChamber, groups, agents
-git clone https://github.com/Duc-Nguyen-739/magpie-cloudshell.git
-cd magpie-cloudshell && bash bootstrap.sh
+# 2) this repo's setup: one line — clone + plugins + wrappers + OpenCode/OpenChamber
+bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)
 
 # 3) sign in — the only manual step; groups are created right after each sign-in
 bash scripts/login.sh autoclaw
@@ -70,7 +69,7 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | OpenChamber | `~/.npm-global/bin/openchamber` | web UI cho OpenCode (cổng 3000) |
 | 7 agent | `~/.config/opencode/agents/` (toàn máy) hoặc `<repo>/.opencode/agents/` (riêng repo) | `leader` + `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` |
 | OpenCode plugin | `~/.config/opencode/plugins/` | `leader-gate` (GATE) + `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) |
-| skill thư viện | `~/.config/magpie/library/skills/` | 7 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
+| skill thư viện | `~/.config/magpie/library/skills/` | 13 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
 | dữ liệu magpie | `~/.config/magpie/` (600) | provider, group, auth, web-key |
 | log | `~/.local/state/magpie/headless.log` | log supervisor |
@@ -88,6 +87,19 @@ Kiểm kê chi tiết (phiên bản, tài khoản, model, rule): [`docs/inventor
 | Tài khoản | AutoClaw (Zhipu), WorkBuddy, Qoder — đăng nhập bằng trình duyệt; OpenCode Zen / Kilo — API key (tuỳ chọn) |
 
 ## Cài
+
+**Một lệnh cho máy mới** (đã có `git`, `curl`, `node` ≥ 20):
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)
+```
+
+Lệnh này clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`;
+chạy lại vẫn an toàn (repo đã có thì `git pull`). Thêm `--from-source` để build
+magpie từ repo chính chủ, `--minimal` để chỉ cài magpie. Nếu đang đứng trong repo:
+`bash install.sh` tương đương `bash bootstrap.sh`.
+
+Phần dưới là cách làm thủ công từng bước, dùng khi muốn kiểm soát từng công đoạn.
 
 **Bước 1 — magpie từ repo chính chủ.** Chọn một trong hai:
 
@@ -128,13 +140,16 @@ qua các plugin đó, provider còn lại vẫn cài bình thường.
    (kèm bản sao scripts/config ở `~/.local/share/magpie-cloudshell`).
 4. Thêm khối PATH + tự bật vào `~/.bashrc` (đánh dấu `# >>> magpie-cloudshell >>>`).
 5. Cài OpenCode (script curl chính thức) và OpenChamber (`npm -g @openchamber/web`),
-   kèm plugin OpenCode `leader-gate` + `sanitize-inline-data`.
+   kèm plugin OpenCode `leader-gate` + `sanitize-inline-data`; cài instructions toàn
+   cục `~/.config/opencode/AGENTS.md`.
 6. Bật gateway + web UI, in link đã kèm key.
 7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision,
    redaction, check-in AutoClaw, cỡ chữ…), bật `opencode-zen` nhưng chỉ expose
    `jev-1.13-free`, bật `opencode-zen-free` (free tier hoạt động lại 2026-11-25); **giá model (input/output/cache)**
    của WorkBuddy/Xingchi, context/output/reasoning của FreePi qua
-   `scripts/setup-model-settings.sh`; cài `billion-context` + config nén (template
+   `scripts/setup-model-settings.sh`; settings giao diện OpenChamber qua
+   `scripts/setup-openchamber.sh` (seed `config/openchamber-settings.json`, chỉ thêm
+   khoá thiếu); cài `billion-context` + config nén (template
    `config/billion-context.json`, script `scripts/setup-billion-context.sh`).
 8. Tạo group còn thiếu + trỏ agent (chưa có model thì đăng nhập xong sẽ tự tạo).
    `finish.sh` không reset ladder đã có — model trong group do bạn chọn.
@@ -189,7 +204,7 @@ Nếu bạn đăng nhập **trong web UI** (cách dùng trên Cloud Shell), lầ
 | Qoder | OAuth web | [`docs/providers.md`](docs/providers.md) |
 | OpenCode Zen | API key `oc_…` — **bật**, chỉ expose `jev-1.13-free` (classifier) | [`docs/zen-free.md`](docs/zen-free.md) |
 | Kilo | API key `eyJ…` | [`docs/providers.md`](docs/providers.md) |
-| OpenCode Zen Free | plugin, key công khai — **tắt** (hạn mức theo IP dùng chung) | [`docs/providers.md`](docs/providers.md) |
+| OpenCode Zen Free | plugin, key công khai — **bật** (free tier hoạt động lại 2026-11-25; hạn mức theo IP dùng chung) | [`docs/providers.md`](docs/providers.md) |
 | FreePi2 | OAuth plugin — tài khoản thứ hai, **repo private** `Duc-Nguyen-739/FreePiLogin2`; `scripts/plugins.sh` tự clone về `~/.local/src/FreePiLogin2` rồi cài; kho riêng `~/.freepi2` | [`docs/freepi2.md`](docs/freepi2.md) |
 | FreePi3 | OAuth plugin — tài khoản thứ ba, **repo private** `Duc-Nguyen-739/FreePiLogin3`; clone `~/.local/src/FreePiLogin3`; kho riêng `~/.freepi3` | [`docs/freepi3.md`](docs/freepi3.md) |
 | FreePi4 | OAuth plugin — tài khoản thứ tư, **repo private** `Duc-Nguyen-739/FreePiLogin4`; clone `~/.local/src/FreePiLogin4`; kho riêng `~/.freepi4` | [`docs/freepi4.md`](docs/freepi4.md) |
@@ -211,21 +226,25 @@ trong group là **ví dụ**; repo không đồng bộ ladder từ máy tham chi
 không reset group đã có. Bạn tự chọn model bằng
 `magpie group set <id> models=…` / `models+=…` / `models-=…`:
 
-| Group | Dùng cho | Model ví dụ |
+| Group | Dùng cho | Model hiện tại (2026-12-09) |
 |---|---|---|
-| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` → `workbuddy-ai/glm-5.3-flash` |
-| `leader` | OpenCode + OpenChamber: quyết định + điều phối, `stays=turn` | `xingchi/gpt-6.1-sol:high` → `freepi6/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash-sg` |
-| `review` | khảo sát + brief hướng + viết plan | `freepi/deepseek-v4.1-flash:high` → `workbuddy-ai/deepseek-v4.1-flash-sg:high` |
-| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi5/deepseek-v4.1-flash:high` → `workbuddy-ai/hy4flash-free:high` |
-| `coder` | viết code theo plan | `freepi/deepseek-v4.1-flash:high` → `workbuddy-ai/deepseek-v4.1-flash-sg:high` |
-| `tester` | chạy test, báo lỗi | `freepi4/deepseek-v4.1-flash` → `workbuddy-ai/glm-5.3-flash` |
-| `tester-2` | tester độc lập | `freepi2/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` |
-| `tester-3` | tester thứ ba | `freepi3/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` |
+| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` |
+| `leader` | OpenCode + OpenChamber: quyết định + điều phối, `stays=turn` | `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
+| `review` | khảo sát + brief hướng + viết plan | `freepi/deepseek-v4.1-flash:max` |
+| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi5/deepseek-v4.1-flash:max` |
+| `coder` | viết code theo plan | `freepi6/deepseek-v4.1-flash:max` |
+| `tester` | chạy test, báo lỗi | `freepi4/deepseek-v4.1-flash:high` |
+| `tester-2` | tester độc lập | `freepi2/deepseek-v4.1-flash:high` |
+| `tester-3` | tester thứ ba | `freepi3/deepseek-v4.1-flash:high` |
+| `compress` | nén hội thoại cho billion-context, `routing=rotate` | `workbuddy-ai/deepseek-v4.1-flash` · `freepi7/deepseek-v4.1-flash` |
+| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `kiro/claude-haiku-4.5` → `openrouter/openrouter/free` |
 
-Tám group dùng `routing=order`, `effort=auto`, classifier `opencode-zen/jev-1.13-free`;
-không group nào có rule. `main`/`leader`/`coder` và ba tester mở levels `low,high,max`;
-`review`/`reviewplan` mở `none,low,high,max`. Group nén của billion-context là
-`group/compress` do bạn tự tạo. Chi tiết: [`docs/groups.md`](docs/groups.md).
+Tám group mẫu dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; không group nào có rule. Levels hiện tại: `main`
+`low,high,max`; `leader` `high,max`; `review`/`reviewplan`/`coder` `max`;
+ba tester `high`. `group/compress` và `group/free` do bạn tự tạo và tự quản ladder
+(`free` thường là bản sao ladder của `compress`). Chi tiết:
+[`docs/groups.md`](docs/groups.md).
 
 Sau khi đăng nhập thêm provider, `finish.sh` chỉ áp lại giá/context/output và tạo group
 còn thiếu; muốn thêm model vào group đã có thì chạy
@@ -298,10 +317,13 @@ Agent đọc model lúc khởi động → sau khi đổi group/model, mở phi�
 ## Cấu trúc repo
 
 ```
+install.sh                  một lệnh cho máy mới (clone repo + bootstrap.sh)
 bootstrap.sh                cài đặt một lần
 AGENTS.md                   playbook cho AI agent (đọc là cài được hết)
 config/agents/              leader.md + review, reviewplan, coder, tester (OpenCode)
 config/agent-contract.json  contract cho validator/test của 7 agent
+config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
+config/openchamber-settings.json  seed settings giao diện OpenChamber
 config/plugins/leader-gate.js  plugin gác GATE (PASS|BLOCKED|PREP_READY|PREP_BLOCKED, artifact_hash)
 config/plugins/sanitize-inline-data.js  chặn data URI base64 bị cắt → FreePi image_unscreenable
 config/leader-gate.json        config plugin (judge model, maxSteers, one-session-all, prep, hash)
@@ -314,21 +336,22 @@ scripts/
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)
   install-openchamber.sh    @openchamber/web vào ~/.npm-global
-  setup-opencode.sh         agent leader + 6 subagent toàn máy (không cài skill; --sync để cập nhật có backup)
+  setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill; --sync để cập nhật có backup)
   setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run)
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)
   setup-mcp.sh              MCP: magpie-sessions/search, Cloudflare docs, Chrome DevTools (magpie-browser tắt)
   setup-settings.sh         settings.json + trạng thái provider (chỉ thêm khoá thiếu)
+  setup-openchamber.sh      settings giao diện OpenChamber (chỉ thêm khoá thiếu)
   setup-model-settings.sh   giá input/output/cache, context/output, efforts, API, FreePi
-  setup-billion-context.sh  cài package + plugin shim + config billion-context
+  setup-billion-context.sh  cài package + plugin shim + config + đăng ký plugins
   autoclaw-link.sh          in link localhost/preview để đăng nhập AutoClaw
   agnes-link.sh             trang local để đăng nhập Agnes (dán API key)
   agnes-login.mjs           server của trang đó
   login.sh                  trạng thái + đăng nhập từng provider
   setup-groups.sh           tám group mẫu: main, leader, review, reviewplan, coder, tester, tester-2, tester-3
-  setup-agents.sh           OpenCode + OpenChamber → group/leader; small model → group/free
+  setup-agents.sh           OpenCode + OpenChamber → group/leader; small model (title/tóm tắt/docs) → group/free
   finish.sh                 settings + model-settings + groups + agents + doctor
   doctor.sh                 kiểm tra sức khoẻ toàn bộ
   magpie-headless*          supervisor không cần systemd
@@ -339,7 +362,7 @@ docs/
   autoclaw-login.md         AutoClaw: 3 cách đăng nhập, lỗi thường gặp
   providers.md              từng provider: id, xác thực, kiểm tra
   groups.md                 tám group mẫu: model, level, classifier, cách sửa
-  zen-free.md               vì sao tắt OpenCode Zen Free; vì sao chỉ giữ jev làm classifier
+  zen-free.md               OpenCode Zen Free bật/tắt thế nào; vì sao chỉ giữ jev làm classifier
   opencode.md               OpenCode nối magpie thế nào, subagent, skill
   billion-context.md        nén hội thoại: budget, target, lỗi target-timeout
   cloudshell.md             headless: cổng, key, preview, PATH, autostart

@@ -4,6 +4,15 @@ Cloud Shell không có desktop, không có systemd user bus, `$HOME` giữ đư�
 `/usr/local` thì mất khi máy bị thu hồi. Vì vậy mọi thứ ở đây nằm trong `$HOME` và
 được giữ sống bằng một supervisor bash.
 
+## Cài lại máy mới — một lệnh
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)
+```
+
+Script clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`; chạy lại
+vẫn an toàn. Sau đó chỉ còn đăng nhập provider (`bash scripts/login.sh …`).
+
 ## Vì sao không dùng `magpie daemon install`
 
 Nó ghi một unit systemd `--user`:

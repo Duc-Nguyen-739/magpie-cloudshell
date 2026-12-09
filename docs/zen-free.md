@@ -1,4 +1,4 @@
-# OpenCode Zen — vì sao tắt `opencode-zen-free`, và vì sao `opencode-zen` chỉ còn `jev-1.13-free`
+# OpenCode Zen — `opencode-zen-free` bật lại, và vì sao `opencode-zen` chỉ còn `jev-1.13-free`
 
 > **Cập nhật 2026-11-25:** free tier của plugin `opencode-zen-free` **hoạt động lại**
 > trên máy này (`magpie provider test opencode-zen-free` → `✓ chat 12160 ms ·
@@ -7,8 +7,9 @@
 > trở lại thì `magpie provider off opencode-zen-free` và dùng `opencode-zen` API key
 > (chỉ `jev-1.13-free`) làm classifier như cũ.
 
-Tóm tắt: **kết cục** — `opencode-zen-free` (plugin, không cần key) **tắt hẳn** vì bể free
-tính theo **IP dùng chung** đã cạn và không hồi lại. `opencode-zen` (API key) **bật** nhưng
+Tóm tắt: **kết cục hiện tại** — `opencode-zen-free` (plugin, không cần key) **đang bật**
+(free tier hoạt động lại 2026-11-25). Trước đó nó từng tắt vì bể free tính theo **IP dùng
+chung** đã cạn và không hồi lại. `opencode-zen` (API key) **bật** nhưng
 **chỉ expose đúng `jev-1.13-free`**, dùng làm **classifier** cho tám group có classifier;
 7 model free còn lại bị **429** ở upstream cho toàn bộ model free nên bỏ khỏi danh sách
 expose. Ladder của tám group có classifier không còn rung OpenCode nào (xem [`groups.md`](groups.md)). File này giữ lại làm **bản ghi bằng chứng** đo được, cùng cách kiểm

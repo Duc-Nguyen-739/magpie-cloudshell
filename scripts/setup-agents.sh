@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# setup-agents.sh — trỏ các agent đang cài vào group đúng: OpenCode → group/leader
-# (lùi về group/main nếu máy chưa có leader), OpenChamber → group/free (lùi về
-# group/leader nếu máy chưa có free).
-# Small model của OpenCode (title/tóm tắt) trỏ group/free khi máy có group đó
-# (group/compress nếu chưa có free); máy chưa có cả hai thì để mặc định.
+# setup-agents.sh — trỏ các agent đang cài vào group đúng: OpenCode và OpenChamber
+# → group/leader (lùi về group/main nếu máy chưa có leader).
+# Small model — tác vụ phụ như title/tóm tắt/docs — trỏ group/free khi máy có
+# group đó (group/compress nếu chưa có free); máy chưa có cả hai thì để mặc định.
 #
 #   bash scripts/setup-agents.sh
 #   bash scripts/setup-agents.sh --dry-run
@@ -68,17 +67,25 @@ fi
 
 # --------------------------------------------------------------- OpenChamber
 if have_agent "OpenChamber"; then
-  # OpenChamber chạy trên group/free (nhóm model nhỏ, người dùng tự quản ladder);
-  # máy chưa có free thì lùi về group/leader.
+  # Chat chính của OpenChamber dùng group/leader như OpenCode. group/free chỉ dành
+  # cho tác vụ phụ (title, tóm tắt, docs) — không đẩy chat chính sang đó.
   oc_group="group/leader"
-  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
-    oc_group="group/free"
+  if ! printf '%s\n' "$groups_now" | grep -q "group/leader"; then
+    oc_group="group/main"
+    warn "chưa có group/leader — OpenChamber dùng group/main"
   fi
   say "OpenChamber → $oc_group"
   run magpie openchamber "$oc_group" && ok "OpenChamber xong"
-  if [ "$oc_group" = "group/free" ]; then
+
+  # Small model: tác vụ phụ, cùng quy tắc với OpenCode.
+  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
     say "OpenChamber small → group/free"
     run magpie openchamber small magpie/group/free && ok "small model → group/free"
+  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
+    say "OpenChamber small → group/compress"
+    run magpie openchamber small magpie/group/compress && ok "small model → group/compress"
+  else
+    say "chưa có group/free hay group/compress — để small model như hiện tại"
   fi
 
   # Hai khoá này OpenChamber tự lưu trong settings.json, không có lệnh magpie.

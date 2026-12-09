@@ -126,7 +126,7 @@ head_ "Agent"
 agents_now="$(magpie ls 2>/dev/null || true)"
 for a in opencode openchamber; do
   case "$a" in
-    opencode)   want=group/leader ;;
+    opencode)    want=group/leader ;;
     openchamber) want=group/leader ;;
   esac
   if printf '%s\n' "$agents_now" | grep -qiE "^[[:space:]]*$a[[:space:]]"; then
@@ -146,6 +146,48 @@ if [ -f "$HOME/.config/opencode/plugins/sanitize-inline-data.js" ]; then
   ok "sanitize-inline-data plugin"
 else
   warn "thiếu sanitize-inline-data plugin (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
+if [ -f "$HOME/.config/opencode/AGENTS.md" ]; then
+  ok "AGENTS.md toàn cục (instructions OpenCode)"
+else
+  warn "thiếu ~/.config/opencode/AGENTS.md (bash scripts/setup-opencode.sh)"
+fi
+
+OC_SETTINGS="$HOME/.config/openchamber/settings.json"
+if [ -f "$OC_SETTINGS" ] && command -v python3 >/dev/null 2>&1; then
+  oc_agent="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("defaultAgent",""))' "$OC_SETTINGS" 2>/dev/null || true)"
+  oc_variant="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("defaultVariant",""))' "$OC_SETTINGS" 2>/dev/null || true)"
+  oc_small="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("smallModelOverride",""))' "$OC_SETTINGS" 2>/dev/null || true)"
+  oc_prompt="$(python3 -c 'import json,sys; print("yes" if json.load(open(sys.argv[1])).get("globalBehaviorPrompt") else "no")' "$OC_SETTINGS" 2>/dev/null || true)"
+  [ "$oc_agent" = "leader" ] && ok "OpenChamber defaultAgent=leader" \
+    || warn "OpenChamber defaultAgent='$oc_agent' (nên là leader)"
+  [ "$oc_variant" = "max" ] && ok "OpenChamber defaultVariant=max" \
+    || warn "OpenChamber defaultVariant='$oc_variant' (nên là max)"
+  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
+    [ "$oc_small" = "magpie/group/free" ] && ok "OpenChamber small=group/free" \
+      || warn "OpenChamber small='$oc_small' (nên là magpie/group/free)"
+  fi
+  [ "$oc_prompt" = "yes" ] && ok "OpenChamber globalBehaviorPrompt có nội dung" \
+    || warn "OpenChamber globalBehaviorPrompt trống (bash scripts/setup-openchamber.sh)"
+else
+  warn "chưa có $OC_SETTINGS (mở OpenChamber một lần rồi chạy setup-openchamber.sh)"
+fi
+
+if [ -f "$HOME/.config/opencode/opencode.json" ] && command -v python3 >/dev/null 2>&1; then
+  if python3 - "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/plugins/billion-context" <<'PY'
+import json, sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    raise SystemExit(1)
+raise SystemExit(0 if sys.argv[2] in (data.get("plugins") or []) else 1)
+PY
+  then
+    ok "billion-context có trong plugins của OpenCode"
+  else
+    warn "billion-context chưa đăng ký trong plugins (bash scripts/setup-billion-context.sh)"
+  fi
 fi
 
 if command -v python3 >/dev/null 2>&1 && [ -f "$REPO_DIR/scripts/check-agents.py" ] && [ -d "$REPO_DIR/config/agents" ]; then

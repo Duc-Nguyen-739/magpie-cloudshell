@@ -2,6 +2,7 @@
 """Guard the portable settings layer: model prices, input/output and FreePi."""
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -64,6 +65,47 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('"vision": "workbuddy-ai/hy4flash-free"', settings)
         self.assertNotIn('"visionEffort"', settings)
         self.assertNotIn('"disabledModels"', settings)
+
+
+class OpenChamberSettingsTests(unittest.TestCase):
+    def test_seed_has_current_ui_values(self) -> None:
+        data = json.loads((ROOT / "config" / "openchamber-settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["defaultModel"], "magpie/group/leader")
+        self.assertEqual(data["defaultAgent"], "leader")
+        self.assertEqual(data["defaultVariant"], "max")
+        self.assertEqual(data["smallModelOverride"], "magpie/group/free")
+        self.assertFalse(data["smallModelUseDefault"])
+        self.assertEqual(data["themeVariant"], "dark")
+        self.assertTrue(data["responseStyleEnabled"])
+        self.assertEqual(data["responseStylePreset"], "detailed")
+        self.assertEqual(data["permissionDefaultMode"], "ask")
+        self.assertNotIn("projects", data)
+        self.assertNotIn("permissionAutoAccept", data)
+        self.assertNotIn("lastSelectedModel", data)
+
+    def test_setup_script_merges_without_overwriting(self) -> None:
+        script = (SCRIPTS / "setup-openchamber.sh").read_text(encoding="utf-8")
+        self.assertIn("globalBehaviorPrompt", script)
+        self.assertIn("config/opencode/AGENTS.md", script)
+        self.assertIn("OpenChamber đang chạy", script)
+
+    def test_global_agents_md_is_shipped(self) -> None:
+        path = ROOT / "config" / "opencode" / "AGENTS.md"
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("LUÔN LUÔN trả lời bằng tiếng Việt", text)
+
+    def test_group_free_is_not_retired(self) -> None:
+        groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
+        self.assertNotRegex(groups, r"RETIRED_GROUPS=\([^)]*\bfree\b")
+
+    def test_billion_context_registers_plugin(self) -> None:
+        script = (SCRIPTS / "setup-billion-context.sh").read_text(encoding="utf-8")
+        self.assertIn('data.get("plugins")', script)
+        self.assertIn("billion-context vào plugins", script)
+
+    def test_one_command_installer_exists(self) -> None:
+        self.assertTrue((ROOT / "install.sh").is_file())
 
 
 class SettingsFileTests(unittest.TestCase):

@@ -215,8 +215,10 @@ TESTER3_MODELS=(
 
 # Group từng có trong định nghĩa nhưng nay đã bỏ. `group add` không xoá group thừa,
 # nên phải dọn tay, nếu không máy sẽ lệch script sau mỗi lần đổi định nghĩa.
-# `free` là tên cũ của group nén; máy hiện dùng `group/compress` do người dùng tạo.
-RETIRED_GROUPS=(code glm deepseek free)
+# KHÔNG đưa `free` vào đây: `group/free` là group hiện tại cho tác vụ phụ của
+# OpenCode/OpenChamber (title, tóm tắt, docs) — bản sao ladder của `group/compress`,
+# không phải tên cũ của group nén.
+RETIRED_GROUPS=(code glm deepseek)
 for id in "${RETIRED_GROUPS[@]}"; do
   printf '%s\n' "$groups_now" | awk -v g="group/$id" '{ for (i = 1; i <= NF; i++) if ($i == g) found = 1 } END { exit !found }' || continue
   if [ "$FORCE" = 1 ]; then

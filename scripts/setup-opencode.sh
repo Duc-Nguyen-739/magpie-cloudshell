@@ -56,6 +56,27 @@ mkdir -p "$CONF/scripts"
 install -m 644 "$REPO_DIR/scripts/plan-hash.py" "$CONF/scripts/plan-hash.py"
 ok "plan-hash helper (SELF hash cho GATE artifact_hash)"
 
+# Instructions toàn cục của OpenCode (cũng là globalBehaviorPrompt của OpenChamber).
+# Chỉ cài khi thiếu; --sync mới cập nhật file đã có (có backup).
+SRC_AGENTS="$REPO_DIR/config/opencode/AGENTS.md"
+GLOBAL_AGENTS="$CONF/AGENTS.md"
+if [ -f "$SRC_AGENTS" ]; then
+  if [ ! -f "$GLOBAL_AGENTS" ]; then
+    install -m 644 "$SRC_AGENTS" "$GLOBAL_AGENTS"
+    ok "AGENTS.md toàn cục (instructions + ngôn ngữ)"
+  elif cmp -s "$SRC_AGENTS" "$GLOBAL_AGENTS"; then
+    ok "AGENTS.md toàn cục đã khớp"
+  elif [ "$SYNC" = 1 ]; then
+    cp -a "$GLOBAL_AGENTS" "$GLOBAL_AGENTS.bak-$(date +%Y%m%d-%H%M%S)"
+    install -m 644 "$SRC_AGENTS" "$GLOBAL_AGENTS"
+    ok "AGENTS.md toàn cục đã cập nhật (backup .bak-…)"
+  else
+    warn "AGENTS.md toàn cục khác mẫu — giữ nguyên (dùng --sync để cập nhật)"
+  fi
+else
+  warn "thiếu $SRC_AGENTS — bỏ qua AGENTS.md toàn cục"
+fi
+
 
 if [ "$SYNC" = 1 ]; then
   if ! command -v python3 >/dev/null 2>&1; then

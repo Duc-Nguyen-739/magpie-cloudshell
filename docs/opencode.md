@@ -39,9 +39,9 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
 - `apiKey: "magpie"` là chuỗi giả — gateway local không kiểm tra key. Đừng đổi thành key thật.
 - Trên máy này (OpenCode V2) khối `providers.magpie` **không có `models`**: OpenCode
   tự hỏi gateway `GET /v1/models` rồi dựng danh sách, nên nó luôn khớp cái magpie đang
-  phục vụ — hiện **95 model** = 8 `group/*` + 87 model lẻ (trong đó có `freepi/…` …
-  `freepi7/…`, `nvidia/…`, `xingchi/…`). Bản OpenCode cũ (hoặc file do OpenChamber sinh)
-  có thể kèm map `models` tĩnh; cả hai cách đều chạy, chỉ đừng sửa tay.
+  phục vụ — hiện **69 model** = 10 `group/*` + 59 model lẻ (trong đó có `freepi/…` …
+  `freepi7/…`, `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ (hoặc file do
+  OpenChamber sinh) có thể kèm map `models` tĩnh; cả hai cách đều chạy, chỉ đừng sửa tay.
 - Mỗi group có `variants` đúng bằng levels của group: `low`/`high`/`max` với phần
   lớn group, riêng `review`/`reviewplan` có `high`/`max`, và `compress` là
   `none`; gọi `magpie/group/leader#max` là chọn mức đó.
@@ -54,12 +54,22 @@ hiện tại — mở phiên mới.
 
 ## Provider khác trong cùng file
 
-Máy này còn khai báo một số provider gọi thẳng, phần lớn **tắt** trong
-`disabled_providers` (`pendraa`, `kenari`, `kira`, `tokenharbor`, `tokenhabor`,
-`openrouter`, `kiro`, `amdradeon`, `dsh`). Các provider còn khai báo:
-`bynara`, `kiraai`, `kiro`, `pendraa`, `amdradeon`, `tokenharbor`, `kira`, `dsh`,
-`tokenhabor` — đây là relay/key riêng, repo không kèm key. Cách gọn hơn là đưa vào
-magpie để mọi agent dùng chung — xem `docs/providers.md` mục "Thêm relay".
+Máy này còn khai báo một số provider gọi thẳng: `kiraai`, `takenbarbor`, `dsh`,
+`xingchi`; `disabled_providers` hiện là `kiraai`, `takenbarbor`, `dsh`, `kilo`. Đây là
+relay/key riêng, repo không kèm key. Cách gọn hơn là đưa vào magpie để mọi agent dùng
+chung — xem `docs/providers.md` mục "Thêm relay".
+
+## Plugin và instructions toàn cục
+
+- `plugins` trong `opencode.json` phải chứa đường dẫn
+  `~/.config/opencode/plugins/billion-context`; `scripts/setup-billion-context.sh`
+  thêm mục này khi thiếu (OpenCode V2 chỉ nạp plugin khai báo ở đây).
+- `~/.config/opencode/AGENTS.md` là instructions toàn cục (tiếng Việt + phong cách).
+  `scripts/setup-opencode.sh` cài khi thiếu; `--sync` mới ghi đè (có backup). Nội dung
+  này cũng được `setup-openchamber.sh` dùng làm `globalBehaviorPrompt`.
+- Plugin OpenCode khác: `leader-gate` (GATE), `sanitize-inline-data` (chặn data URI
+  base64 bị cắt); `magpie-models.js` do magpie tự sinh; `rtk.ts` thuộc RTK, không
+  thuộc repo này.
 
 ## Agent tự viết (leader + 6 subagent)
 
