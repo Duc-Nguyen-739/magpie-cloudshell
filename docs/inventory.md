@@ -62,7 +62,7 @@ hiện vì thiếu plugin.
 
 | id | Tên | Xác thực | Model expose | Trạng thái |
 |---|---|---|---|---|
-| `workbuddy-ai` | WorkBuddy AI | OAuth web (plugin) | 4 / 30 | **bật**; `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`, `minimax-m4`, `hy4flash-free` |
+| `workbuddy-ai` | WorkBuddy AI | OAuth web (plugin) | 5 / 30 | **bật**; `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`, `minimax-m4`, `glm-5.3-flash`, `hy4flash-free` |
 | `autoclaw` | AutoClaw (Zhipu) | OAuth Google/z.ai (plugin 0.2.9) | 1 / 4 | **bật**; `zai_glm-5.3-flash` |
 | `freepi` | FreePi | OAuth (plugin npm) | 1 / 32 | **bật**; `deepseek-v4.1-flash`; `routing=drain` |
 | `freepi2` | FreePi2 | OAuth (plugin riêng) | 1 / 32 | **bật**; kho `~/.freepi2` |
@@ -237,7 +237,8 @@ reasoning `low,high,max` cho cả bảy provider. Catalog FreePi chỉ khai
 `low,medium,high`, nên `max` cần `--reasoning-override low,medium,high,max` mới
 không bị lọc.
 
-`scripts/setup-settings.sh` chỉ **thêm khoá còn thiếu**, không ghi đè giá trị đã có;
+`scripts/setup-settings.sh` chỉ **thêm khoá còn thiếu**, không ghi đè giá trị đã có và
+**không đặt lại danh sách model WorkBuddy** (model do người dùng tự chọn);
 `scripts/setup-model-settings.sh` áp giá/context/output/efforts và cấu hình FreePi
 (queue 32, account-concurrency 1, RPM off, `routing=drain` cho `freepi`).
 

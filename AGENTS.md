@@ -113,8 +113,9 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `tester-3` FreePi3, `group/compress` FreePi7; `main` dùng FreePi chính; `leader`
   dùng WorkBuddy.
 - Provider đang tắt: `aihubmix`, `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`.
-  WorkBuddy expose 4 model: `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`,
-  `minimax-m4`, `hy4flash-free`; AutoClaw expose `zai_glm-5.3-flash`; `kiro`,
+  WorkBuddy expose 5 model: `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`,
+  `minimax-m4`, `glm-5.3-flash`, `hy4flash-free`; AutoClaw expose
+  `zai_glm-5.3-flash`; `kiro`,
   `openrouter`, `nvidia`, `opencode-zen`, `opencode-zen-free` **bật**; `agy-cli`
   **không cài**. `aihubmix` nếu bật thì 36 model `-free` chỉ trả câu từ chối (tài
   khoản chưa nạp tiền) — xem mục lỗi thường gặp.

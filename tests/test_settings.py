@@ -108,6 +108,16 @@ class OpenChamberSettingsTests(unittest.TestCase):
         self.assertTrue((ROOT / "install.sh").is_file())
 
 
+class ProviderModelSafetyTests(unittest.TestCase):
+    def test_setup_settings_does_not_replace_workbuddy_models(self) -> None:
+        # `magpie provider models <id> a b c` THAY danh sách; chỉ `+model` mới thêm.
+        # Script từng dùng dạng thay thế và làm tắt minimax-m4/deepseek-v4.1-flash.
+        script = (SCRIPTS / "setup-settings.sh").read_text(encoding="utf-8")
+        self.assertNotIn("wb_want", script)
+        self.assertNotIn('provider models workbuddy-ai "${wb_want[@]}"', script)
+        self.assertIn("KHÔNG đặt lại danh sách model", script)
+
+
 class SettingsFileTests(unittest.TestCase):
     def test_billion_context_has_no_secrets(self) -> None:
         raw = (ROOT / "config" / "billion-context.json").read_text(encoding="utf-8")

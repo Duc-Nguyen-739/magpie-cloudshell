@@ -3,8 +3,8 @@
 #   - settings.json: theme, ngôn ngữ, vision model, check-in, redaction, cỡ chữ…
 #   - provider: opencode-zen bật nhưng chỉ expose jev-1.13-free (classifier);
 #     opencode-zen-free bật (free tier hoạt động lại 2026-11-25); qoder/aihubmix/
-#     copilot/agnes tắt hẳn; workbuddy-ai chỉ expose
-#     deepseek-v4.1-flash-sg, glm-5.3-flash, hy4flash-free
+#     copilot/agnes tắt hẳn. Model WorkBuddy do người dùng tự chọn — script
+#     **không** đặt lại danh sách expose, để không tắt model đang dùng.
 #
 # Giá model (input/output/cache), context/output, reasoning levels và cấu hình
 # FreePi nằm ở scripts/setup-model-settings.sh — chạy sau khi đăng nhập provider.
@@ -54,7 +54,7 @@ if [ "$DRY" = 1 ]; then
   done < <(zen_drop_list)
   printf '  \033[2m[dry-run]\033[0m magpie provider on opencode-zen-free\n'
   printf '  \033[2m[dry-run]\033[0m magpie provider off qoder antigravity copilot aihubmix agnes\n'
-  printf '  \033[2m[dry-run]\033[0m magpie provider models workbuddy-ai deepseek-v4.1-flash-sg glm-5.3-flash hy4flash-free\n'
+  printf '  \033[2m[dry-run]\033[0m (WorkBuddy models: để nguyên — người dùng tự chọn)\n'
 else
   if magpie provider on opencode-zen >/dev/null 2>&1; then
     ok "opencode-zen đang bật"
@@ -88,16 +88,9 @@ else
       warn "không tắt được $off_id (chưa thêm?) — bỏ qua"
     fi
   done
-  # WorkBuddy: chỉ expose đúng ba model đang dùng trong group.
-  wb_want=()
-  for m in deepseek-v4.1-flash-sg glm-5.3-flash hy4flash-free; do
-    has_model "workbuddy-ai/$m" && wb_want+=("$m")
-  done
-  if [ ${#wb_want[@]} -gt 0 ]; then
-    magpie provider models workbuddy-ai "${wb_want[@]}" >/dev/null 2>&1 \
-      && ok "workbuddy-ai expose: ${wb_want[*]}" \
-      || warn "không đặt được danh sách model workbuddy-ai"
-  fi
+  # WorkBuddy: KHÔNG đặt lại danh sách model. `magpie provider models` không có
+  # dấu `+` sẽ **thay** danh sách và làm tắt những model người dùng đã bật
+  # (đã xảy ra với minimax-m4 / deepseek-v4.1-flash). Model do người dùng tự chọn.
 fi
 
 # ---------------------------------------------------------------- settings
