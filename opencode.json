@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "leader": { "disabled": true },
+    "review": { "disabled": true },
+    "reviewplan": { "disabled": true },
+    "coder": { "disabled": true },
+    "tester": { "disabled": true },
+    "tester2": { "disabled": true },
+    "tester3": { "disabled": true }
+  }
+}
