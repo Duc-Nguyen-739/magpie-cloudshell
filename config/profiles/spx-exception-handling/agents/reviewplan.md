@@ -142,6 +142,12 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
+    resource: "git stash show*"
+    effect: allow
+  - action: shell
     resource: "git restore*"
     effect: deny
   - action: shell
@@ -163,6 +169,9 @@ permissions:
     resource: "git merge*"
     effect: deny
   - action: shell
+    resource: "git merge-base*"
+    effect: allow
+  - action: shell
     resource: "git cherry-pick*"
     effect: deny
   - action: shell
@@ -177,6 +186,12 @@ permissions:
   - action: shell
     resource: "git tag*"
     effect: deny
+  - action: shell
+    resource: "git tag -l*"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
   - action: shell
     resource: "git branch -d*"
     effect: deny

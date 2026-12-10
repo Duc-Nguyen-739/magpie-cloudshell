@@ -79,6 +79,12 @@ permissions:
     resource: "git stash*"
     effect: deny
   - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
+    resource: "git stash show*"
+    effect: allow
+  - action: shell
     resource: "git apply*"
     effect: deny
   - action: shell

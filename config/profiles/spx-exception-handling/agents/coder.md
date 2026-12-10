@@ -161,6 +161,12 @@ permissions:
     resource: "git tag*"
     effect: deny
   - action: shell
+    resource: "git tag -l*"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
     resource: "git branch -D*"
     effect: deny
   - action: shell

@@ -83,6 +83,12 @@ permissions:
     resource: "git branch*"
     effect: allow
   - action: shell
+    resource: "git tag -l*"
+    effect: allow
+  - action: shell
+    resource: "git tag --list*"
+    effect: allow
+  - action: shell
     resource: "git worktree list*"
     effect: allow
   - action: shell
