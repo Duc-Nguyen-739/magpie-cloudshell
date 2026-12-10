@@ -125,6 +125,12 @@ permissions:
     resource: "xargs*"
     effect: deny
   - action: shell
+    resource: "xargs ls*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r ls*"
+    effect: allow
+  - action: shell
     resource: "wget*"
     effect: deny
   - action: shell

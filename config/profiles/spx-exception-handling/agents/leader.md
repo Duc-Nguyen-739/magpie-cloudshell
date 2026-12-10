@@ -170,6 +170,21 @@ permissions:
     resource: "sed -n *"
     effect: allow
   - action: shell
+    resource: "cut *"
+    effect: allow
+  - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "sort *"
+    effect: allow
+  - action: shell
+    resource: "uniq *"
+    effect: allow
+  - action: shell
     resource: "cat *"
     effect: allow
   - action: shell
