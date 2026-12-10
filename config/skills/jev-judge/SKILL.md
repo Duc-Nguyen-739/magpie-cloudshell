@@ -126,15 +126,15 @@ Hỏi `choice` (A/B), `noul` (đủ bằng chứng?), `score` (risk). Nếu A co
 
 ## 9. Staging-first + Phase 3 hook
 
-Mọi git repo có nhánh staging: sửa/push **staging** trước; push staging do Jev tự quyết, không hỏi; chạy test staging; chỉ audit sang **main** sau khi staging pass.
+Mọi git repo có nhánh staging: sửa/push **staging** trước; push staging luôn `allow`, không gọi Jev, không hỏi; chạy test staging; chỉ audit sang **main** sau khi staging pass.
 
 Hook Phase 3 trong `jev-builtin.js` tự chấm:
 - `git push` / `git merge` / `gh pr merge`:
-  - staging → Jev tự quyết `allow`/`deny`, không hỏi; đủ điều kiện → `allow`; thiếu/không chắc/Jev lỗi → `deny`. Force/delete staging vẫn `ask`.
+  - staging → luôn `allow`, không gọi Jev, không hỏi; force/delete staging cũng `allow`.
   - main → `deny` mặc định; khi user yêu cầu rõ, thêm marker one-shot `# jev-allow-main` vào đúng command → `ask` + Jev `staging_first`, `audit_ready`, `risk`; force/delete main vẫn deny.
   - `gh pr merge` → `deny`; marker one-shot khi user yêu cầu rõ → `ask`; confirm PR base là staging.
   - `--all` / `--mirror` → `deny`.
   - target không rõ → `ask`.
 - `webfetch` / `websearch`: Jev screen prompt injection/unsafe; ≥0.9 giữ lại, 0.5–0.9 cảnh báo, <0.5 giữ nguyên.
 
-Commit local không đi qua hook; chỉ push/merge staging auto. Staging do Jev tự quyết; screen cố vấn; main deny mặc định, chỉ mở bằng marker one-shot khi user yêu cầu rõ. Không tự thêm marker. Design chi tiết: `~/.config/opencode/jev-phase3-design.md`. Sau khi sửa plugin, restart OpenChamber/OpenCode server để hook được đăng ký.
+Commit local không đi qua hook; push/merge staging luôn allow. Staging không gọi Jev; screen cố vấn; main deny mặc định, chỉ mở bằng marker one-shot khi user yêu cầu rõ. Không tự thêm marker. Design chi tiết: `~/.config/opencode/jev-phase3-design.md`. Sau khi sửa plugin, restart OpenChamber/OpenCode server để hook được đăng ký.

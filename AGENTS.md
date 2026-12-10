@@ -256,7 +256,7 @@ Nếu người dùng chỉ muốn gateway (không OpenCode/OpenChamber): `bash b
 
 Jev 1.13 được cài trong bước 5 (cùng OpenCode): plugin `jev-builtin`, skill `jev-judge`,
 section Jev trong `~/.config/opencode/AGENTS.md`, design doc. `bootstrap.sh` tự chạy
-`scripts/test-jev.sh` (mock, 45 checks). Nếu AGENTS.md đã có từ trước, script append
+`scripts/test-jev.sh` (mock). Nếu AGENTS.md đã có từ trước, script append
 section Jev (có backup); muốn đồng bộ cả file: `bash scripts/setup-opencode.sh --sync`.
 Sau khi cài, restart OpenChamber/OpenCode để plugin nạp. Kiểm tra Jev:
 

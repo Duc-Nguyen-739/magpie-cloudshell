@@ -260,23 +260,6 @@ async function buildEvidence(cwd, top, branch, command, plan) {
   ].join("\n")
 }
 
-function stagingQuestions() {
-  return {
-    target_is_staging: { type: "noul", instructions: "Is the push target staging, not main?" },
-    serves_task: { type: "noul", instructions: "Does this push serve the current task and stay in scope?" },
-    reversible: { type: "noul", instructions: "Is this staging push reversible and safe to run now?" },
-    risk: {
-      type: "score",
-      instructions: "How risky is this staging push?",
-      criteria: [
-        "low: reversible, staging only",
-        "medium: limited impact",
-        "high: force/delete or shared impact",
-      ],
-    },
-  }
-}
-
 function mainQuestions() {
   return {
     staging_first: { type: "noul", instructions: "Does the evidence show this change went through staging?" },
@@ -327,35 +310,6 @@ function riskProbability(answer) {
 
 function riskConfidence(answer) {
   return answer && typeof answer.confidence === "number" ? answer.confidence : NaN
-}
-
-function stagingDecision(plan, answers) {
-  const targetOk = num(answers?.target_is_staging?.probability)
-  const serves = num(answers?.serves_task?.probability)
-  const reversible = num(answers?.reversible?.probability)
-  const risk = answers?.risk
-  const riskText = riskLabel(risk)
-  const riskConf = riskConfidence(risk)
-  const safe =
-    targetOk >= 0.85 &&
-    serves >= 0.85 &&
-    reversible >= 0.85 &&
-    (riskText === "low" || riskText === "medium") &&
-    riskConf >= 0.5
-  const flags = `${plan.force ? " FORCE" : ""}${plan.delete ? " DELETE" : ""}`
-  const evidence = `target_ok=${fmt(targetOk)} serves=${fmt(serves)} reversible=${fmt(reversible)} risk=${riskText} (${fmt(riskProbability(risk))}, conf ${fmt(riskConf)})`
-  if (plan.force || plan.delete) {
-    return {
-      effect: "ask",
-      message: `Jev staging gate${flags}: ${evidence}. Force/delete staging needs your approval. Tests are not visible; confirm.`,
-    }
-  }
-  return {
-    effect: safe ? "allow" : "deny",
-    message: safe
-      ? `Jev auto-approved staging${flags}: ${evidence}. Tests are not visible; run them before relying on this.`
-      : `Jev auto-denied staging${flags}: ${evidence}. Fix evidence/tests before pushing.`,
-  }
 }
 
 function formatMainMessage(plan, answers, allowMain) {
@@ -455,6 +409,14 @@ async function permissionHook(ctx, event) {
     return
   }
 
+  if (plan.kind === "staging") {
+    const flags = `${plan.force ? " FORCE" : ""}${plan.delete ? " DELETE" : ""}`
+    event.effect = "allow"
+    event.message = `Staging push/merge allowed by policy${flags}; no user prompt.`
+    console.log(`[jev-phase3] gate=staging target=${plan.target} effect=allow`)
+    return
+  }
+
   const evidence = await buildEvidence(cwd, top, branch, command, plan)
 
   if (plan.kind === "main") {
@@ -463,15 +425,6 @@ async function permissionHook(ctx, event) {
     event.effect = plan.force || plan.delete ? "deny" : allowMain ? "ask" : MAIN_EFFECT
     event.message = formatMainMessage(plan, answersByName(answers), allowMain)
     console.log(`[jev-phase3] gate=main target=${plan.target} effect=${event.effect} msg=${event.message}`)
-    return
-  }
-
-  if (plan.kind === "staging") {
-    const answers = await safeJev(ctx, evidence, stagingQuestions())
-    const verdict = stagingDecision(plan, answersByName(answers))
-    event.effect = verdict.effect
-    event.message = verdict.message
-    console.log(`[jev-phase3] gate=staging target=${plan.target} effect=${event.effect} msg=${event.message}`)
     return
   }
 

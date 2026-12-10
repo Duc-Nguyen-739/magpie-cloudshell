@@ -83,12 +83,12 @@ Kiểm kê chi tiết (phiên bản, tài khoản, model, rule): [`docs/inventor
 Repo cài kèm plugin `jev-builtin` + skill `jev-judge`:
 
 - `jev.decide`: tool gọi Jev 1.13 free qua OpenCode built-in decisions API; không cần key riêng.
-- Hook permission: staging push/merge do Jev tự `allow`/`deny`, không hỏi; main `deny` mặc định, chỉ mở bằng marker one-shot `# jev-allow-main` khi user yêu cầu; force/delete staging `ask`; `--all`/`--mirror` deny; `gh pr merge` deny/marker.
+- Hook permission: staging push/merge luôn `allow`, không gọi Jev, không hỏi; force/delete staging cũng `allow`; main `deny` mặc định, chỉ mở bằng marker one-shot `# jev-allow-main` khi user yêu cầu; `--all`/`--mirror` deny; `gh pr merge` deny/marker.
 - Hook screen: `webfetch`/`websearch` được Jev chấm prompt injection/unsafe; ≥0.9 giữ lại, 0.5–0.9 cảnh báo.
 - Phạm vi: mọi git repo; bỏ qua thư mục không phải git.
 - Prerequisite: OpenCode 2.5+ và model `opencode/jev-1.13-free` có trong provider OpenCode Zen. Không cần API key riêng.
 - Cài: `bootstrap.sh` tự cài; máy đã cài thì `bash scripts/setup-opencode.sh --sync` (AGENTS.md có backup) rồi restart OpenChamber/OpenCode.
-- Test: `bash scripts/test-jev.sh` (mock, 45 checks; không gọi mạng).
+- Test: `bash scripts/test-jev.sh` (mock; không gọi mạng).
 - Design/rollback: `config/opencode/jev-phase3-design.md`.
 
 ## Bạn cần gì

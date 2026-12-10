@@ -113,12 +113,12 @@ async function gate(command, opts = {}) {
 
 const staging = await gate("git push origin staging/p95-async")
 assert.equal(staging.effect, "allow")
-assert.match(staging.message, /auto-approved/i)
+assert.match(staging.message, /allowed by policy/i)
 assert.match(staging.message, /staging/i)
 
 const otherStaging = await gate("git push origin staging/p95-async", { cwd: otherRepo })
 assert.equal(otherStaging.effect, "allow")
-assert.match(otherStaging.message, /auto-approved/i)
+assert.match(otherStaging.message, /allowed by policy/i)
 
 const otherMain = await gate("git push origin main", { cwd: otherRepo })
 assert.equal(otherMain.effect, "deny")
@@ -141,8 +141,9 @@ assert.match(headMain.message, /blocked/i)
 assert.match(headMain.message, /audit/i)
 
 const force = await gate("git push --force origin staging/p95-async")
-assert.equal(force.effect, "ask")
+assert.equal(force.effect, "allow")
 assert.match(force.message, /FORCE/)
+assert.match(force.message, /allowed by policy/i)
 
 const all = await gate("git push --all origin")
 assert.equal(all.effect, "deny")
@@ -217,16 +218,14 @@ assert.equal(tmp.effect, "allow")
 
 fail = true
 const failStaging = await gate("git push origin staging/p95-async")
-assert.equal(failStaging.effect, "deny")
-assert.match(failStaging.message, /auto-denied/i)
+assert.equal(failStaging.effect, "allow")
+assert.match(failStaging.message, /allowed by policy/i)
 fail = false
 
 fractional = true
 const fractionalGate = await gate("git push origin staging/p95-async")
-assert.equal(fractionalGate.effect, "deny")
-assert.match(fractionalGate.message, /auto-denied/i)
-assert.match(fractionalGate.message, /risk=medium/)
-assert.match(fractionalGate.message, /conf 0.25/)
+assert.equal(fractionalGate.effect, "allow")
+assert.match(fractionalGate.message, /allowed by policy/i)
 fractional = false
 
 async function screen(tool, content, status = "completed") {
@@ -269,4 +268,4 @@ assert.match(failScreen.result.content, /Jev screen unavailable/)
 fail = false
 
 rmSync(otherRepo, { recursive: true, force: true })
-console.log("phase3 tests passed: 45 checks")
+console.log("phase3 tests passed")
