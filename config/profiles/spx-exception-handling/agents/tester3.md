@@ -268,6 +268,26 @@ Trước khi chạy, chốt tập file test. Nếu source/test đổi giữa lú
   (STEER lại cũng lỗi tiếp); báo Leader mở session mới và dặn không đọc đoạn chứa
   data URI. Nếu là chính bạn và còn lượt, compress đúng đoạn chứa
   `data:image`/`UklGR`/`iVBOR` trước khi gọi model.
+- `list_network_requests`: **không gọi trần**. Chỉ gọi với
+  `resourceTypes: ["document","xhr","fetch"]`, `pageSize: 50`, không
+  `includePreservedRequests`; không lấy `image`/`media`. Output có
+  `data:image`/base64 là lỗi context, dừng và mở session mới.
+- Webapp GAS nằm trong iframe cross-origin. `evaluate_script` chỉ chạy ở top frame;
+  dùng `take_snapshot` với `filePath` tuyệt đối, đọc file bằng shell, rồi
+  `click`/`fill` theo `uid`.
+- Upload ảnh: `upload_file` lên nút `Thư viện`/`Chụp / Quay` có thể báo
+  `The element could not accept the file directly...`. Tìm dòng
+  `uid=<n> button "Choose File" value="No file chosen"` trong snapshot rồi upload
+  đúng uid; không thấy input thì `BLOCKED`, không coi là PASS.
+- Trong `execute` không có `setTimeout`/timer; chờ thì gọi shell `sleep N`. Tool
+  shell là `shell` trực tiếp, **không** phải `tools.shell`. Tên MCP đầy đủ là
+  `chrome-devtools__navigate_page`, `chrome-devtools__take_snapshot`, …;
+  `find_tools` không truyền tham số `server`.
+- **Chống lạc đề:** nếu bạn bắt đầu nói về repo/task khác (ví dụ `tmprj-qr-pay`,
+  Google Sheets, `batchUpdate`, backup ngày khác) hoặc không còn thấy prompt R4
+  hiện tại, dừng ngay: không bịa verdict, báo `BLOCKED — context contamination`
+  cho Leader và yêu cầu session mới ngắn hơn. Verdict chỉ hợp lệ khi nhắc đúng
+  `1.5.11`, `HN2`, `HN` và hành động browser thật.
 
 ## Thứ tự ưu tiên khi có mâu thuẫn
 
