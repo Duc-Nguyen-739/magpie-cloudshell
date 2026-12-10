@@ -149,6 +149,9 @@ permissions:
     resource: "python3 *scripts/plan-hash.py*"
     effect: allow
   - action: shell
+    resource: "python3 scripts/session-activity.py *"
+    effect: allow
+  - action: shell
     resource: "grep *"
     effect: allow
   - action: shell
@@ -461,11 +464,18 @@ Khi cần biết con còn chạy hay đã trả báo cáo, dùng tool host `open
 | Trạng thái 1 con | `session.status` `{ sessionId }` | `busy`/`idle`/`waiting` trước khi STEER |
 | Báo cáo cuối | `session.messages` `{ sessionId, lastAssistant: true }` | Con idle, cần đọc verdict/bằng chứng |
 | Vài message gần | `session.messages` `{ sessionId, limit: 20 }` | Cần ngữ cảnh trước khi kết luận |
+| Hoạt động thật | `python3 scripts/session-activity.py <sessionId>` | Con idle nhưng chưa rõ đã chạy tool hay chỉ viết kế hoạch |
 | STEER con (ưu tiên) | `subagent` `{ agent, sessionID: "<id con>", prompt }` | Con lệch gate/kẹt; giữ nguyên gate, không mở session mới |
 | Gửi fallback | `session.send` `{ sessionId: "<id con>", prompt }` | `subagent` không nhận follow-up; chỉ gửi vào đúng con |
 | Gate events | `tail -n 50 ~/.local/share/opencode/leader-gate.log` | Kiểm `gate.open`/`steer`/`pass`/`blocked` |
 
 Mặc định **đọc**. Được phép STEER vào đúng session con bằng `subagent` + `sessionID` (ưu tiên) hoặc `openchamber session.send` (fallback); không dùng `session.create`/`fork`/`archive`. Mọi giao việc mới vẫn qua `subagent` không `sessionID`. `session.send` không tạo gate contract — chỉ dùng khi con đã có contract hoặc `subagent` lỗi; sau đó đọc `session.messages` để lấy `GATE_REPORT`. Nếu `openchamber` không có trong phiên, dùng `magpie-sessions` cho top-level và chờ `background-result` cho con.
+
+**Watchdog phải đọc hoạt động thật, không chỉ text.** Khi con `idle` mà chưa có verdict, chạy `python3 scripts/session-activity.py <sessionId>` trước khi kết luận con dừng:
+- `last_tool_age_seconds < 90` hoặc `tool_count` còn tăng: con đang chạy tool, **không** mở session mới, không gọi là text-only.
+- `last_tool_age_seconds >= 90` và chưa có verdict: STEER vào đúng session, kèm đúng lệnh tiếp theo.
+- `tool_count` lớn nhưng text cuối chỉ là kế hoạch: đó là lỗi kết thúc turn, STEER ngay; không mở duplicate.
+- Verdict của tester3 chỉ hợp lệ nếu nhắc đúng `1.5.11`, `HN2`, `HN`, và hành động browser thật; báo cáo lạc đề (Sheets/batchUpdate/backup) là **BLOCKED/REJECTED**, không promote.
 
 ### Chính sách khi con báo lỗi công cụ
 
