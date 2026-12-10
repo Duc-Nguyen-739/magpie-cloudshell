@@ -173,6 +173,9 @@ permissions:
     resource: "cut *"
     effect: allow
   - action: shell
+    resource: "awk *"
+    effect: allow
+  - action: shell
     resource: "head *"
     effect: allow
   - action: shell
