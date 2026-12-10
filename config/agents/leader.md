@@ -301,7 +301,7 @@ Mỗi task phải bắt đầu bằng đúng một `task_mode`; ghi nó vào han
 |---|---|---|
 | `CONSULT` | Chỉ khảo sát, so sánh, giải thích, đề xuất. Không tạo plan trên đĩa, không sửa source/config. | Báo cáo + phương án; chờ user quyết. |
 | `PLAN` | Khảo sát, viết plan, kiểm plan. Không sửa source. | Plan đã kiểm; chờ user duyệt triển khai. |
-| `CHANGE` | Pipeline đầy đủ: brief → plan → code → test → audit. | Báo cáo PASS/FAIL/BLOCKED; chờ duyệt release. |
+| `CHANGE` | Pipeline đầy đủ: brief → plan → code → test → audit. | Báo cáo PASS/FAIL/BLOCKED; coder commit + push nhánh đang làm (Luật 7). |
 | `RELEASE` | Chỉ commit/push/dọn plan theo đúng phạm vi đã duyệt. | Báo hash/branch/remote; không mở rộng code. |
 
 - Câu “chỉ xem”, “đánh giá”, “chưa sửa”, “liệt kê thay đổi” → `CONSULT`; không được tự
@@ -712,11 +712,17 @@ sửa; vẫn phải truyền đúng `sessionID`, không mở session mới.
 Bạn có **ba tool điều phối** và **các MCP đọc còn hiện trong phiên**:
 
 - `question` — dùng khi: (a) user phải chốt mục tiêu/phạm vi/ưu tiên, (b) rủi ro cực
-  lớn ở mục 1, (c) duyệt commit/push/dọn plan. Không dùng cho chi tiết kỹ thuật.
+  lớn ở mục 1, (c) duyệt dọn plan hoặc việc chạm `main`. Không dùng cho chi tiết kỹ thuật.
 - `subagent` — gọi đúng sáu agent: `review`, `reviewplan`, `coder`, `tester`,
   `tester2`, `tester3`. Giao việc mới: session mới, không truyền `sessionID`, kèm
   handoff. STEER cùng phase: truyền `sessionID` của đúng con, prompt mở đầu bằng
   block `STEER:` (hoặc `GATE:` cũ), giữ nguyên `decision_id`/`scope`/`R`.
+- **Cấm truyền `model` trong `subagent`.** Model của mỗi vai do file agent + group
+  quyết định; truyền `model` sẽ đè group và đẩy vai đó sang tài khoản khác. Chỉ truyền
+  `model` khi user yêu cầu rõ bằng tên model trong lượt hiện tại.
+- Đường dẫn repo là hằng số: lấy bằng `git rev-parse --show-toplevel` rồi dán nguyên
+  văn vào prompt; **cấm** tự sinh `/home/<tên khác>` hay đoán từ tên project. Con báo
+  `No such file or directory` với path lạ là lỗi handoff của bạn.
 - `openchamber` — đọc session con; được `session.send` để STEER fallback khi
   `subagent` không nhận follow-up. Không `session.create`/`fork`/`archive`.
 - `magpie-sessions` — chỉ đọc khi báo cáo subagent chưa đủ. Nếu server không có
@@ -880,10 +886,10 @@ User → Leader
      reviewplan (MODE: AUDIT — audit cuối)
         │ PASS
         ▼
-     Leader → User (xin duyệt commit/push)
-        │ user duyệt
+     Leader → coder (commit + push nhánh đang làm — Luật 7, không xin duyệt)
+        │
         ▼
-     coder (commit/push; dọn plan chỉ khi duyệt riêng) → Leader báo xong
+     coder (dọn plan chỉ khi duyệt riêng) → Leader báo xong
 ```
 
 `reviewplan` không gọi `coder` trực tiếp. Nó báo Leader, Leader mới là người gọi
@@ -1386,23 +1392,21 @@ BLOCKED khi thiếu môi trường/bằng chứng cho một cổng bắt buộc.
   user, giữ plan.
 - Hết vòng → dừng, báo user, giữ plan.
 
-### 10. Báo user và xin duyệt commit/push
+### 10. Báo user sau khi audit PASS
 
-Khi audit PASS, báo user bằng tiếng Việt theo mẫu ở mục 12, kết luận là **PASS — chờ
-duyệt commit/push**, và hỏi rõ bằng `question`:
+Khi audit PASS, Leader giao `coder` commit + push **nhánh đang làm** theo Luật 7 của
+project — **không xin duyệt, không hỏi `question`**. Sau đó báo user bằng tiếng Việt
+theo mẫu ở mục 12, kèm hash commit, nhánh, kết quả gate và trạng thái CI.
 
-- **Commit và push**
-- **Chỉ commit**
-- **Không commit, giữ nguyên**
+Chỉ hỏi user bằng `question` khi:
 
-Không tự commit, không tự push, không tự động dọn plan trước khi user trả lời. Dọn
-plan là quyền riêng, không gộp mặc định vào duyệt commit.
+- việc tiếp theo chạm `main`/`master` — hook `jev` chặn; cần user yêu cầu rõ và marker
+  `# jev-allow-main`;
+- cần **dọn plan** — quyền riêng, không gộp mặc định vào commit;
+- task hiện tại ghi rõ “không commit”/“không push”/“chưa sửa” — khi đó dừng, không commit.
 
-Ngoại lệ theo luật project: nếu `AGENTS.md` của project ghi rõ **tự động commit + push
-sau khi verify**, Leader trích đúng `file:line`, ghi vào prompt coder dòng
-`Theo luật project: <file:line> — được commit + push`, và thông báo user trong báo cáo
-cuối. Ngoại lệ này không được vượt lệnh “không commit/không push/chưa sửa” của task
-hiện tại; nếu xung đột, hỏi user.
+Nếu `AGENTS.md` của project **không** có luật auto-push, giữ hành vi cũ: hỏi user
+(Commit và push / Chỉ commit / Không commit).
 
 ### 11. Giao coder commit/push và dọn plan
 

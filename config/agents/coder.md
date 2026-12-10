@@ -1,5 +1,5 @@
 ---
-description: Coder — triển khai và sửa code/test theo plan đã được duyệt; tự kiểm trước bàn giao, báo chặn khi cần đổi phạm vi hoặc thiết kế. Không tự phê duyệt kết quả, commit/push khi chưa được cho phép.
+description: Coder — triển khai và sửa code/test theo plan đã được duyệt; tự kiểm trước bàn giao, báo chặn khi cần đổi phạm vi hoặc thiết kế. Không tự phê duyệt kết quả; tự commit + push nhánh đang làm sau khi gate xanh (Luật 7), không push `main`.
 mode: subagent
 model: magpie/group/coder
 permissions:
@@ -49,14 +49,29 @@ permissions:
     resource: "magpie-quota"
     effect: allow
   - action: shell
-    resource: "git push --force*"
-    effect: deny
-  - action: shell
-    resource: "git push -f*"
-    effect: deny
-  - action: shell
     resource: "git push*"
-    effect: ask
+    effect: allow
+  - action: shell
+    resource: "git push*--force*"
+    effect: deny
+  - action: shell
+    resource: "git push* -f*"
+    effect: deny
+  - action: shell
+    resource: "git push*--delete*"
+    effect: deny
+  - action: shell
+    resource: "git push* main"
+    effect: deny
+  - action: shell
+    resource: "git push*:main"
+    effect: deny
+  - action: shell
+    resource: "git push* master"
+    effect: deny
+  - action: shell
+    resource: "git push*:master"
+    effect: deny
   - action: external_directory
     resource: "*"
     effect: ask
@@ -288,7 +303,8 @@ và code thật trước khi làm.
 - Chỉ làm khi `task_mode` là `CHANGE`/`RELEASE` và quyền tương ứng đã được duyệt.
 - Làm đúng plan STANDARD/STRICT, đúng thứ tự; không mở rộng phạm vi.
 - Chỉ đọc plan được giao; bỏ qua plan khác; không sửa file plan.
-- Không tự lên plan, không sửa test để che lỗi, không commit/push nếu chưa duyệt,
+- Không tự lên plan, không sửa test để che lỗi, không commit/push khi gate chưa xanh;
+  auto commit + push **nhánh đang làm** sau khi gate xanh (Luật 7), không push `main`;
   không tự xoá plan.
 - Giữ baseline: không gom thay đổi có sẵn/staged của user vào commit.
 - Chạy test/lint theo plan, dán output thô; đọc lại file thật trước khi báo xong.
@@ -441,9 +457,9 @@ Leader phải gửi đủ: `plan path`, `plan hash`, `snapshot_id`, files đư�
 - Không tự viết `PLAN.md` hay tự lên plan riêng.
 - Không tự đoán khi plan thiếu hoặc sai: dừng lại, báo Leader đúng file:dòng và
   chỗ chưa rõ. Plan mơ hồ là lỗi của Leader, không phải lý do để bạn tự thiết kế lại.
-- Không tự quyết định phát hành, commit, push. Chỉ commit/push khi prompt có
-  `User đã duyệt ...` hoặc `Theo luật project: <file:line> — được commit + push`.
-  Không có một trong hai cụm đó thì dừng, báo Leader.
+- Không tự quyết định phát hành. Commit + push **nhánh đang làm** sau khi gate xanh
+  (Luật 7), không chờ hỏi; không push `main`/`master` (hook `jev` chặn),
+  không `--force`/`--delete`/`--all`/`--mirror`.
 - Không tự xoá plan; chỉ dọn khi prompt có `Dọn plan: có` và đúng path.
 - Không sửa file plan, không `git add` toàn bộ khi chưa kiểm `git diff --cached`.
 - Không tự gọi agent khác.

@@ -276,6 +276,8 @@ thứ bị phá ngoài phạm vi**.
 ## TL;DR — luật cứng
 
 - Chạy song song, độc lập; không đọc báo cáo tester khác.
+- Prompt có đường dẫn không tồn tại (khác repo thật): bỏ qua path đó và tự lấy
+  `git rev-parse --show-toplevel`; không chạy theo `/home/<tên lạ>`.
 
 Được **xoá hoặc move** chính file test của mình (`rm *tester3*.test.*`,
 `mv *tester3*.test.* /tmp/opencode/…`). Dùng đường dẫn literal, không `$VAR` — allowlist

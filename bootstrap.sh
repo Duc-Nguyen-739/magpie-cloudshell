@@ -105,6 +105,7 @@ if [ "$MINIMAL" = 1 ]; then
   step "5/9 · OpenCode + OpenChamber — bỏ qua (--minimal)"
 else
   step "5/9 · OpenCode + OpenChamber"
+  bash "$REPO_DIR/scripts/install-chrome.sh" || warn "Chrome headful chưa cài được — chrome-devtools sẽ dùng headless, tester3 không đăng nhập Google được"
   bash "$REPO_DIR/scripts/install-opencode.sh" || warn "OpenCode chưa cài được"
   bash "$REPO_DIR/scripts/install-openchamber.sh" || warn "OpenChamber chưa cài được"
   bash "$REPO_DIR/scripts/setup-opencode.sh" || warn "subagent/skill chưa cài được"

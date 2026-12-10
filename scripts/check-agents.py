@@ -165,7 +165,9 @@ def require_rules(role: str, rules: list[dict], problems: list[str]) -> None:
             ("question", "*", "deny"),
             ("edit", "**/.opencode/plans/**", "deny"),
             ("skill", "*", "deny"),
-            ("shell", "git push --force*", "deny"),
+            ("shell", "git push*", "allow"),
+            ("shell", "git push* main", "deny"),
+            ("shell", "git push*--force*", "deny"),
         ],
         "tester": [
             ("subagent", "*", "deny"),

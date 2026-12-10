@@ -78,8 +78,38 @@ fi
 # ~/.local/bin/google-chrome là symlink sang chrome-for-testing, nên phép thử theo
 # PATH tưởng có Chrome trong khi MCP vẫn báo "Could not find Google Chrome
 # executable for channel 'stable' at: /opt/google/chrome/chrome" và mọi tool chết.
+# Máy có Chrome thật + Xvfb: headful dưới xvfb-run. Google chặn đăng nhập bằng
+# Chrome headless ("This browser or app may not be secure"), nên đây là cách duy
+# nhất để tester3 mở webapp GAS bằng cookie đã đăng nhập. Ưu tiên hơn nhánh
+# headless bên dưới; nhánh đó vẫn giữ cho máy không cài được Chrome.
+CHROME_REAL="${CHROME_REAL:-/usr/bin/google-chrome}"
+HEADFUL=0
+if [ -x "$CHROME_REAL" ] && command -v xvfb-run >/dev/null 2>&1; then
+  CT_DIR="$HOME/.local/share/chrome-devtools-mcp"
+  CT_JS="$CT_DIR/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
+  if [ ! -f "$CT_JS" ] && [ "$DRY" = 0 ]; then
+    say "cài chrome-devtools-mcp vào $CT_DIR"
+    run mkdir -p "$CT_DIR"
+    ( cd "$CT_DIR" && npm init -y >/dev/null 2>&1 \
+      && npm install chrome-devtools-mcp@latest --no-audit --no-fund >/dev/null ) \
+      || warn "npm install chrome-devtools-mcp lỗi — bỏ qua headful"
+  fi
+  if [ -f "$CT_JS" ] || [ "$DRY" = 1 ]; then
+    say "chrome-devtools: headful dưới xvfb-run ($CHROME_REAL)"
+    run magpie library mcp here chrome-devtools \
+      xvfb-run -a --server-args="-screen 0 1280x900x24" \
+      node "$CT_JS" \
+      --executablePath="$CHROME_REAL" \
+      --userDataDir="$HOME/.cache/chrome-devtools-mcp/chrome-profile" \
+      --chromeArg=--no-sandbox --chromeArg=--disable-dev-shm-usage \
+      --ignoreDefaultChromeArg=--enable-automation \
+      --viewport=1280x900 --usageStatistics=false --no-page-id-routing
+    HEADFUL=1
+  fi
+fi
+
 CHROME_BIN="${CHROME_HEADLESS_SHELL:-$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f 2>/dev/null | head -1)}"
-if [ ! -x /opt/google/chrome/chrome ] && [ -n "$CHROME_BIN" ]; then
+if [ "$HEADFUL" = 0 ] && [ ! -x /opt/google/chrome/chrome ] && [ -n "$CHROME_BIN" ]; then
   CT_DIR="$HOME/.local/share/chrome-devtools-mcp"
   CT_JS="$CT_DIR/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
   if [ ! -f "$CT_JS" ]; then

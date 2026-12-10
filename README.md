@@ -356,7 +356,8 @@ scripts/
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)
-  setup-mcp.sh              MCP: magpie-sessions/search, Cloudflare docs, Chrome DevTools (magpie-browser tắt)
+  install-chrome.sh         Chrome thật + Xvfb cho chrome-devtools headful (Google không cho đăng nhập headless)
+  setup-mcp.sh              MCP: magpie-sessions/search, Cloudflare docs, Chrome DevTools headful dưới xvfb-run (magpie-browser tắt)
   setup-settings.sh         settings.json + trạng thái provider (chỉ thêm khoá thiếu)
   setup-openchamber.sh      settings giao diện OpenChamber (chỉ thêm khoá thiếu)
   setup-model-settings.sh   giá input/output/cache, context/output, efforts, API, FreePi

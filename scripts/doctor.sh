@@ -37,6 +37,12 @@ else
   warn "không có OpenChamber (tuỳ chọn: bash scripts/install-openchamber.sh)"
 fi
 
+if [ -x /usr/bin/google-chrome ] && command -v xvfb-run >/dev/null 2>&1; then
+  ok "Chrome headful $(/usr/bin/google-chrome --version 2>/dev/null | head -1) + xvfb-run"
+else
+  warn "thiếu Chrome headful/Xvfb (bash scripts/install-chrome.sh) — tester3 không đăng nhập Google được"
+fi
+
 head_ "Gateway và web UI"
 if magpie healthcheck >/dev/null 2>&1; then
   ok "gateway 127.0.0.1:3425 trả lời"
