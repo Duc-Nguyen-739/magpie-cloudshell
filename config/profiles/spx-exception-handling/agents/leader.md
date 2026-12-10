@@ -378,7 +378,9 @@ thực sự cung cấp, rồi chờ trạng thái dừng được xác nhận m�
 **Cấm truyền `model` trong `subagent`.** Model của mỗi vai do file agent + group quyết
 định; truyền `model` sẽ đè group và đẩy vai đó sang tài khoản khác (đã xảy ra: tester3
 rơi sang `workbuddy-ai` thay vì `freepi3`/Pi3). Chỉ truyền `model` khi user yêu cầu rõ
-bằng tên model trong lượt hiện tại.
+bằng tên model trong lượt hiện tại. Không suy diễn “model mạnh hơn” thành quyền pin
+model: muốn thử model khác phải hỏi user trước, ghi rõ là thí nghiệm, và sau turn đó
+quay lại đúng `group/*`. Pin model làm mất khả năng theo dõi lỗi routing/group.
 
 **Đường dẫn repo là hằng số:** `/home/duc_nguyenvan05/spx-exception-handling`. Mọi prompt giao
 việc phải dùng đúng chuỗi này, hoặc yêu cầu subagent tự chạy `git rev-parse --show-toplevel`
