@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { handoffPathError } from "../config/plugins/leader-gate.js"
+import { handoffPathError, shouldResetWorkdir } from "../config/plugins/leader-gate.js"
 
 const bad = [
   "Project root: /home/duc_nguyenvan05/spx-exception-handling\nDùng workdir này.",
@@ -19,4 +19,12 @@ for (const prompt of good) {
   assert.equal(handoffPathError(prompt), null, prompt)
 }
 
-console.log("leader-gate handoff guard: ok")
+assert.equal(shouldResetWorkdir("/home/ubuntu"), true)
+assert.equal(shouldResetWorkdir("/home/ubuntu/spx-exception-handling"), true)
+assert.equal(shouldResetWorkdir("/Users/duc.a1/Desktop/agent-harness"), true)
+assert.equal(shouldResetWorkdir("."), false)
+assert.equal(shouldResetWorkdir("src"), false)
+assert.equal(shouldResetWorkdir("/tmp"), false)
+assert.equal(shouldResetWorkdir(undefined), false)
+
+console.log("leader-gate handoff/cwd guard: ok")

@@ -32,6 +32,13 @@ export function handoffPathError(prompt) {
   )
 }
 
+// Model hay bịa workdir từ path đã redact (`/home/ubuntu`, `/Users/...`).
+// Nếu workdir tuyệt đối không tồn tại, chạy tại Project root thay vì để shell
+// trả "Working directory does not exist" và mất cả turn.
+export function shouldResetWorkdir(workdir) {
+  return typeof workdir === "string" && path.isAbsolute(workdir) && !fs.existsSync(workdir)
+}
+
 function readConfig() {
   try {
     return { ...DEFAULT_CONFIG, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) }
@@ -439,6 +446,19 @@ export default {
       if (!prompt) return
       const err = handoffPathError(prompt)
       if (err) throw new Error(err)
+    }
+
+    const guardWorkdir = async (event) => {
+      if (event.tool !== "shell") return
+      if (event.agent !== "leader" && !ALL_AGENTS.has(event.agent)) return
+      const workdir = event.input?.workdir
+      if (!shouldResetWorkdir(workdir)) return
+      event.input.workdir = "."
+      log(cfg, "workdir.reset", {
+        sessionID: event.sessionID,
+        agent: event.agent,
+        from: workdir,
+      })
     }
 
     const before = async (event) => {
