@@ -63,8 +63,11 @@ set_price 'workbuddy-ai/hy4free'             0,0,0,0
 # Giới hạn của model FreePi: 1.048.576 token input, 32.768 token output. Catalog
 # plugin cũng khai đúng, nhưng đặt tường minh để máy khác không phụ thuộc bản
 # plugin đang cài. Model nào chưa có thì bỏ qua.
-FREEPI_IDS=(freepi freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
+FREEPI_IDS=(freepi1 freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
 FREEPI_MODEL=deepseek-v4.1-flash
+# Giữ nguyên 4 model đang expose; đừng để provider models chỉ còn deepseek.
+FREEPI_MODELS=(deepseek-v4.1-flash glm-5.3-flash particle savant-1.4)
+FREEPI_EXTRA_MODELS=(particle savant-1.4)
 FREEPI_CONTEXT=1048576
 FREEPI_OUTPUT=32768
 # Catalog FreePi chỉ khai low/medium/high, nên `max` bị lọc mất nếu chỉ đặt
@@ -74,7 +77,7 @@ FREEPI_EFFORT_OVERRIDE=low,medium,high,max
 FREEPI_EFFORTS=low,high,max
 
 # Provider FreePi: một request một lúc mỗi tài khoản, queue 32, không giới hạn RPM.
-# `freepi` có hai entry tài khoản trong providers.json nên đặt theo từng account id;
+# Mỗi FreePi có thể có nhiều entry tài khoản trong providers.json nên đặt theo từng account id;
 # provider mới đăng nhập có thể chưa có entry → đọc account id từ `magpie accounts`.
 freepi_accounts() { # <provider-id> — chỉ tài khoản đang đăng nhập
   # Dòng `magpie accounts`: "● freepi7 <tên hiển thị> · <account-id> · <quota>".
@@ -90,8 +93,8 @@ for id in "${FREEPI_IDS[@]}"; do
     say "$id chưa đăng nhập — bỏ qua cấu hình provider"
     continue
   fi
-  run magpie provider models "$id" "$FREEPI_MODEL" >/dev/null 2>&1 \
-    && ok "$id: expose $FREEPI_MODEL" \
+  run magpie provider models "$id" "${FREEPI_MODELS[@]}" >/dev/null 2>&1 \
+    && ok "$id: expose ${FREEPI_MODELS[*]}" \
     || warn "$id: không đặt được danh sách model"
   run magpie provider queue "$id" 32 0 >/dev/null 2>&1 \
     && ok "$id: queue 32, chờ không giới hạn" \
@@ -125,12 +128,31 @@ for id in "${FREEPI_IDS[@]}"; do
   fi
 done
 
-# `freepi` là tài khoản chính, có nhiều entry; drain một tài khoản hết budget rồi
-# mới sang tài khoản kế. Các FreePi khác để mặc định.
-if has_provider freepi; then
-  run magpie provider set freepi routing=drain >/dev/null 2>&1 \
-    && ok "freepi: routing=drain" \
-    || warn "freepi: không đặt được routing=drain"
+# Particle-1 và Savant 1.4 là model text-only, context thật 1.048.576 theo
+# docs FreePi (Savant) / spec Particle-1. Giữ output 32.768 như các FreePi khác.
+for extra in "${FREEPI_EXTRA_MODELS[@]}"; do
+  for id in "${FREEPI_IDS[@]}"; do
+    m="$id/$extra"
+    if ! has_model "$m"; then
+      warn "bỏ qua $m — chưa expose"
+      continue
+    fi
+    if run magpie model spec "$m" --reasoning-override "$FREEPI_EFFORT_OVERRIDE" >/dev/null 2>&1 \
+       && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
+            --vision off --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
+      ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision off · efforts $FREEPI_EFFORTS"
+    else
+      warn "$m: không đặt được context/output/efforts"
+    fi
+  done
+done
+
+# `freepi1` là tài khoản chính; drain một tài khoản hết budget rồi mới sang
+# tài khoản kế. Các FreePi khác để mặc định.
+if has_provider freepi1; then
+  run magpie provider set freepi1 routing=drain >/dev/null 2>&1 \
+    && ok "freepi1: routing=drain" \
+    || warn "freepi1: không đặt được routing=drain"
 fi
 
 # --------------------------------------------------------------- API model
