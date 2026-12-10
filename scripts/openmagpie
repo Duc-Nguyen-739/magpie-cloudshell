@@ -17,6 +17,25 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
 die()  { printf '  \033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 
+# Chrome/Xvfb là gói hệ thống, có thể mất sau mỗi lần Cloud Shell restart.
+# Thiếu chúng thì chrome-devtools MCP không khởi động được; cài lại trước khi bật.
+ensure_chrome() {
+  local script="${MAGPIE_CLOUD_SHELL_DIR:-$HOME/.local/src/magpie-cloudshell}/scripts/install-chrome.sh"
+  if [ -x /usr/bin/google-chrome ] && command -v xvfb-run >/dev/null 2>&1; then
+    return 0
+  fi
+  if [ ! -x "$script" ]; then
+    warn "thiếu Chrome/Xvfb và không thấy $script — chrome-devtools MCP sẽ không chạy"
+    return 1
+  fi
+  say "thiếu Chrome/Xvfb — cài lại…"
+  if ! bash "$script" >/dev/null 2>&1; then
+    warn "cài Chrome/Xvfb thất bại; chạy tay: bash $script"
+    return 1
+  fi
+  ok "Chrome/Xvfb đã sẵn sàng"
+}
+
 # ---------------------------------------------------------------- cài đặt
 if ! command -v magpie >/dev/null 2>&1; then
   say "chưa có magpie; đang cài bản terminal…"

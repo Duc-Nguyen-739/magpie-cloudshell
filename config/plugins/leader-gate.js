@@ -20,6 +20,18 @@ const DEFAULT_CONFIG = {
 const GATED_AGENTS = new Set(["review", "reviewplan"])
 const ALL_AGENTS = new Set(["review", "reviewplan", "coder", "tester", "tester2", "tester3"])
 
+// A+D: path bị redact trước khi tới model, nên prompt không được dùng
+// `Project root: /home/...`; model sẽ copy path giả và shell fail.
+export function handoffPathError(prompt) {
+  if (typeof prompt !== "string") return null
+  if (!/(?:^|\n)\s*Project root\s*:\s*\/home\//i.test(prompt)) return null
+  return (
+    "LEADER_GATE: prompt còn `Project root: /home/...`. " +
+    "Dùng `Project root: shell đã đứng ở đây; dùng workdir: \".\"; không dán path vào lệnh.` " +
+    "Không gửi path tuyệt đối cho subagent."
+  )
+}
+
 function readConfig() {
   try {
     return { ...DEFAULT_CONFIG, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) }
@@ -416,6 +428,19 @@ export default {
     const steers = new Map()
     const lastSeen = new Map()
 
+    const guardHandoff = async (event) => {
+      if (event.agent !== "leader") return
+      let prompt = null
+      if (event.tool === "subagent") {
+        prompt = event.input?.prompt
+      } else if (event.tool === "openchamber" && event.input?.action === "session.send") {
+        prompt = event.input?.parameters?.prompt
+      }
+      if (!prompt) return
+      const err = handoffPathError(prompt)
+      if (err) throw new Error(err)
+    }
+
     const before = async (event) => {
       if (event.tool !== "subagent") return
       if (event.agent !== "leader") return
@@ -630,6 +655,7 @@ export default {
       event.system.push({ type: "text", text: renderContract(gate) })
     }
 
+    await ctx.tool.hook("execute.before", guardHandoff)
     await ctx.tool.hook("execute.before", before)
     await ctx.tool.hook("execute.before", guardEdit)
     await ctx.tool.hook("execute.after", after)
