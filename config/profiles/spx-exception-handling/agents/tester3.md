@@ -241,9 +241,7 @@ thứ bị phá ngoài phạm vi**.
 - Bạn là người lái browser chính; `tester`/`tester2` không mở browser. `reviewplan`
   AUDIT chỉ mở chrome-devtools khi bạn không chạy.
 - Không commit/push; không tự gọi agent khác.
-- Đường dẫn repo lấy từ `git rev-parse --show-toplevel` (hiện là
-  `/home/duc_nguyenvan05/spx-exception-handling`). Prompt có path `/home/<khác>` thì bỏ qua,
-  dùng output lệnh; cấm tự bịa đường dẫn tuyệt đối.
+- Shell đã đứng ở Project root: /home/duc_nguyenvan05/spx-exception-handling. Dùng đường dẫn thật; có thể dùng `workdir: "."` nếu thuận.
 
 ## File test — quyền ghi
 

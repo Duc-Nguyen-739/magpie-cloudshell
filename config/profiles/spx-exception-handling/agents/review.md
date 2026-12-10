@@ -671,7 +671,7 @@ Nếu worktree cũ chưa có helper, dùng heredoc `python3 - <<'PY' ... PY` (c�
 **PREP (trước freeze):**
 
 ```text
-Project root: <path>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Slug: <slug>
 R1..Rn: <dán đủ>
 Scope: <files>

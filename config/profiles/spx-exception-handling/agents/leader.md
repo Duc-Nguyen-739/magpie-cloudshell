@@ -608,7 +608,7 @@ tar -C <project-root> -cf - --exclude=.git --exclude=node_modules --exclude=arti
 **Leader → review**
 
 ```text
-Project root: <path>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Slug: <slug>
 Mode: FAST|SAFE|MULTI
 Plan path: <path>
@@ -626,7 +626,7 @@ MCP: <server được dùng>
 **review → reviewplan PREP**
 
 ```text
-Project root: <path>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Slug: <slug>
 R1..Rn: <dán đủ>
 Scope: <files>
@@ -958,7 +958,7 @@ phải tự chứa:
 ```
 Bạn là review. GIAI ĐOẠN: BRIEF.
 
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Slug: <slug>
 Task mode: <CONSULT|PLAN|CHANGE|RELEASE>
 Plan path: <project root>/.opencode/plans/<slug>/plan.md (chỉ dùng nếu task mode cho phép tạo plan)
@@ -1017,7 +1017,7 @@ Theo luật Session, gọi `subagent` với `agent: "reviewplan"` trong session 
 ```
 Bạn là reviewplan. MODE: DIRECTION.
 
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Yêu cầu nguyên văn của user:
 """
 <dán nguyên văn>
@@ -1053,7 +1053,7 @@ Theo luật Session: mở session review mới cho PLAN; không nối session br
 ```
 Bạn là review. GIAI ĐOẠN: PLAN.
 
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Slug: <slug>
 Plan path: <project root>/.opencode/plans/<slug>/plan.md
 
@@ -1101,7 +1101,7 @@ Gọi `subagent` với `agent: "reviewplan"`:
 ```
 Bạn là reviewplan. MODE: GATE.
 
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối tới plan.md>
 Plan revision/hash: <rN>/<sha256 copy từ GATE_REPORT của review; KHÔNG dùng hash PREP/brief>
 Prep: <đường dẫn prep.md>
@@ -1157,7 +1157,7 @@ sửa plan. Quá 2 lần mà vẫn chưa PASS → dừng, báo user.
 Theo luật Session, gọi `subagent` với `agent: "coder"` trong session mới:
 
 ```
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối tới plan.md> — đọc toàn bộ trước khi làm.
 Chỉ đọc đúng file plan này. Bỏ qua mọi plan khác trong .opencode/plans/.
 Danh sách R: <dán R1..Rn>.
@@ -1210,7 +1210,7 @@ harness dùng chung cho `tester3` rồi yêu cầu nó sửa ngoài quyền.
 Prompt cho `tester`:
 
 ```
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối>
 Snapshot: <snapshot_id>
 Chỉ dùng đúng plan này. Bỏ qua mọi plan khác trong .opencode/plans/.
@@ -1228,7 +1228,7 @@ BLOCKED / N/A kèm file:dòng và output lỗi.
 Prompt cho `tester2` — cùng dữ liệu, khác góc nhìn:
 
 ```
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối>
 Snapshot: <snapshot_id>
 Chỉ dùng đúng plan này. Bỏ qua mọi plan khác trong .opencode/plans/.
@@ -1247,7 +1247,7 @@ Trả PASS / FAIL / BLOCKED / N/A kèm file:dòng và output thô.
 Prompt cho `tester3` — cùng dữ liệu, góc nhìn thứ ba:
 
 ```
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối>
 Snapshot: <snapshot_id>
 Chỉ dùng đúng plan này. Bỏ qua mọi plan khác trong .opencode/plans/.
@@ -1353,7 +1353,7 @@ cáo hay trí nhớ.
 ```
 Bạn là reviewplan. MODE: AUDIT.
 
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối>
 Plan revision: <N>
 Plan hash: <sha256>
@@ -1423,7 +1423,7 @@ Chỉ sau khi user duyệt, theo luật Session: commit/push là việc mới, *
 session coder mới**. Gọi `subagent` với `agent: "coder"`.
 
 ```
-Project root: <đường dẫn tuyệt đối>
+Project root: /home/duc_nguyenvan05/spx-exception-handling
 Plan: <đường dẫn tuyệt đối tới plan.md>
 Plan revision: <N>
 Snapshot: <snapshot_id>
