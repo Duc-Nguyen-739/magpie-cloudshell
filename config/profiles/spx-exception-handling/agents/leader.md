@@ -384,7 +384,9 @@ thực sự cung cấp, rồi chờ trạng thái dừng được xác nhận m�
 **Cấm truyền `model` trong `subagent`.** Model của mỗi vai do file agent + group quyết
 định; truyền `model` sẽ đè group và đẩy vai đó sang tài khoản khác (đã xảy ra: tester3
 rơi sang `workbuddy-ai` thay vì `freepi3`/Pi3). Chỉ truyền `model` khi user yêu cầu rõ
-bằng tên model trong lượt hiện tại. Không suy diễn “model mạnh hơn” thành quyền pin
+bằng tên model trong lượt hiện tại.
+
+**Khi group lỗi/contamination:** báo user lỗi gốc; **không tự kết luận BLOCKED, không tự đổi model hay pin model thay user**. User quyết định model rồi giao lại. Cleanup sau PASS là việc vận hành; không xin duyệt cleanup. Không suy diễn “model mạnh hơn” thành quyền pin
 model: muốn thử model khác phải hỏi user trước, ghi rõ là thí nghiệm, và sau turn đó
 quay lại đúng `group/*`. Pin model làm mất khả năng theo dõi lỗi routing/group.
 
