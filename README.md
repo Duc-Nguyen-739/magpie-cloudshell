@@ -285,6 +285,29 @@ bash /đường/dẫn/magpie-cloudshell/scripts/setup-project-agents.sh .
 - `.opencode/agents/` nằm trong repo: thêm `backups/` vào `.gitignore` nếu commit.
 - Mở OpenCode/OpenChamber **trong repo đó** để nhận agent.
 
+## Profile agent riêng cho một repo
+
+Ngoài bộ agent generic ở `config/agents/`, repo giữ **profile theo project** cho những
+repo có quy ước riêng. Hiện có một profile:
+
+| Profile | Dùng cho | Gồm |
+|---|---|---|
+| `spx-exception-handling` | repo `spx-exception-handling` | 7 agent cấp project (leader, review, reviewplan, coder, tester, tester2, tester3) với luật GAS/hai kho, `PROMOTE` phát hành `staging` → `main`, MCP và gate của repo đó |
+
+Cài vào một bản clone:
+
+```sh
+bash scripts/setup-project-agents.sh ~/spx-exception-handling \
+     --profile spx-exception-handling --sync
+bash scripts/setup-project-agents.sh ~/spx-exception-handling \
+     --profile spx-exception-handling --dry-run   # chỉ xem
+```
+
+Agent nằm ở `<repo>/.opencode/agents/` (cấp project, thắng agent toàn cục) và được
+commit cùng repo. Profile chỉ là **nguồn cài**; sau khi cài, bản trong repo là bản chạy.
+Cập nhật profile: copy lại 7 file từ repo nguồn vào `config/profiles/<tên>/agents/`,
+chạy `python3 scripts/check-agents.py` và `python3 -m unittest discover -s tests`.
+
 ## Giá và input/output của model
 
 `scripts/setup-model-settings.sh` chạy tự động trong `finish.sh` (và `bootstrap.sh`),
@@ -336,6 +359,7 @@ install.sh                  một lệnh cho máy mới (clone repo + bootstrap.
 bootstrap.sh                cài đặt một lần
 AGENTS.md                   playbook cho AI agent (đọc là cài được hết)
 config/agents/              leader.md + review, reviewplan, coder, tester (OpenCode)
+config/profiles/            bộ agent riêng theo project (vd spx-exception-handling)
 config/agent-contract.json  contract cho validator/test của 7 agent
 config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
 config/openchamber-settings.json  seed settings giao diện OpenChamber
@@ -352,7 +376,7 @@ scripts/
   install-opencode.sh       OpenCode (opencode.ai/install)
   install-openchamber.sh    @openchamber/web vào ~/.npm-global
   setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill; --sync để cập nhật có backup)
-  setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run)
+  setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run/--profile)
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)

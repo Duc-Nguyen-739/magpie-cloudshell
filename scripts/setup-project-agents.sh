@@ -2,6 +2,7 @@
 # setup-project-agents.sh — cài 7 agent (leader + review, reviewplan, coder,
 # tester, tester2, tester3) vào `.opencode/agents/` của MỘT repo, để repo đó
 # mang theo agent riêng thay vì dùng bản toàn máy ở ~/.config/opencode/agents.
+# Với --profile, nguồn là config/profiles/<tên>/agents (bộ agent riêng của project).
 #
 # Model KHÔNG bị ghim bởi repo: mỗi file có dòng `model:`, sửa theo group/model
 # máy đang có. Khi máy chưa có group/model đó, script tự lùi về group/leader
@@ -12,6 +13,8 @@
 #   bash scripts/setup-project-agents.sh . --sync       # cập nhật file đã có (backup)
 #   bash scripts/setup-project-agents.sh . --dry-run    # chỉ in việc sẽ làm
 #   bash scripts/setup-project-agents.sh . --no-model-check
+#   bash scripts/setup-project-agents.sh ~/spx-exception-handling \
+#        --profile spx-exception-handling --sync
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,6 +34,8 @@ REPO                thư mục repo đích (mặc định: thư mục hiện t�
                     REPO/.opencode/agents/backups/, giữ dòng model: cục bộ
 --dry-run           in ra việc sẽ làm, không ghi gì
 --no-model-check    không kiểm tra group/model với magpie, giữ nguyên model:
+--profile TÊN       dùng bộ agent riêng của project trong config/profiles/TÊN/agents
+                    (thay cho config/agents generic)
 -h, --help          in trợ giúp này
 EOF
 }
@@ -39,11 +44,13 @@ PROJECT="."
 DRY=0
 SYNC=0
 CHECK_MODELS=1
+PROFILE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sync)           SYNC=1 ;;
     --dry-run)        DRY=1 ;;
     --no-model-check) CHECK_MODELS=0 ;;
+    --profile)        PROFILE="${2:-}"; [ -n "$PROFILE" ] || die "--profile cần tên"; shift ;;
     -h|--help)        usage; exit 0 ;;
     -*)               die "tham số không hỗ trợ: $1 (xem --help)" ;;
     *)                PROJECT="$1" ;;
@@ -53,6 +60,12 @@ done
 
 [ -d "$PROJECT" ] || die "không thấy thư mục: $PROJECT"
 PROJECT="$(cd "$PROJECT" && pwd)"
+SOURCE="$REPO_DIR/config/agents"
+if [ -n "$PROFILE" ]; then
+  SOURCE="$REPO_DIR/config/profiles/$PROFILE/agents"
+  [ -d "$SOURCE" ] || { say "profile có sẵn:"; ls "$REPO_DIR/config/profiles" 2>/dev/null | sed 's/^/    /'; die "không có profile $PROFILE"; }
+fi
+
 TARGET="$PROJECT/.opencode/agents"
 
 say "repo đích : $PROJECT"
@@ -62,7 +75,7 @@ if [ ! -d "$PROJECT/.git" ] && [ ! -f "$PROJECT/.git" ]; then
 fi
 
 # Cài/cập nhật 7 profile. sync-agents.py giữ nguyên dòng `model:` của file đích.
-sync_args=(--source "$REPO_DIR/config/agents" --target "$TARGET")
+sync_args=(--source "$SOURCE" --target "$TARGET")
 if [ "$DRY" = 1 ]; then
   sync_args+=(--check)
 elif [ "$SYNC" = 1 ]; then
