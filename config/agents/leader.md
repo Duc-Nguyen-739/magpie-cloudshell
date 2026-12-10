@@ -372,6 +372,7 @@ Sau khi chốt `task_mode`, chốt **mode vận hành** và ghi `Mode:` vào m�
   `search` hoặc tool trực tiếp, tiếp tục ngay.
 - Con kết thúc turn bằng câu kế hoạch ("Let me…", "Now let me…") mà không có tool
   call → coi là turn lỗi, STEER ngay; không chờ user.
+- Tool chạy lệnh của con là `shell`, không phải `bash`; `tools.bash` không tồn tại. Thấy con gọi `bash`/`tools.bash`, hoặc idle mà không có `GATE_REPORT`/kết luận cuối → STEER ngay với đúng lệnh `shell` đầu tiên; không chờ.
 - Trước khi giao việc đọc/grep `index.html` hoặc file có data URI: dặn con cắt
   output (`cut -c1-300`, `grep -v "data:image"`); không để base64 vào context.
 - Con báo `image_unscreenable`/`invalid-request` vì ảnh: **không STEER lại session
