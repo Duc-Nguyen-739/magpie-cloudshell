@@ -211,7 +211,7 @@ file thực tế OpenChamber đọc/ghi là `settings.json`.
 | `visionEffort` | *(mặc định, rỗng)* | không ghim mức reasoning cho vision |
 | `redact` | `true` | bật che dữ liệu nhạy cảm |
 | `redactModelName` | `astrlink-guard` | tên model làm việc che |
-| `redactKinds` | `bucket, home, ip, userhost` bật | những gì bị che |
+| `redactKinds` | `bucket, ip, userhost` bật; `home` tắt để agent thấy path thật | những gì bị che |
 | `quotaLeft` | `true` | hiện quota còn lại trong UI |
 | `trayUsageEvery` | `3` | nhịp cập nhật usage trên tray |
 | `textSize` | `110` | cỡ chữ UI (khoá cũ; OpenChamber dùng `fontSize`) |

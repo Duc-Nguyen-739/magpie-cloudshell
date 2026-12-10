@@ -65,7 +65,7 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   [`docs/freepi5.md`](docs/freepi5.md), [`docs/freepi6.md`](docs/freepi6.md),
   [`docs/freepi7.md`](docs/freepi7.md).
 - `settings.json` giống máy tham chiếu (theme dark, `vision=workbuddy-ai/hy4flash-free`,
-  `redact=astrlink-guard`, `redactKinds` gồm `bucket/home/ip/userhost`, `quotaLeft`,
+  `redact=astrlink-guard`, `redactKinds` gồm `bucket/ip/userhost` (home tắt để agent thấy path thật), `quotaLeft`,
   `textSize=110`, check-in AutoClaw + Qoder — qoder đang tắt nên chỉ còn AutoClaw có
   tác dụng); `opencode-zen` (API key) **bật nhưng chỉ mở `jev-1.13-free`** làm
   classifier; `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); xem

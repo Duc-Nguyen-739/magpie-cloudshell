@@ -116,7 +116,7 @@ seed='{
   "redactModelName": "astrlink-guard",
   "redactModelAuto": true,
   "redactPersonal": true,
-  "redactKinds": {"bucket": true, "home": true, "ip": true, "userhost": true},
+  "redactKinds": {"bucket": true, "home": false, "ip": true, "userhost": true},
   "quotaLeft": true,
   "trayUsageEvery": 3,
   "textSize": 110,
