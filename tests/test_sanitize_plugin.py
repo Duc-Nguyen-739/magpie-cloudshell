@@ -99,6 +99,35 @@ class PluginBehaviourTests(unittest.TestCase):
             """
         )
 
+    def test_screenshot_image_part_is_replaced(self) -> None:
+        self.run_plugin(
+            """
+            const event = {
+              tool: "execute",
+              input: { code: "chrome-devtools__take_screenshot" },
+              result: { content: [{ type: "image", data: "AAAA", mimeType: "image/png" }] },
+            };
+            await hooks["tool:execute.after"](event);
+            const part = event.result.content[0];
+            if (part.type !== "text" || !part.text.includes("screenshot omitted")) {
+              throw new Error(JSON.stringify(part));
+            }
+            if (part.data || part.mimeType) throw new Error("image payload remains");
+            """
+        )
+
+    def test_data_uri_in_url_is_scrubbed(self) -> None:
+        self.run_plugin(
+            """
+            const event = { output: { url: "data:image/png;base64," + "D".repeat(600) } };
+            await hooks["tool:execute.after"](event);
+            if (event.output.url.includes("D".repeat(600))) throw new Error("url not scrubbed");
+            if (!event.output.url.includes("[inline data image/png omitted: 600 base64 chars]")) {
+              throw new Error(event.output.url);
+            }
+            """
+        )
+
     def test_context_message_is_scrubbed(self) -> None:
         self.run_plugin(
             """

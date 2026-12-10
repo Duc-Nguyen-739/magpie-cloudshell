@@ -54,9 +54,13 @@ Nhờ hook context, các session đã bị lỗi vẫn tiếp tục được, kh
 
 Plugin **không** đụng:
 
-- part ảnh/file thật (`type: "file"` hoặc `"image"`);
+- part ảnh/file thật (`type: "file"` hoặc `"image"`) trong context thường;
 - data URI ngắn (icon 1×1, dưới 512 ký tự base64);
-- key `input`/`args`/`url`/`source`/`metadata` (tránh sửa tham số tool hoặc URL).
+- key `input`/`args`/`source`/`metadata` (tránh sửa tham số tool).
+
+Ngoại lệ có chủ đích: part ảnh/file trong kết quả `take_screenshot` bị thay bằng text
+`[screenshot omitted: use take_snapshot with filePath]`; data URI nằm trong key `url`
+cũng bị thay. Như vậy ảnh chụp màn hình không đi vào context FreePi.
 
 ## Phạm vi
 

@@ -10,7 +10,7 @@ function scrubText(text) {
   return text.replace(DATA_URI_RE, (_m, mime, b64) => `[inline data ${mime} omitted: ${b64.length} base64 chars]`)
 }
 
-const SKIP_KEYS = new Set(["input", "args", "arguments", "metadata", "file", "files", "url", "source"])
+const SKIP_KEYS = new Set(["input", "args", "arguments", "metadata", "file", "files", "source"])
 
 function scrubDeep(value, key) {
   if (typeof value === "string") return key && SKIP_KEYS.has(key) ? value : scrubText(value)
@@ -28,13 +28,35 @@ function scrubDeep(value, key) {
   return value
 }
 
+function dropScreenshotImages(event) {
+  let input = ""
+  try {
+    input = JSON.stringify(event.input ?? {})
+  } catch {}
+  if (!/take_screenshot|screenshot/i.test(`${event.tool ?? ""} ${input}`)) return
+  const result = event.result
+  if (!result || typeof result !== "object") return
+  const parts = Array.isArray(result.content) ? result.content : []
+  for (const part of parts) {
+    if (!part || (part.type !== "image" && part.type !== "file")) continue
+    part.type = "text"
+    part.text = "[screenshot omitted: use take_snapshot with filePath]"
+    delete part.data
+    delete part.url
+    delete part.mimeType
+  }
+}
+
 function scrubToolEvent(event) {
   if (!event || typeof event !== "object") return
+  dropScreenshotImages(event)
   if (typeof event.output === "string") event.output = scrubText(event.output)
+  else if (event.output && typeof event.output === "object") scrubDeep(event.output)
   const result = event.result
   if (typeof result === "string") event.result = scrubText(result)
   else if (result && typeof result === "object") {
     if (typeof result.output === "string") result.output = scrubText(result.output)
+    else if (result.output && typeof result.output === "object") scrubDeep(result.output)
     if (typeof result.content === "string") result.content = scrubText(result.content)
     else if (Array.isArray(result.content)) scrubDeep(result.content)
   }
