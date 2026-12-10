@@ -43,6 +43,16 @@ export function shouldResetWorkdir(workdir, projectRoot = null) {
   return true
 }
 
+// Ngoài `workdir`, model còn chèn `cd /home/<path giả>` hoặc `git -C ...`.
+// Chỉ sửa các path home/Users không tồn tại; path thật và /tmp giữ nguyên.
+export function sanitizeShellCommand(command) {
+  if (typeof command !== "string") return command
+  const fix = (prefix, target) => (fs.existsSync(target) ? prefix + target : prefix + ".")
+  return command
+    .replace(/(\bcd\s+)((?:\/home|\/Users)\/[^\s;&|"'`]+)/g, (_m, prefix, target) => fix(prefix, target))
+    .replace(/(\bgit\s+-C\s+)((?:\/home|\/Users)\/[^\s;&|"'`]+)/g, (_m, prefix, target) => fix(prefix, target))
+}
+
 function readConfig() {
   try {
     return { ...DEFAULT_CONFIG, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) }
@@ -455,6 +465,17 @@ export default {
     const guardWorkdir = async (event) => {
       if (event.tool !== "shell") return
       if (event.agent !== "leader" && !ALL_AGENTS.has(event.agent)) return
+      const command = event.input?.command
+      const cleaned = sanitizeShellCommand(command)
+      if (cleaned !== command) {
+        event.input.command = cleaned
+        log(cfg, "command.path_reset", {
+          sessionID: event.sessionID,
+          agent: event.agent,
+          from: command,
+          to: cleaned,
+        })
+      }
       const workdir = event.input?.workdir
       if (!shouldResetWorkdir(workdir, ctx.location.directory)) return
       event.input.workdir = "."
