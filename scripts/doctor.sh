@@ -40,7 +40,21 @@ fi
 if [ -x /usr/bin/google-chrome ] && command -v xvfb-run >/dev/null 2>&1; then
   ok "Chrome headful $(/usr/bin/google-chrome --version 2>/dev/null | head -1) + xvfb-run"
 else
-  warn "thiếu Chrome headful/Xvfb (bash scripts/install-chrome.sh) — tester3 không đăng nhập Google được"
+  warn "thiếu Chrome headful/Xvfb (bash scripts/ensure-chrome-devtools.sh) — tester3 không đăng nhập Google được"
+fi
+
+if python3 - "$HOME/.config/opencode/opencode.json" <<'PY' 2>/dev/null
+import json, sys
+try:
+    cfg = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(1)
+sys.exit(0 if "chrome-devtools" in (cfg.get("mcp") or {}) else 1)
+PY
+then
+  ok "chrome-devtools MCP đã đăng ký trong OpenCode"
+else
+  warn "thiếu entry chrome-devtools MCP (bash scripts/ensure-chrome-devtools.sh) — phiên mới không có tool"
 fi
 
 head_ "Gateway và web UI"

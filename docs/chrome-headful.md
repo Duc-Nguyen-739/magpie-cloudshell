@@ -19,6 +19,25 @@ Script idempotent, cần `sudo` không hỏi mật khẩu. Kết quả mong đ�
 
 `bootstrap.sh` gọi script này ở bước 5 (trước khi cài OpenCode/MCP).
 
+### Tự động sau Cloud Shell restart
+
+Cloud Shell xoá `/usr` và `/opt` khi VM restart nhưng giữ `$HOME`. Vì vậy
+`openchamber` và `openmagpie` gọi `scripts/ensure-chrome-devtools.sh` trước khi
+bật OpenChamber:
+
+- thiếu Chrome/Xvfb → cài lại bằng `install-chrome.sh`;
+- thiếu entry `chrome-devtools` trong `~/.config/opencode/opencode.json` → đặt
+  router `direct` rồi `magpie library sync` (hoặc chạy `setup-mcp.sh`);
+- đủ cả hai → im lặng, gần như tức thì.
+
+`.deb` của Chrome được giữ trong `~/.cache/magpie-cloudshell/`, nên lần cài lại
+chỉ mất vài giây thay vì tải lại ~110 MB. Chạy tay khi cần:
+
+```bash
+bash scripts/ensure-chrome-devtools.sh          # cài/ghi lại nếu thiếu
+bash scripts/ensure-chrome-devtools.sh --check  # chỉ kiểm, exit 1 nếu thiếu
+```
+
 ## Đăng ký MCP
 
 `scripts/setup-mcp.sh` tự chọn nhánh:
@@ -30,6 +49,11 @@ Script idempotent, cần `sudo` không hỏi mật khẩu. Kết quả mong đ�
 
 Headful giữ `--userDataDir` cố định để **cookie đăng nhập Google sống qua các phiên**.
 Máy khác muốn dùng chung profile thì copy thư mục đó, hoặc đăng nhập lại một lần.
+
+Entry headful được đặt ở chế độ **direct** (`magpie library mcp router
+chrome-devtools direct`) để mỗi agent thấy tool `chrome-devtools_*` trực tiếp —
+rule permission của agent khớp tên đó, và tránh hai Chrome cùng giữ profile qua
+hub. Sau khi thêm/sửa entry phải mở **phiên OpenCode mới** mới nạp tool.
 
 ## Kiểm
 

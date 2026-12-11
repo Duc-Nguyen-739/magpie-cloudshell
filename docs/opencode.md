@@ -174,7 +174,7 @@ lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** 
 | `magpie-sessions` | ✓ dùng được | đọc lại phiên của mọi agent trên máy; cần gateway sống |
 | `magpie-web-search` | ✓ dùng được | cần một search API: `magpie search add you` (miễn phí, không key, 100 lượt/ngày) |
 | `cloudflare-docs` | ✓ dùng được | remote HTTP, cần mạng ra ngoài |
-| `chrome-devtools` | ✓ dùng được | chạy `chrome-headless-shell` trong `~/.cache/puppeteer`, cờ `--headless --isolated --chromeArg=--no-sandbox --no-page-id-routing` |
+| `chrome-devtools` | ✓ dùng được | Chrome thật (headful) dưới `xvfb-run`, profile `~/.cache/chrome-devtools-mcp/chrome-profile`; entry **direct** trong OpenCode. `openchamber`/`openmagpie` tự cài lại sau Cloud Shell restart |
 
 **Tên action permission của MCP giữ dấu gạch ngang của server:** đúng là
 `chrome-devtools_*` / `chrome-devtools_navigate_page`, **không** phải
@@ -183,13 +183,14 @@ khớp và tool vẫn gọi được; rule hyphen ẩn tool khỏi cả direct t
 Khi thêm MCP mới, kiểm tên action bằng một phiên thử trước khi tin rule.
 | `magpie-browser` | ✗ tắt | cần Chrome/Edge thật của người dùng + extension Magpie Browser đang mở; trên máy này đã `magpie library mcp off magpie-browser`. Muốn dùng: `MAGPIE_MCP_BROWSER=1 bash scripts/setup-mcp.sh` rồi `magpie library mcp on magpie-browser`, sau đó cài extension |
 
-`chrome-devtools` trên máy headless: `setup-mcp.sh` cài
-`chrome-devtools-mcp` vào `~/.local/share/chrome-devtools-mcp` (bền hơn cache
-`mcp-npm`/`npx`, thứ có thể bị dọn) rồi ghi đè cục bộ bằng
-`magpie library mcp here chrome-devtools …`. Entry `npx -y chrome-devtools-mcp@latest`
-trong thư viện vẫn nguyên cho máy có Chrome; `magpie library sync` giữ bản `here`
-trên máy này. Không có `chrome-headless-shell` thì tải bằng
-`npx @puppeteer/browsers install chrome-headless-shell@stable`.
+`chrome-devtools`: `setup-mcp.sh` cài module vào
+`~/.local/share/chrome-devtools-mcp` (bền hơn cache `mcp-npm`/`npx`, thứ có thể bị
+dọn) rồi ghi đè cục bộ bằng `magpie library mcp here chrome-devtools …` và đặt
+router **direct**. Máy có Chrome thật + Xvfb thì chạy headful dưới `xvfb-run` trên
+profile cố định; máy không cài được Chrome thật thì lùi về `chrome-headless-shell`
+(`--headless --isolated`). Sau Cloud Shell restart, `openchamber`/`openmagpie` gọi
+`scripts/ensure-chrome-devtools.sh` để cài lại Chrome/Xvfb và ghi lại entry MCP
+nếu thiếu — xem [`docs/chrome-headful.md`](chrome-headful.md).
 
 Script kiểm **file mà `chrome-devtools-mcp` tự gọi** (`/opt/google/chrome/chrome`,
 channel `stable`), không kiểm `command -v google-chrome`: máy này có

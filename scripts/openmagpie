@@ -17,23 +17,26 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
 die()  { printf '  \033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 
-# Chrome/Xvfb là gói hệ thống, có thể mất sau mỗi lần Cloud Shell restart.
-# Thiếu chúng thì chrome-devtools MCP không khởi động được; cài lại trước khi bật.
-ensure_chrome() {
-  local script="${MAGPIE_CLOUD_SHELL_DIR:-$HOME/.local/src/magpie-cloudshell}/scripts/install-chrome.sh"
-  if [ -x /usr/bin/google-chrome ] && command -v xvfb-run >/dev/null 2>&1; then
+# Chrome/Xvfb là gói hệ thống, có thể mất sau mỗi lần Cloud Shell restart; entry
+# MCP cũng có thể bị `magpie library sync` đổi về router shared. Helper này cài
+# lại cả hai (idempotent, im khi đủ) để mở Cloud Shell là chrome-devtools dùng được.
+ensure_chrome_devtools() {
+  local script
+  for script in \
+    "${MAGPIE_CLOUD_SHELL_DIR:+$MAGPIE_CLOUD_SHELL_DIR/scripts/ensure-chrome-devtools.sh}" \
+    "$HOME/.local/share/magpie-cloudshell/scripts/ensure-chrome-devtools.sh" \
+    "$HOME/.local/src/magpie-cloudshell/scripts/ensure-chrome-devtools.sh" \
+    "$HOME/magpie-cloudshell/scripts/ensure-chrome-devtools.sh" \
+    "$HOME/.local/bin/ensure-chrome-devtools"; do
+    [ -n "$script" ] && [ -x "$script" ] || continue
+    if ! bash "$script"; then
+      warn "chrome-devtools chưa sẵn sàng; chạy tay: bash $script"
+      return 1
+    fi
     return 0
-  fi
-  if [ ! -x "$script" ]; then
-    warn "thiếu Chrome/Xvfb và không thấy $script — chrome-devtools MCP sẽ không chạy"
-    return 1
-  fi
-  say "thiếu Chrome/Xvfb — cài lại…"
-  if ! bash "$script" >/dev/null 2>&1; then
-    warn "cài Chrome/Xvfb thất bại; chạy tay: bash $script"
-    return 1
-  fi
-  ok "Chrome/Xvfb đã sẵn sàng"
+  done
+  warn "không thấy ensure-chrome-devtools.sh — bỏ qua kiểm Chrome"
+  return 1
 }
 
 # ---------------------------------------------------------------- cài đặt
@@ -46,6 +49,9 @@ if ! command -v magpie >/dev/null 2>&1; then
   command -v magpie >/dev/null 2>&1 || die "đã cài nhưng không thấy trên PATH (thêm ~/.local/bin)"
   ok "đã cài $(magpie --version 2>/dev/null | head -1)"
 fi
+
+# Chrome + Xvfb + entry MCP: cài lại sau Cloud Shell restart (idempotent).
+ensure_chrome_devtools || true
 
 # ------------------------------------------------------------------- key
 mkdir -p "$CONF" "$STATE"

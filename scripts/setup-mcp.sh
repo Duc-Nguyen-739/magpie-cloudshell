@@ -104,6 +104,9 @@ if [ -x "$CHROME_REAL" ] && command -v xvfb-run >/dev/null 2>&1; then
       --chromeArg=--no-sandbox --chromeArg=--disable-dev-shm-usage \
       --ignoreDefaultChromeArg=--enable-automation \
       --viewport=1280x900 --usageStatistics=false --no-page-id-routing
+    # Direct thay vì shared qua hub: rule permission của agent khớp tên
+    # `chrome-devtools_*`, và chỉ một Chrome giữ profile tại một thời điểm.
+    run magpie library mcp router chrome-devtools direct >/dev/null 2>&1 || true
     HEADFUL=1
   fi
 fi

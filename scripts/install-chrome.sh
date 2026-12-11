@@ -49,14 +49,32 @@ if ! have_xvfb; then
   sudo apt-get install -y xvfb || die "cài xvfb thất bại"
 fi
 
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/magpie-cloudshell"
+DEB="$CACHE_DIR/google-chrome-stable_current_amd64.deb"
+DEB_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+
+download_deb() {
+  mkdir -p "$CACHE_DIR"
+  say "tải Google Chrome stable (.deb) — giữ lại trong cache để lần sau không tải lại"
+  curl -fsSL -o "$DEB.part" "$DEB_URL" || { rm -f "$DEB.part"; die "tải Chrome thất bại"; }
+  mv "$DEB.part" "$DEB"
+}
+
 if ! have_chrome; then
-  DEB=/tmp/google-chrome-stable_current_amd64.deb
-  say "tải Google Chrome stable (.deb)"
-  curl -fsSL -o "$DEB" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
-    || die "tải Chrome thất bại"
+  # Cloud Shell giữ $HOME nhưng xoá /usr, /opt theo VM restart. Cache .deb trong
+  # $HOME để lần mở sau chỉ cần apt-get install (vài giây) thay vì tải ~110 MB.
+  if [ -s "$DEB" ]; then
+    say "dùng .deb đã cache: $DEB"
+  else
+    download_deb
+  fi
   say "cài Chrome"
-  sudo apt-get install -y "$DEB" || die "cài Chrome thất bại"
-  rm -f "$DEB"
+  if ! sudo apt-get install -y "$DEB"; then
+    say "cài từ cache lỗi — tải lại một lần"
+    rm -f "$DEB"
+    download_deb
+    sudo apt-get install -y "$DEB" || die "cài Chrome thất bại"
+  fi
 fi
 
 have_chrome || die "cài xong nhưng không thấy $CHROME"

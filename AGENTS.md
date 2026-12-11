@@ -191,9 +191,12 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   opencode; OpenChamber dùng chung config OpenCode nên cũng thấy. **Danh sách là
   động**: chỉ dùng server/tool thật sự có trong phiên; thiếu server cho một cổng thì
   ghi `BLOCKED`, không bịa. Cả bảy prompt agent có mục `## MCP có sẵn` nói rõ vai nào
-  dùng server nào. `chrome-devtools` dùng
-  `chrome-headless-shell` trong `~/.cache/puppeteer` qua `mcp here` (cờ
-  `--headless --isolated --chromeArg=--no-sandbox --no-page-id-routing`);
+  dùng server nào. `chrome-devtools` chạy **Chrome thật (headful) dưới
+  `xvfb-run`** trên profile `~/.cache/chrome-devtools-mcp/chrome-profile`, entry
+  **direct** (rule `chrome-devtools_*` khớp); `openchamber`/`openmagpie` gọi
+  `scripts/ensure-chrome-devtools.sh` để cài lại Chrome/Xvfb + ghi lại entry sau
+  Cloud Shell restart. Máy không cài được Chrome thật mới lùi về
+  `chrome-headless-shell` (`--headless --isolated`);
   `magpie-web-search` dùng You.com miễn phí không key (`magpie search add you`).
   `magpie-browser` **tắt** (`magpie library mcp off`): nó cần Chrome/Edge thật +
   extension Magpie Browser, thứ Cloud Shell không có; bật lại bằng
