@@ -131,18 +131,15 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(validator.decide(rules, "shell", "jq . config.json"), "allow")
 
 
-class GateConfigTests(unittest.TestCase):
-    def test_gate_config_enables_hash_and_prep(self):
-        cfg = json.loads((ROOT / "config" / "leader-gate.json").read_text(encoding="utf-8"))
-        self.assertTrue(cfg["artifactHash"])
-        self.assertTrue(cfg["prepEnabled"])
-        self.assertTrue(cfg["enforceOneSessionAll"])
+class NoGlobalGateTests(unittest.TestCase):
+    def test_repo_ships_no_machine_wide_leader_gate(self):
+        self.assertFalse((ROOT / "config" / "plugins" / "leader-gate.js").exists())
+        self.assertFalse((ROOT / "config" / "leader-gate.json").exists())
 
-    def test_gate_plugin_parses_artifact_fields(self):
-        plugin = (ROOT / "config" / "plugins" / "leader-gate.js").read_text(encoding="utf-8")
-        self.assertIn("import crypto from", plugin)
-        self.assertIn("artifact_hash: kv.artifact_hash ||", plugin)
-        self.assertIn("enforceOneSessionAll", plugin)
+    def test_installer_clears_stale_machine_wide_leader_gate(self):
+        setup = (ROOT / "scripts" / "setup-opencode.sh").read_text(encoding="utf-8")
+        self.assertNotIn('install -m 644 "$REPO_DIR/config/plugins/leader-gate.js"', setup)
+        self.assertIn('rm -f "$CONF/plugins/leader-gate.js" "$CONF/leader-gate.json"', setup)
 
 
 class SyncTests(unittest.TestCase):

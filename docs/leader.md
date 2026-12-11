@@ -469,8 +469,9 @@ Bản profile đang chạy trên máy tham chiếu từ 2026-11-24 bổ sung, so
 - **Block `GATE:`** trong mọi prompt giao việc (`decision_id`, `phase`, `agent`,
   `scope`, `R`, `expected`, `stop_if`, `artifact`, `artifact_revision`,
   `artifact_hash`) và `GATE_REPORT` ở báo cáo con. Plugin
-  `config/plugins/leader-gate.js` đăng ký gate, giới hạn STEER theo `maxSteers`, và
-  yêu cầu hash ở pha `PLAN`/`GATE`/`AUDIT`.
+  `<repo>/.opencode/plugins/leader-gate.js` (đi kèm repo dự án, không cài toàn máy)
+  đăng ký gate, giới hạn STEER theo `maxSteers`, và yêu cầu hash ở pha
+  `PLAN`/`GATE`/`AUDIT`.
 - **Artifact hash**: plan được freeze với dòng `artifact_hash: SELF`; tính bằng
   `python3 scripts/plan-hash.py <plan>` (helper trong repo, cài ở
   `~/.config/opencode/scripts/plan-hash.py`). Hash lệch → `BLOCKED`, không chấm tiếp.

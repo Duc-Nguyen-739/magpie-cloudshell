@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # setup-opencode.sh — thêm agent Leader + 6 subagent (review, reviewplan, coder,
 # tester, tester2, tester3) vào OpenCode. Cũng cài plugin toàn máy:
-# leader-gate (GATE), sanitize-inline-data (chặn data URI base64 bị cắt) và
+# sanitize-inline-data (chặn data URI base64 bị cắt) và
 # jev-builtin (tool jev.decide + gate staging/main + screen).
+# Plugin leader-gate không còn ở đây: nó đi kèm repo dự án
+# (<repo>/.opencode/plugins/leader-gate.js + <repo>/.opencode/leader-gate.json).
 # Cài skill Jev `jev-judge` + design doc; thư viện magpie vẫn do `magpie library`.
 #
 # Mặc định: agent/AGENTS chỉ cài khi thiếu; plugin/skill/design Jev luôn đồng bộ.
@@ -45,9 +47,9 @@ done
 
 mkdir -p "$CONF/agents"
 mkdir -p "$CONF/plugins"
-install -m 644 "$REPO_DIR/config/plugins/leader-gate.js" "$CONF/plugins/leader-gate.js"
-install -m 644 "$REPO_DIR/config/leader-gate.json" "$CONF/leader-gate.json"
-ok "leader-gate plugin + config"
+# leader-gate đã chuyển vào repo dự án; dọn bản toàn máy cũ để không nạp hai bản.
+rm -f "$CONF/plugins/leader-gate.js" "$CONF/leader-gate.json"
+ok "không còn leader-gate toàn máy (gate đi kèm repo dự án)"
 
 install -m 644 "$REPO_DIR/config/plugins/sanitize-inline-data.js" "$CONF/plugins/sanitize-inline-data.js"
 ok "sanitize-inline-data plugin (data URI base64 dài không còn lọt vào request)"

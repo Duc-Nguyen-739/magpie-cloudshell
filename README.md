@@ -68,7 +68,7 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | OpenCode v2 | `~/.opencode/bin/opencode` | agent code trong terminal |
 | OpenChamber | `~/.npm-global/bin/openchamber` | web UI cho OpenCode (cổng 3000) |
 | 7 agent | `~/.config/opencode/agents/` (toàn máy) hoặc `<repo>/.opencode/agents/` (riêng repo) | `leader` + `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` |
-| OpenCode plugin | `~/.config/opencode/plugins/` | `leader-gate` (GATE) + `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) + `jev-builtin` (tool `jev.decide`, gate staging/main, screen) |
+| OpenCode plugin | `~/.config/opencode/plugins/` | `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) + `jev-builtin` (tool `jev.decide`, gate staging/main, screen); `leader-gate` (GATE) đi kèm repo dự án tại `<repo>/.opencode/plugins/` |
 | skill thư viện | `~/.config/magpie/library/skills/` | 13 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
 | skill Jev | `~/.config/opencode/skills/jev-judge/` | protocol gọi `jev.decide`; design doc `~/.config/opencode/jev-phase3-design.md` |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
@@ -154,7 +154,7 @@ qua các plugin đó, provider còn lại vẫn cài bình thường.
    (kèm bản sao scripts/config ở `~/.local/share/magpie-cloudshell`).
 4. Thêm khối PATH + tự bật vào `~/.bashrc` (đánh dấu `# >>> magpie-cloudshell >>>`).
 5. Cài OpenCode (script curl chính thức) và OpenChamber (`npm -g @openchamber/web`),
-   kèm plugin OpenCode `leader-gate` + `sanitize-inline-data` + `jev-builtin`; cài
+   kèm plugin OpenCode `sanitize-inline-data` + `jev-builtin`; cài
    instructions toàn cục `~/.config/opencode/AGENTS.md`, skill `jev-judge` và design
    doc Jev.
 6. Bật gateway + web UI, in link đã kèm key.
@@ -363,9 +363,7 @@ config/profiles/            bộ agent riêng theo project (vd spx-exception-han
 config/agent-contract.json  contract cho validator/test của 7 agent
 config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
 config/openchamber-settings.json  seed settings giao diện OpenChamber
-config/plugins/leader-gate.js  plugin gác GATE (PASS|BLOCKED|PREP_READY|PREP_BLOCKED, artifact_hash)
 config/plugins/sanitize-inline-data.js  chặn data URI base64 bị cắt → FreePi image_unscreenable
-config/leader-gate.json        config plugin (judge model, maxSteers, one-session-all, prep, hash)
 tests/                      regression offline cho profile + installer
 scripts/
   install.sh                magpie CLI từ installer chính thức (MAGPIE_CLI=1)

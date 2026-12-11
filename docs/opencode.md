@@ -64,14 +64,14 @@ chung — xem `docs/providers.md` mục "Thêm relay".
 - `plugins` trong `opencode.json` phải chứa đường dẫn
   `~/.config/opencode/plugins/billion-context`; `scripts/setup-billion-context.sh`
   thêm mục này khi thiếu. Các plugin một file trong `~/.config/opencode/plugins/`
-  (`leader-gate.js`, `sanitize-inline-data.js`, `jev-builtin.js`) tự nạp, không cần
-  khai báo.
+  (`sanitize-inline-data.js`, `jev-builtin.js`) tự nạp, không cần khai báo.
+  `leader-gate.js` không nằm ở đây: nó đi kèm repo dự án
+  (`<repo>/.opencode/plugins/leader-gate.js` + `<repo>/.opencode/leader-gate.json`).
 - `~/.config/opencode/AGENTS.md` là instructions toàn cục (tiếng Việt + phong cách).
   `scripts/setup-opencode.sh` cài khi thiếu; `--sync` mới ghi đè (có backup). Nội dung
   này cũng được `setup-openchamber.sh` dùng làm `globalBehaviorPrompt`.
-- Plugin OpenCode khác: `leader-gate` (GATE), `sanitize-inline-data` (chặn data URI
-  base64 bị cắt); `magpie-models.js` do magpie tự sinh; `rtk.ts` thuộc RTK, không
-  thuộc repo này.
+- Plugin OpenCode khác: `sanitize-inline-data` (chặn data URI base64 bị cắt);
+  `magpie-models.js` do magpie tự sinh; `rtk.ts` thuộc RTK, không thuộc repo này.
 
 ## Agent tự viết (leader + 6 subagent)
 
@@ -148,11 +148,10 @@ chỉ mở trong đúng danh sách của vai đó. Id không khớp thì giao `S
 
 ## Plugin toàn máy
 
-`scripts/setup-opencode.sh` cài ba plugin vào `~/.config/opencode/plugins/`:
+`scripts/setup-opencode.sh` cài hai plugin vào `~/.config/opencode/plugins/`:
 
 | Plugin | Vai trò |
 |---|---|
-| `leader-gate.js` | Gác GATE (`PASS` / `BLOCKED` / `PREP_READY` / `PREP_BLOCKED`, `artifact_hash`), giới hạn STEER |
 | `sanitize-inline-data.js` | Thay data URI base64 dài bằng placeholder trước khi gửi model, chặn lỗi FreePi `image_unscreenable` |
 | `jev-builtin.js` | Tool `jev.decide` + permission gate staging/main + screen `webfetch`/`websearch`; dùng `opencode/jev-1.13-free`, không key riêng |
 

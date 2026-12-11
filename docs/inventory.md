@@ -165,8 +165,9 @@ OpenCode/OpenChamber. Cả hai do người dùng tạo và quản ladder.
   bản mẫu ở `config/opencode/AGENTS.md`.
 - Agent tự viết: `leader.md` (primary, `group/leader#max`), `review.md`,
   `reviewplan.md`, `coder.md`, `tester.md`, `tester2.md`, `tester3.md`.
-- Plugin OpenCode: `leader-gate`, `sanitize-inline-data`, `billion-context`;
-  `magpie-models.js` do magpie tự sinh; `rtk.ts` của RTK (không thuộc repo này).
+- Plugin OpenCode: `sanitize-inline-data`, `billion-context`; `leader-gate` đi kèm
+  repo dự án (`<repo>/.opencode/plugins/`), không cài toàn máy; `magpie-models.js`
+  do magpie tự sinh; `rtk.ts` của RTK (không thuộc repo này).
 - Skill: agent chỉ nạp skill của repo đang làm + `opencode`, `report`; cấm skill thư
   viện magpie (hai ngoại lệ `magpie-sessions`, `magpie-quota`).
 

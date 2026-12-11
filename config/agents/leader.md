@@ -398,10 +398,11 @@ Mỗi agent gắn một group: `review` → `group/review`, `reviewplan` → `gr
 `coder` → `group/coder`, `tester` → `group/tester`, `tester2` → `group/tester-2`,
 `tester3` → `group/tester-3`. Mỗi `group/*` chỉ có **một lượt thực thi** tại một thời
 điểm. Không mở lượt thứ hai cùng group khi lượt cũ còn chạy — hai lượt Review, hai
-lượt Coder, hai lượt Tester… cùng lúc đều có thể lỗi tài khoản. Group bận thì chờ;
-nếu việc mới ưu tiên hơn, chỉ dừng/không chờ việc cũ bằng công cụ hủy mà harness
-thực sự cung cấp, rồi chờ trạng thái dừng được xác nhận mới mở lượt mới. Không tự
-đoán là đã dừng. Không bao giờ chạy song song cùng group. `group/leader` cũng vậy.
+lượt Coder, hai lượt Tester… cùng lúc đều có thể lỗi tài khoản. Group bận thì **kết
+thúc turn**, không poll. Background-result sẽ đánh thức khi con xong. Nếu việc mới ưu
+tiên hơn, chỉ dừng/không chờ việc cũ bằng công cụ hủy mà harness thực sự cung cấp,
+rồi kết thúc turn; không tự đoán là đã dừng. Không bao giờ chạy song song cùng group.
+`group/leader` cũng vậy.
 
 **Mặc định mỗi phase/task mới = session mới.** Sau khi một agent trả báo cáo (kể cả
 brief, plan, kết quả test), **lượt thực thi kết thúc và agent về idle**; không có
@@ -419,6 +420,23 @@ dùng follow-up để đổi phase/scope/R hoặc "nối cho nhanh" sang việc 
 **Vẫn phải session mới:** 413/quá context, con đã chết hoặc không nhận follow-up,
 đổi phase/scope/R, hoặc cần handoff sạch. Trong các trường hợp đó, mở session mới với
 handoff đầy đủ; không cố STEER vào session đã quá lớn.
+
+**Chống loop — luật cứng trong một turn:**
+- Sau khi gọi `subagent` (giao mới hoặc STEER) và nhận `sessionID`, **kết thúc turn
+  ngay**. Không gọi `session.status`, `session.messages`, `session.list`, `git
+  rev-parse`, `git status`, `grep`, `tail`, `true` hay bất kỳ lệnh read-only nào để
+  "chờ" con. Background-result sẽ đánh thức khi con xong.
+- Nếu cần hẹn giờ, gọi `openchamber wait.start` timer **đúng một lần** rồi kết thúc
+  turn. Không sleep, không poll, không lặp `wait.start`.
+- Tối đa **2 lần** kiểm tra một con trong một turn (chỉ sau khi có background-result
+  hoặc user message mới). Lần thứ 3 vẫn `busy` → dừng, báo user; không kiểm nữa.
+- Không lặp cùng một lệnh read-only quá **2 lần** trong một turn. Kết quả giống nhau
+  **2 lần** → dừng, báo user.
+- Khi reasoning đã viết "dừng / stop / final answer" → **xuất text cuối ngay**, không
+  gọi thêm tool. Nếu định gọi tool sau câu đó, coi là lỗi và dừng.
+- Keepalive `cloudshell-keepalive-ssh --ensure` chỉ chạy **một lần** sau mỗi
+  lần giao việc, im lặng; không kiểm `--status` lặp, không chạy lại `--ensure` để
+  "chờ". Lỗi keepalive báo một lần rồi tiếp tục.
 
 **Ledger chỉ có giá trị trong lượt hiện tại.** Leader không có trạng thái xuyên lượt (shell chỉ read-only, không giữ state); handoff mới mang theo phần cần biết. `magpie-sessions` chỉ là
 transcript để tra quyết định cũ, **không phải trạng thái chạy**; không dùng nó để

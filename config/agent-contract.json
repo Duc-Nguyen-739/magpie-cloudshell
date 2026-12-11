@@ -37,6 +37,13 @@
       "description_max": 420
     }
   },
+  "profiles": {
+    "spx-exception-handling": {
+      "leader": {
+        "execute": "allow"
+      }
+    }
+  },
   "task_modes": ["CONSULT", "PLAN", "CHANGE", "RELEASE"],
   "run_modes": ["FAST", "SAFE", "MULTI"],
   "outcomes": ["PASS", "FAIL", "BLOCKED", "N/A"],

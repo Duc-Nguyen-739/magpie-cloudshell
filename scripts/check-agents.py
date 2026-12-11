@@ -129,7 +129,14 @@ def has_rule(rules: list[dict], action: str, resource: str, effect: str) -> bool
     )
 
 
-def require_rules(role: str, rules: list[dict], problems: list[str]) -> None:
+def profile_name(source: Path) -> str | None:
+    """Tên profile khi nguồn là config/profiles/<tên>/agents, ngược lại None."""
+    if source.name == "agents" and source.parent.parent.name == "profiles":
+        return source.parent.name
+    return None
+
+
+def require_rules(role: str, rules: list[dict], problems: list[str], leader_execute: str = "deny") -> None:
     required = {
         "leader": [
             ("subagent", "*", "deny"),
@@ -141,7 +148,7 @@ def require_rules(role: str, rules: list[dict], problems: list[str]) -> None:
             ("webfetch", "*", "deny"),
             ("websearch", "*", "deny"),
             ("skill", "*", "deny"),
-            ("execute", "*", "deny"),
+            ("execute", "*", leader_execute),
         ],
         "review": [
             ("subagent", "*", "deny"),
@@ -236,6 +243,7 @@ def validate(source: Path, contract_path: Path) -> list[str]:
     problems: list[str] = []
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     roles = contract.get("roles", {})
+    profile = profile_name(source)
     if set(roles) != set(ROLES):
         problems.append(f"contract roles must be exactly {sorted(ROLES)}")
 
@@ -274,7 +282,12 @@ def validate(source: Path, contract_path: Path) -> list[str]:
             if rule["effect"] not in EFFECTS:
                 problems.append(f"{role}: permission {index} bad effect {rule['effect']!r}")
 
-        require_rules(role, rules, problems)
+        # Profile dự án được khai báo trong contract.profiles.<tên>.leader.execute;
+        # nguồn toàn máy luôn phải deny execute.
+        leader_execute = "deny"
+        if role == "leader" and profile:
+            leader_execute = contract.get("profiles", {}).get(profile, {}).get("leader", {}).get("execute", "deny")
+        require_rules(role, rules, problems, leader_execute)
         require_skill_exclusions(role, rules, problems)
         require_text(role, body, problems)
         require_no_text(role, body, problems)
