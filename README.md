@@ -287,8 +287,13 @@ bash /đường/dẫn/magpie-cloudshell/scripts/setup-project-agents.sh .
 
 ## Profile agent riêng cho một repo
 
-Ngoài bộ agent generic ở `config/agents/`, repo giữ **profile theo project** cho những
+Ngoài bộ agent toàn máy ở `config/agents/`, repo giữ **profile theo project** cho những
 repo có quy ước riêng. Hiện có một profile:
+
+> Bộ toàn máy ở `config/agents/` đang viết theo quy ước repo GAS (gate `npm test`, `test:py`,
+> `check:drift`, `build:local`, `test:chrome`, `test:app`; `clasp push`; luật hai kho;
+> `DESIGN.md` theo Luật 13/19). Repo khác loại nên dùng profile riêng, hoặc sửa bộ toàn máy
+> cho phù hợp trước khi dùng.
 
 | Profile | Dùng cho | Gồm |
 |---|---|---|
@@ -306,7 +311,8 @@ bash scripts/setup-project-agents.sh ~/spx-exception-handling \
 Agent nằm ở `<repo>/.opencode/agents/` (cấp project, thắng agent toàn cục) và được
 commit cùng repo. Profile chỉ là **nguồn cài**; sau khi cài, bản trong repo là bản chạy.
 Cập nhật profile: copy lại 7 file từ repo nguồn vào `config/profiles/<tên>/agents/`,
-chạy `python3 scripts/check-agents.py` và `python3 -m unittest discover -s tests`.
+chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` và
+`python3 -m unittest discover -s tests`.
 
 ## Giá và input/output của model
 
@@ -358,7 +364,7 @@ Agent đọc model lúc khởi động → sau khi đổi group/model, mở phi�
 install.sh                  một lệnh cho máy mới (clone repo + bootstrap.sh)
 bootstrap.sh                cài đặt một lần
 AGENTS.md                   playbook cho AI agent (đọc là cài được hết)
-config/agents/              leader.md + review, reviewplan, coder, tester (OpenCode)
+config/agents/              leader.md + review, reviewplan, coder, tester, tester2, tester3 (OpenCode)
 config/profiles/            bộ agent riêng theo project (vd spx-exception-handling)
 config/agent-contract.json  contract cho validator/test của 7 agent
 config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
@@ -373,7 +379,7 @@ scripts/
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)
   install-openchamber.sh    @openchamber/web vào ~/.npm-global
-  setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill; --sync để cập nhật có backup)
+  setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill thư viện magpie, chỉ `jev-judge`; --sync để cập nhật có backup)
   setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run/--profile)
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)

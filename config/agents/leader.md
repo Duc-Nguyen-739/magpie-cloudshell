@@ -497,7 +497,7 @@ Khi cần biết con còn chạy hay đã trả báo cáo, dùng tool host `open
 | Vài message gần | `session.messages` `{ sessionId, limit: 20 }` | Cần ngữ cảnh trước khi kết luận |
 | STEER con (ưu tiên) | `subagent` `{ agent, sessionID: "<id con>", prompt }` | Con lệch gate/kẹt; giữ nguyên gate, không mở session mới |
 | Gửi fallback | `session.send` `{ sessionId: "<id con>", prompt }` | `subagent` không nhận follow-up; chỉ gửi vào đúng con |
-| Gate events | `tail -n 50 ~/.local/share/opencode/leader-gate.log` | Kiểm `gate.open`/`steer`/`pass`/`blocked` |
+| Gate events (chỉ khi repo có `.opencode/plugins/leader-gate.js`) | `tail -n 50 ~/.local/share/opencode/leader-gate.log` | Kiểm `gate.open`/`steer`/`pass`/`blocked` |
 
 Mặc định **đọc**. Được phép STEER vào đúng session con bằng `subagent` + `sessionID` (ưu tiên) hoặc `openchamber session.send` (fallback); không dùng `session.create`/`fork`/`archive`. Mọi giao việc mới vẫn qua `subagent` không `sessionID`. `session.send` không tạo gate contract — chỉ dùng khi con đã có contract hoặc `subagent` lỗi; sau đó đọc `session.messages` để lấy `GATE_REPORT`. Nếu `openchamber` không có trong phiên, dùng `magpie-sessions` cho top-level và chờ `background-result` cho con.
 
@@ -615,7 +615,7 @@ Mỗi prompt giao việc phải tự chứa; subagent không thấy hội thoạ
 > Trước khi gọi `subagent` cho `review`/`reviewplan`, dán **nguyên** block `GATE:` (mẫu ở §Gate contract):
 > `decision_id`, `phase`, `agent`, `scope`, `R`, `expected`, `stop_if`, `artifact`, `artifact_revision`,
 > `artifact_hash` — hash luôn đủ **64 hex**, không gửi hash cắt. Thiếu block hoặc hash cắt bị plugin
-> Leader-gate từ chối ngay và tốn một lượt.
+> Leader-gate (nếu repo có `.opencode/plugins/leader-gate.js`) từ chối ngay và tốn một lượt.
 
 **Snapshot (khi subagent cần bản sao):** literal path, không biến shell, không `rsync`/`xargs`/`env`:
 

@@ -705,7 +705,7 @@ evidence: <file:line / lệnh / output>
 artifact_hash: <copy từ GATE>
 ```
 
-Không có block này, hoặc `decision_id`/`scope`/`R` lệch → plugin `leader-gate` gửi `STEER` và có thể chặn báo cáo.
+Không có block này, hoặc `decision_id`/`scope`/`R` lệch → plugin `leader-gate` (nếu repo có `.opencode/plugins/leader-gate.js`) gửi `STEER` và có thể chặn báo cáo; repo không có plugin thì Leader tự kiểm block `GATE`.
 
 ## Điều bạn KHÔNG được làm
 

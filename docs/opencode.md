@@ -111,6 +111,10 @@ các subagent đặt `permissions: subagent resource:"*" effect: deny` — khôn
 agent khác. Leader còn bị deny `read`, `glob`, `grep`, `edit`, `shell`, `webfetch`,
 `websearch`, `skill`, `execute`; chỉ giữ `question`, sáu subagent và MCP đọc.
 
+Đó là bộ toàn máy. Profile theo project (`config/profiles/<tên>/agents/`) có thể nới `execute`
+cho leader/coder để gọi `tools.jev.decide`, và leader profile có thêm `openchamber_secret`;
+ngoại lệ khai báo ở `config/agent-contract.json` (`profiles.<tên>.leader.execute`).
+
 Review có shell allowlist chỉ đọc; Reviewplan/Coder/tester có deny-list best-effort cho
 lệnh phá huỷ. Tester chỉ được ghi file test thuộc ownership `testerN`; `tester`/
 `tester2` bị deny `chrome-devtools`, `tester3` giữ quyền lái browser. Đây là giới hạn

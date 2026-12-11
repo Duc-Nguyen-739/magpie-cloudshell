@@ -147,8 +147,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - Cập nhật profile: `bash scripts/setup-opencode.sh --sync --no-mcp` (backup vào
   `~/.config/opencode/agents/backups/<timestamp>/`, giữ dòng `model:` cục bộ, ghi
   atomic từng file, không đụng group/MCP). Kiểm trước/sau bằng
-  `python3 scripts/check-agents.py` và `python3 -m unittest discover -s tests -p
-  'test_*.py'`; không nhúng `--sync` vào `finish.sh`. Script cũng cài helper
+  `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` và
+  `python3 -m unittest discover -s tests -p 'test_*.py'`; không nhúng `--sync` vào `finish.sh`. Script cũng cài helper
   `scripts/plan-hash.py` vào `~/.config/opencode/scripts/`; dự án dùng GATE
   `artifact_hash` cần có helper này trong `scripts/` của project (hoặc gọi thẳng
   đường dẫn đã cài).
