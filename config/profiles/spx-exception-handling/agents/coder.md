@@ -73,6 +73,12 @@ permissions:
     resource: "git push*--delete*"
     effect: deny
   - action: shell
+    resource: "git push*--all*"
+    effect: deny
+  - action: shell
+    resource: "git push*--mirror*"
+    effect: deny
+  - action: shell
     resource: "git push* main"
     effect: deny
   - action: shell
