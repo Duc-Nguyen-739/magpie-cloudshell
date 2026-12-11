@@ -50,10 +50,19 @@ bash "$REPO_DIR/scripts/plugins.sh" || warn "một số plugin chưa cài đư�
 # ------------------------------------------------------- 3. lệnh tiện dụng
 step "3/9 · lệnh tiện dụng trong ~/.local/bin"
 mkdir -p "$HOME/.local/bin"
-for f in openchamber openmagpie magpie-headless magpie-headless-start magpie-headless-stop magpie-headless-status ensure-chrome-devtools cloudshell-keepalive cloudshell-keepalive-ssh; do
-  install -m 755 "$REPO_DIR/scripts/$f" "$HOME/.local/bin/$f"
-  ok "~/.local/bin/$f"
+for f in openchamber openmagpie magpie-headless magpie-headless-start magpie-headless-stop magpie-headless-status cloudshell-keepalive cloudshell-keepalive-ssh; do
+  if install -m 755 "$REPO_DIR/scripts/$f" "$HOME/.local/bin/$f"; then
+    ok "~/.local/bin/$f"
+  else
+    warn "không cài được ~/.local/bin/$f"
+  fi
 done
+# File nguồn có đuôi .sh; tên cài giữ nguyên để openchamber/openmagpie tìm được.
+if install -m 755 "$REPO_DIR/scripts/ensure-chrome-devtools.sh" "$HOME/.local/bin/ensure-chrome-devtools"; then
+  ok "~/.local/bin/ensure-chrome-devtools"
+else
+  warn "không cài được ~/.local/bin/ensure-chrome-devtools"
+fi
 install -m 755 "$REPO_DIR/scripts/autoclaw-link.sh" "$HOME/.local/bin/autoclaw-link"
 ok "~/.local/bin/autoclaw-link"
 
