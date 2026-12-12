@@ -178,7 +178,7 @@ class SyncTests(unittest.TestCase):
             updated = path.read_text(encoding="utf-8")
             self.assertIn("model: magpie/group/custom-local#high", updated)
             self.assertNotIn("STALE LOCAL BODY", updated)
-            self.assertTrue(any((target / "backups").glob("*/leader.md")))
+            self.assertTrue(any((target.parent / "agents-backups").glob("*/leader.md")))
 
     def test_setup_wrapper_sync_into_temp_home(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -209,7 +209,7 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("WOULD WRITE", result.stdout)
             self.assertEqual(path.read_bytes(), before)
-            self.assertFalse((target / "backups").exists())
+            self.assertFalse((target.parent / "agents-backups").exists())
 
     def test_expected_manifest_conflict_aborts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,7 +223,7 @@ class SyncTests(unittest.TestCase):
             result = self.run_sync(target, "--apply", "--expected-manifest", str(manifest))
             self.assertEqual(result.returncode, 3, result.stderr)
             self.assertEqual((target / "leader.md").read_bytes(), before)
-            self.assertFalse((target / "backups").exists())
+            self.assertFalse((target.parent / "agents-backups").exists())
 
     def test_symlink_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -254,11 +254,11 @@ class SyncTests(unittest.TestCase):
                 shutil.copy2(SOURCE / f"{role}.md", target / f"{role}.md")
             first = self.run_sync(target, "--apply")
             self.assertEqual(first.returncode, 0, first.stderr)
-            backups = list((target / "backups").glob("*"))
+            backups = list((target.parent / "agents-backups").glob("*"))
             second = self.run_sync(target, "--apply")
             self.assertEqual(second.returncode, 0, second.stderr)
             self.assertIn("nothing to change", second.stdout)
-            self.assertEqual(list((target / "backups").glob("*")), backups)
+            self.assertEqual(list((target.parent / "agents-backups").glob("*")), backups)
 
 
 class ScenarioTests(unittest.TestCase):

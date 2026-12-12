@@ -134,8 +134,8 @@ if ! magpie groups 2>/dev/null | grep -q "group/leader" \
   "$HOME/.local/bin/magpie-finish" >/dev/null 2>&1 || true
 fi
 
-# Chrome + Xvfb + entry MCP: cài lại sau Cloud Shell restart (idempotent).
-ensure_chrome_devtools || true
+# node/npm có thể không có trên PATH trong shell mới; cần cho OpenChamber CLI.
+ensure_node || warn "không thấy node — OpenChamber/chrome-devtools có thể không chạy"
 
 # -------------------------------------------------------------- openchamber
 OC_PORT="${OPENCHAMBER_PORT:-3000}"
@@ -172,3 +172,8 @@ say "  Máy khác thì tunnel cả hai cổng:"
 say "    ssh -L $OC_PORT:127.0.0.1:$OC_PORT -L $MP_PORT:127.0.0.1:$MP_PORT <máy-này>"
 say "    rồi mở http://127.0.0.1:$OC_PORT/ và http://127.0.0.1:$MP_PORT/?k=$MP_KEY"
 say ""
+
+# Đã mở cả hai xong; giờ kiểm/cài Chrome + Xvfb + chrome-devtools MCP (idempotent,
+# im khi đủ). Chạy sau khi in link để app dùng được ngay trong lúc cài.
+# Cài xong entry MCP: mở phiên mới (hoặc khởi động lại OpenChamber) để nạp tool.
+ensure_chrome_devtools || true

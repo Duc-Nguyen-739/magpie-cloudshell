@@ -18,12 +18,32 @@ SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHECK=0
 [ "${1:-}" = "--check" ] && CHECK=1
 
-CFG="$HOME/.config/opencode/opencode.json"
+# OpenCode đọc opencode.jsonc trước opencode.json (magpie cũng ghi vào .jsonc khi
+# file đó tồn tại). Kiểm cả hai để không báo thiếu oan.
+OC_DIR="$HOME/.config/opencode"
+if [ -f "$OC_DIR/opencode.jsonc" ]; then
+  CFG="$OC_DIR/opencode.jsonc"
+else
+  CFG="$OC_DIR/opencode.json"
+fi
 
 say()  { printf '  %s\n' "$*"; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*" >&2; }
 die()  { printf '  \033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
+
+# node/npm có thể không có trên PATH trong shell mới (Cloud Shell dùng nvm).
+ensure_node() {
+  command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && return 0
+  local nd
+  for nd in /usr/local/nvm/versions/node/v*/bin "$HOME"/.nvm/versions/node/v*/bin; do
+    if [ -x "$nd/node" ] && [ -x "$nd/npm" ]; then export PATH="$nd:$PATH"; return 0; fi
+  done
+  export NVM_DIR="${NVM_DIR:-/usr/local/nvm}"
+  # shellcheck disable=SC1091
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" --no-use >/dev/null 2>&1 && nvm use default >/dev/null 2>&1
+  command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1
+}
 
 # Tìm script anh em: bản trong repo, bản copy ở ~/.local/share (bền khi repo bị
 # xoá), bản cài trong ~/.local/bin, hoặc repo mặc định của install.sh.
@@ -45,23 +65,41 @@ have_opencode() {
   [ -d "$HOME/.config/opencode" ] || command -v opencode >/dev/null 2>&1
 }
 
-# Entry có trong config VÀ file JS của chrome-devtools-mcp mà entry trỏ tới còn
-# tồn tại (cache npm có thể bị dọn). Không có OpenCode thì coi như không cần.
+# Entry có trong config VÀ lệnh MCP trỏ tới một file JS còn tồn tại (cache npm có
+# thể bị dọn). opencode.jsonc có thể chứa comment dòng — bỏ trước khi parse.
 mcp_ready() {
   have_opencode || return 0
   [ -f "$CFG" ] || return 1
   python3 - "$CFG" <<'PY' 2>/dev/null
-import json, os, sys
+import json, os, re, sys
 try:
-    cfg = json.load(open(sys.argv[1]))
+    text = open(sys.argv[1], encoding="utf-8").read()
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    cfg = json.loads(text)
 except Exception:
     sys.exit(1)
 entry = (cfg.get("mcp") or {}).get("chrome-devtools")
 if not entry:
     sys.exit(1)
-for part in entry.get("command") or []:
-    if isinstance(part, str) and part.endswith("chrome-devtools-mcp.js") and not os.path.isfile(part):
+cmd = entry.get("command") or []
+if not cmd:
+    sys.exit(1)
+for part in cmd:
+    if isinstance(part, str) and part.endswith("chrome-devtools-mcp.js"):
+        if not os.path.isfile(part):
+            sys.exit(1)
+        break
+else:
+    # Entry npx/cũ không trỏ file cục bộ: chấp nhận nếu có executablePath tồn tại
+    # hoặc lệnh có chrome-devtools-mcp.
+    joined = " ".join(str(p) for p in cmd)
+    if "chrome-devtools-mcp" not in joined:
         sys.exit(1)
+    for part in cmd:
+        if isinstance(part, str) and part.startswith("--executablePath="):
+            path = part.split("=", 1)[1]
+            if path and not os.path.exists(path):
+                sys.exit(1)
 sys.exit(0)
 PY
 }
@@ -91,6 +129,7 @@ fi
 # 2) Entry MCP — file trong $HOME thường còn, nhưng sync/router có thể đổi.
 if ! mcp_ready; then
   say "thiếu entry MCP chrome-devtools — ghi lại…"
+  ensure_node || warn "chưa có node/npm — không cài được chrome-devtools-mcp"
   if command -v magpie >/dev/null 2>&1; then
     # Direct: mỗi agent có entry riêng để rule permission `chrome-devtools_*`
     # khớp; router shared sẽ giấu tool sau hub magpie.
@@ -99,7 +138,10 @@ if ! mcp_ready; then
   fi
   if ! mcp_ready; then
     setup_mcp="$(find_sibling setup-mcp.sh || true)"
-    [ -n "$setup_mcp" ] && bash "$setup_mcp" >/dev/null 2>&1 || true
+    if [ -n "$setup_mcp" ]; then
+      say "cài chrome-devtools-mcp (npm) + ghi entry MCP…"
+      bash "$setup_mcp" >/dev/null 2>&1 || true
+    fi
   fi
 fi
 

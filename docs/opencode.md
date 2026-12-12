@@ -8,10 +8,10 @@ opencode    ──HTTP──▶  http://127.0.0.1:3425/v1  ──▶  group/lead
 openchamber ──HTTP──▶  http://127.0.0.1:3425/v1  ──▶  group/leader  ──▶  provider thật
 ```
 
-## magpie ghi gì vào `opencode.json`
+## magpie ghi gì vào `opencode.jsonc`
 
 Khi bạn chạy `magpie opencode group/leader`, magpie sửa
-`~/.config/opencode/opencode.json` (bản OpenCode cũ dùng `opencode.jsonc`; giữ nguyên phần còn lại) và thêm/cập nhật:
+`~/.config/opencode/opencode.jsonc` (bản OpenCode cũ dùng `opencode.json`; giữ nguyên phần còn lại) và thêm/cập nhật:
 
 ```json
 {
@@ -39,12 +39,12 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
 - `apiKey: "magpie"` là chuỗi giả — gateway local không kiểm tra key. Đừng đổi thành key thật.
 - Trên máy này (OpenCode V2) khối `providers.magpie` **không có `models`**: OpenCode
   tự hỏi gateway `GET /v1/models` rồi dựng danh sách, nên nó luôn khớp cái magpie đang
-  phục vụ — hiện **69 model** = 10 `group/*` + 59 model lẻ (trong đó có `freepi/…` …
-  `freepi7/…`, `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ (hoặc file do
+  phục vụ — hiện **8 `group/*` + các model lẻ** (`freepi/…` … `freepi7/…`,
+  `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ (hoặc file do
   OpenChamber sinh) có thể kèm map `models` tĩnh; cả hai cách đều chạy, chỉ đừng sửa tay.
-- Mỗi group có `variants` đúng bằng levels của group: `low`/`high`/`max` với phần
-  lớn group, riêng `review`/`reviewplan` có `high`/`max`, và `compress` là
-  `none`; gọi `magpie/group/leader#max` là chọn mức đó.
+- Mỗi group có `variants` đúng bằng levels của group: `max` với `leader`,
+  `low`/`high`/`max` với phần lớn group còn lại, `low` với `compress`; gọi
+  `magpie/group/leader#max` là chọn mức đó.
 - **Đừng sửa tay khối `providers.magpie`**: lần sau magpie ghi đè. Muốn đổi thì đổi ở
   magpie (`magpie provider …`, `magpie group …`, `magpie model name …`) rồi chạy lại
   `magpie opencode …`.
@@ -54,16 +54,18 @@ hiện tại — mở phiên mới.
 
 ## Provider khác trong cùng file
 
-Máy này còn khai báo một số provider gọi thẳng: `kiraai`, `takenbarbor`, `dsh`,
-`xingchi`; `disabled_providers` hiện là `kiraai`, `takenbarbor`, `dsh`, `kilo`. Đây là
-relay/key riêng, repo không kèm key. Cách gọn hơn là đưa vào magpie để mọi agent dùng
-chung — xem `docs/providers.md` mục "Thêm relay".
+Máy này còn khai báo một số provider gọi thẳng: `bynara`, `kiraai`, `kira`, `kiro`,
+`pendraa`, `amdradeon`, `dsh`, `tokenharbor`, `tokenhabor`; `disabled_providers` hiện
+chặn hầu hết các entry đó. Đây là relay/key riêng, repo không kèm key. Cách gọn hơn là
+đưa vào magpie để mọi agent dùng chung — xem `docs/providers.md` mục "Thêm relay".
 
 ## Plugin và instructions toàn cục
 
-- `plugins` trong `opencode.json` phải chứa đường dẫn
-  `~/.config/opencode/plugins/billion-context`; `scripts/setup-billion-context.sh`
-  thêm mục này khi thiếu. Các plugin một file trong `~/.config/opencode/plugins/`
+- Máy này **không dùng** billion-context, nên `opencode.jsonc` không có khoá
+  `plugins` và `compaction.auto` là `true`. Nếu chạy `--billion-context`,
+  `scripts/setup-billion-context.sh` thêm đường dẫn
+  `~/.config/opencode/plugins/billion-context` vào `plugins` và đặt
+  `compaction.auto=false`. Các plugin một file trong `~/.config/opencode/plugins/`
   (`sanitize-inline-data.js`, `jev-builtin.js`) tự nạp, không cần khai báo.
   `leader-gate.js` không nằm ở đây: nó đi kèm repo dự án
   (`<repo>/.opencode/plugins/leader-gate.js` + `<repo>/.opencode/leader-gate.json`).
@@ -104,7 +106,7 @@ Bản trong repo dùng cùng logic nhưng ghi vào `<repo>/.opencode/agents/`:
 `bash scripts/setup-project-agents.sh <repo> [--sync|--dry-run|--no-model-check]`.
 Model **không bị ghim** — chọn group/model riêng cho từng máy; máy thiếu group/model
 thì lùi về `group/leader`, hoặc giữ nguyên bằng `--no-model-check`. Đừng commit
-`.opencode/agents/backups/`.
+`.opencode/agents-backups/`.
 
 Leader chỉ được gọi `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3`;
 các subagent đặt `permissions: subagent resource:"*" effect: deny` — không được tự gọi
@@ -165,8 +167,8 @@ OpenCode, kể cả 7 FreePi. Chi tiết nguyên nhân và cách kiểm chứng:
 
 ## MCP server
 
-`scripts/setup-mcp.sh` thêm bốn server vào thư viện magpie rồi ghi vào OpenCode
-(và Gemini CLI, agy nếu có): `magpie-sessions`, `magpie-web-search`
+`scripts/setup-mcp.sh` thêm năm server vào thư viện magpie rồi ghi vào OpenCode
+(và Gemini CLI, agy nếu có): `magpie-sessions`, `magpie-vision`, `magpie-web-search`
 (do magpie chạy, trỏ `MAGPIE_ADDR` về gateway), `cloudflare-docs` (remote) và
 `chrome-devtools`. Server nào đã có thì bỏ qua; `magpie library sync` ở cuối ghi
 lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** vì nó chỉ có
@@ -175,9 +177,11 @@ lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** 
 | MCP | Trạng thái trên máy headless | Ghi chú |
 |---|---|---|
 | `magpie-sessions` | ✓ dùng được | đọc lại phiên của mọi agent trên máy; cần gateway sống |
+| `magpie-vision` | ✓ dùng được | đọc ảnh bằng model `vision` của magpie; cần gateway sống |
 | `magpie-web-search` | ✓ dùng được | cần một search API: `magpie search add you` (miễn phí, không key, 100 lượt/ngày) |
 | `cloudflare-docs` | ✓ dùng được | remote HTTP, cần mạng ra ngoài |
 | `chrome-devtools` | ✓ dùng được | Chrome thật (headful) dưới `xvfb-run`, profile `~/.cache/chrome-devtools-mcp/chrome-profile`; entry **direct** trong OpenCode. `openchamber`/`openmagpie` tự cài lại sau Cloud Shell restart |
+| `chrome-live` | ➖ entry tay | chỉ có trong `opencode.jsonc`, trỏ `--browserUrl=http://127.0.0.1:9222`; không nằm trong library nên không sync |
 
 **Tên action permission của MCP giữ dấu gạch ngang của server:** đúng là
 `chrome-devtools_*` / `chrome-devtools_navigate_page`, **không** phải

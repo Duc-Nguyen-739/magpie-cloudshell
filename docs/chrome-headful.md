@@ -26,8 +26,9 @@ Cloud Shell xoá `/usr` và `/opt` khi VM restart nhưng giữ `$HOME`. Vì vậ
 bật OpenChamber:
 
 - thiếu Chrome/Xvfb → cài lại bằng `install-chrome.sh`;
-- thiếu entry `chrome-devtools` trong `~/.config/opencode/opencode.json` → đặt
-  router `direct` rồi `magpie library sync` (hoặc chạy `setup-mcp.sh`);
+- thiếu entry `chrome-devtools` trong `~/.config/opencode/opencode.jsonc` (hoặc
+  `opencode.json` ở bản cũ) → đặt router `direct` rồi `magpie library sync` (hoặc
+  chạy `setup-mcp.sh`);
 - đủ cả hai → im lặng, gần như tức thì.
 
 `.deb` của Chrome được giữ trong `~/.cache/magpie-cloudshell/`, nên lần cài lại

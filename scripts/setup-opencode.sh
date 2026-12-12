@@ -112,7 +112,7 @@ if [ "$SYNC" = 1 ]; then
   )
   [ -n "$MANIFEST" ] && sync_args+=(--expected-manifest "$MANIFEST")
   python3 "$REPO_DIR/scripts/sync-agents.py" "${sync_args[@]}" || exit $?
-  ok "agent profiles đã đồng bộ (backup, nếu có, trong $CONF/agents/backups/)"
+  ok "agent profiles đã đồng bộ (backup, nếu có, trong $CONF/agents-backups/)"
 else
   if ! command -v magpie >/dev/null 2>&1; then
     warn "chưa có magpie trên PATH — chạy bash bootstrap.sh trước; bỏ qua bước này"
@@ -181,5 +181,5 @@ if [ "$NO_MCP" = 0 ] && [ -x "$REPO_DIR/scripts/setup-mcp.sh" ]; then
 fi
 
 say ""
-say "Provider magpie trong opencode.json do chính magpie ghi khi bạn chạy"
+say "Provider magpie trong opencode.jsonc do chính magpie ghi khi bạn chạy"
 say "'magpie opencode group/leader' — không cần sửa tay. Xem docs/opencode.md."

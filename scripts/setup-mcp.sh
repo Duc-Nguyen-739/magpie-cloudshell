@@ -44,9 +44,10 @@ add_mcp() { # <tên> <url | lệnh…>
   run magpie library mcp add "$name" "$@" "agents=$MCP_AGENTS"
 }
 
-# magpie-sessions / browser / search: MCP server do chính magpie chạy, trỏ về
+# magpie-sessions / vision / search: MCP server do chính magpie chạy, trỏ về
 # gateway trên máy này (cùng cổng với scripts/magpie-headless).
 add_mcp magpie-sessions "$MAGPIE_BIN" mcp sessions env="MAGPIE_ADDR=$ADDR"
+add_mcp magpie-vision "$MAGPIE_BIN" mcp vision env="MAGPIE_ADDR=$ADDR"
 # magpie-browser chỉ có ích khi có Chrome/Edge thật đang mở extension Magpie
 # Browser. Trên máy headless nó luôn trả "isn't connected", nên mặc định không
 # thêm; muốn dùng thì đặt MAGPIE_MCP_BROWSER=1.

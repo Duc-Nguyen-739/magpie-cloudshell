@@ -11,6 +11,12 @@ KEY_FILE="$CONF/web-key"
 MP_PORT="${MAGPIE_WEB_PORT:-3430}"
 OC_PORT="${OPENCHAMBER_PORT:-3000}"
 
+# OpenCode V2 ghi opencode.jsonc; bản cũ dùng opencode.json. Chọn file đang có.
+OC_CFG=""
+for f in "$HOME/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.json"; do
+  [ -f "$f" ] && { OC_CFG="$f"; break; }
+done
+
 ok_n=0; warn_n=0; bad_n=0
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; ok_n=$((ok_n+1)); }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*"; warn_n=$((warn_n+1)); }
@@ -43,10 +49,12 @@ else
   warn "thiếu Chrome headful/Xvfb (bash scripts/ensure-chrome-devtools.sh) — tester3 không đăng nhập Google được"
 fi
 
-if python3 - "$HOME/.config/opencode/opencode.json" <<'PY' 2>/dev/null
-import json, sys
+if [ -n "$OC_CFG" ] && python3 - "$OC_CFG" <<'PY' 2>/dev/null
+import json, re, sys
 try:
-    cfg = json.load(open(sys.argv[1]))
+    text = open(sys.argv[1], encoding="utf-8").read()
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    cfg = json.loads(text)
 except Exception:
     sys.exit(1)
 sys.exit(0 if "chrome-devtools" in (cfg.get("mcp") or {}) else 1)
@@ -217,11 +225,13 @@ else
   warn "chưa có $OC_SETTINGS (mở OpenChamber một lần rồi chạy setup-openchamber.sh)"
 fi
 
-if [ -f "$HOME/.config/opencode/opencode.json" ] && command -v python3 >/dev/null 2>&1; then
-  if python3 - "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/plugins/billion-context" <<'PY'
-import json, sys
+if [ -n "$OC_CFG" ] && [ -d "$HOME/.config/opencode/plugins/billion-context" ] && command -v python3 >/dev/null 2>&1; then
+  if python3 - "$OC_CFG" "$HOME/.config/opencode/plugins/billion-context" <<'PY'
+import json, re, sys
 try:
-    data = json.load(open(sys.argv[1], encoding="utf-8"))
+    text = open(sys.argv[1], encoding="utf-8").read()
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    data = json.loads(text)
 except Exception:
     raise SystemExit(1)
 raise SystemExit(0 if sys.argv[2] in (data.get("plugins") or []) else 1)

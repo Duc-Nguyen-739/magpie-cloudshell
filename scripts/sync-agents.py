@@ -185,7 +185,7 @@ def main() -> int:
 
     args.target.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup_dir = args.target / "backups" / stamp
+    backup_dir = args.target.parent / "agents-backups" / stamp
     if updates:
         backup_dir.mkdir(parents=True, exist_ok=True)
 

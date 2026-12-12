@@ -31,7 +31,7 @@ dùng: bash scripts/setup-project-agents.sh [REPO] [tuỳ chọn]
 
 REPO                thư mục repo đích (mặc định: thư mục hiện tại)
 --sync              cập nhật cả file đã có: backup trong
-                    REPO/.opencode/agents/backups/, giữ dòng model: cục bộ
+                    REPO/.opencode/agents-backups/, giữ dòng model: cục bộ
 --dry-run           in ra việc sẽ làm, không ghi gì
 --no-model-check    không kiểm tra group/model với magpie, giữ nguyên model:
 --profile TÊN       dùng bộ agent riêng của project trong config/profiles/TÊN/agents
