@@ -63,8 +63,11 @@ set_price 'workbuddy-ai/hy4free'             0,0,0,0
 # Giới hạn của model FreePi: 1.048.576 token input, 32.768 token output. Catalog
 # plugin cũng khai đúng, nhưng đặt tường minh để máy khác không phụ thuộc bản
 # plugin đang cài. Model nào chưa có thì bỏ qua.
-FREEPI_IDS=(freepi1 freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
+FREEPI_IDS=(freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
 FREEPI_MODEL=deepseek-v4.1-flash
+# freepi (tài khoản chính) đứng riêng: chỉ đặt routing=drain + 1 slot/tài khoản,
+# không thay danh sách model (người dùng tự chọn, máy tham chiếu giữ 1 model).
+FREEPI_MAIN=freepi
 # Giữ nguyên 4 model đang expose; đừng để provider models chỉ còn deepseek.
 FREEPI_MODELS=(deepseek-v4.1-flash glm-5.3-flash particle savant-1.4)
 FREEPI_EXTRA_MODELS=(particle savant-1.4)
@@ -87,6 +90,22 @@ freepi_accounts() { # <provider-id> — chỉ tài khoản đang đăng nhập
     | awk -v id="$1" '$2 == id { n = split($0, a, "·"); if (n >= 2) { gsub(/^[ \t]+|[ \t]+$/, "", a[2]); print a[2] } }' \
     | sort -u | tr '\n' ' '
 }
+
+# freepi (tài khoản chính): drain một tài khoản hết budget rồi mới sang tài
+# khoản kế; mỗi tài khoản 1 request cùng lúc. Danh sách model để người dùng tự
+# chọn (máy tham chiếu chỉ expose deepseek-v4.1-flash).
+if has_provider "$FREEPI_MAIN"; then
+  run magpie provider set "$FREEPI_MAIN" routing=drain >/dev/null 2>&1 \
+    && ok "$FREEPI_MAIN: routing=drain" \
+    || warn "$FREEPI_MAIN: không đặt được routing=drain"
+  for account in $(freepi_accounts "$FREEPI_MAIN"); do
+    run magpie provider account-concurrency "$FREEPI_MAIN" "$account" 1 >/dev/null 2>&1 \
+      && ok "$FREEPI_MAIN/$account: 1 request cùng lúc" \
+      || warn "$FREEPI_MAIN/$account: không đặt được account-concurrency"
+  done
+else
+  say "$FREEPI_MAIN chưa đăng nhập — bỏ qua cấu hình provider"
+fi
 
 for id in "${FREEPI_IDS[@]}"; do
   if ! has_provider "$id"; then
@@ -146,14 +165,6 @@ for extra in "${FREEPI_EXTRA_MODELS[@]}"; do
     fi
   done
 done
-
-# `freepi1` là tài khoản chính; drain một tài khoản hết budget rồi mới sang
-# tài khoản kế. Các FreePi khác để mặc định.
-if has_provider freepi1; then
-  run magpie provider set freepi1 routing=drain >/dev/null 2>&1 \
-    && ok "freepi1: routing=drain" \
-    || warn "freepi1: không đặt được routing=drain"
-fi
 
 # --------------------------------------------------------------- API model
 # Xingchi chỉ sống trên Responses API; các model còn lại dùng chat mặc định.

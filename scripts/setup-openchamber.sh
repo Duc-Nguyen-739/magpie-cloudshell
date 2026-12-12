@@ -54,7 +54,7 @@ have_free = os.environ.get("HAVE_FREE") == "1"
 have_compress = os.environ.get("HAVE_COMPRESS") == "1"
 missing = []
 for k, v in seed.items():
-    if k == "smallModelOverride" and v == "magpie/group/free" and not have_free:
+    if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         if have_compress:
             v = "magpie/group/compress"
         else:
@@ -92,7 +92,7 @@ have_free = os.environ.get("HAVE_FREE") == "1"
 have_compress = os.environ.get("HAVE_COMPRESS") == "1"
 changed = []
 for k, v in seed.items():
-    if k == "smallModelOverride" and v == "magpie/group/free" and not have_free:
+    if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         if have_compress:
             v = "magpie/group/compress"
         else:

@@ -132,12 +132,12 @@ make_plain_group_keep() { # <tên> <id> <stays> <model…>
   local list; list="$(join "${present[@]}")"
   run magpie group add "$name" "models=$list" routing=order "stays=$stays" >/dev/null \
     || { warn "không tạo được group/$id"; return 1; }
-  # Levels none/low/high/max như đang chạy trên máy; group add không nhận levels
+  # Levels low/high/max như đang chạy trên máy; group add không nhận levels
   # lẫn classifier nên đặt bằng một lệnh set (magpie ghi file có độ trễ).
   if [ "$DRY" = 1 ]; then
-    run magpie group set "$id" levels=none,low,high,max "classifier=$CLASSIFIER" effort=auto
-  elif magpie group set "$id" levels=none,low,high,max "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
-    ok "group/$id: ${#present[@]} model · levels none/low/high/max · classifier=$CLASSIFIER · stays=$stays"
+    run magpie group set "$id" levels=low,high,max "classifier=$CLASSIFIER" effort=auto
+  elif magpie group set "$id" levels=low,high,max "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
+    ok "group/$id: ${#present[@]} model · levels low/high/max · classifier=$CLASSIFIER · stays=$stays"
   else
     warn "group/$id: ${#present[@]} model · không đặt được levels/classifier"
   fi
@@ -165,7 +165,7 @@ LEADER_MODELS=(
 )
 
 # review — khảo sát, brief hướng rồi viết plan. FreePi chính ghim :high; DeepSeek SG
-# và Hy4 cùng :high dự phòng. Levels none/low/high/max như đang chạy trên máy
+# và Hy4 cùng :high dự phòng. Levels low/high/max như đang chạy trên máy
 # (magpie mở levels khi đặt effort=auto), classifier jev như các group khác.
 REVIEW_MODELS=(
   freepi/deepseek-v4.1-flash:high
@@ -236,8 +236,8 @@ done
 
 # --------------------------------------------------------------- tạo group
 say ""
-say "group/leader — OpenChamber, stays=turn"
-make_group "Leader" leader turn "$LEVELS_FULL" "${LEADER_MODELS[@]}"
+say "group/leader — OpenChamber, stays=turn, levels=max"
+make_group "Leader" leader turn "max" "${LEADER_MODELS[@]}"
 
 say ""
 say "group/review — khảo sát + viết plan, stays=turn"

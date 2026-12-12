@@ -2,8 +2,8 @@
 # setup-settings.sh — đặt cấu hình magpie giống máy tham chiếu:
 #   - settings.json: theme, ngôn ngữ, vision model, check-in, redaction, cỡ chữ…
 #   - provider: opencode-zen bật nhưng chỉ expose jev-1.13-free (classifier);
-#     opencode-zen-free bật (free tier hoạt động lại 2026-11-25); qoder/aihubmix/
-#     copilot/agnes tắt hẳn. Model WorkBuddy do người dùng tự chọn — script
+#     opencode-zen-free bật (free tier hoạt động lại 2026-11-25); copilot/agnes/
+#     kilo/xingchi tắt hẳn. Model WorkBuddy do người dùng tự chọn — script
 #     **không** đặt lại danh sách expose, để không tắt model đang dùng.
 #
 # Giá model (input/output/cache), context/output, reasoning levels và cấu hình
@@ -53,7 +53,7 @@ if [ "$DRY" = 1 ]; then
     printf '  \033[2m[dry-run]\033[0m magpie provider models opencode-zen -%s\n' "$m"
   done < <(zen_drop_list)
   printf '  \033[2m[dry-run]\033[0m magpie provider on opencode-zen-free\n'
-  printf '  \033[2m[dry-run]\033[0m magpie provider off qoder antigravity copilot aihubmix agnes\n'
+  printf '  \033[2m[dry-run]\033[0m magpie provider off qoder antigravity copilot agnes kilo xingchi\n'
   printf '  \033[2m[dry-run]\033[0m (WorkBuddy models: để nguyên — người dùng tự chọn)\n'
 else
   if magpie provider on opencode-zen >/dev/null 2>&1; then
@@ -78,10 +78,10 @@ else
     warn "không bật được opencode-zen-free (chưa cài plugin?) — bỏ qua"
   fi
 
-  # qoder / antigravity / copilot / aihubmix / agnes không nằm trong ladder nào: tắt
-  # hẳn. kilo/openrouter/nvidia/kiro/cline/groq BẬT vì group/compress hoặc provider
-  # đang dùng model của chúng.
-  for off_id in qoder antigravity copilot aihubmix agnes; do
+  # qoder / antigravity / copilot / agnes / kilo / xingchi không nằm trong ladder
+  # nào: tắt hẳn. aihubmix/openrouter/nvidia/cline/tokenharbor BẬT khi người dùng
+  # đã thêm key/tài khoản — script không tự bật provider chưa đăng nhập.
+  for off_id in qoder antigravity copilot agnes kilo xingchi; do
     if magpie provider off "$off_id" >/dev/null 2>&1; then
       ok "provider $off_id đang tắt"
     else
@@ -94,10 +94,10 @@ else
 fi
 
 # ---------------------------------------------------------------- settings
-# Giá trị lấy từ máy tham chiếu (magpie 0.1.4625). Chỉ chứa khoá giao diện/riêng
-# tư; khoá theo model (giá, context/output, efforts, images, APIs) do
-# setup-model-settings.sh ghi. vision chỉ đặt khi model đã có, để UI không trỏ
-# vào model không tồn tại.
+# Giá trị lấy từ máy tham chiếu (magpie 0.1.6293, 2026-12-12). Chỉ chứa khoá
+# giao diện/riêng tư; khoá theo model (giá, context/output, efforts, images,
+# APIs) do setup-model-settings.sh ghi. vision chỉ đặt khi model đã có, để UI
+# không trỏ vào model không tồn tại.
 VISION="workbuddy-ai/hy4flash-free"
 
 seed='{
@@ -116,14 +116,17 @@ seed='{
   "redactModelName": "astrlink-guard",
   "redactModelAuto": true,
   "redactPersonal": true,
-  "redactKinds": {"bucket": true, "home": false, "ip": true, "userhost": true},
+  "redactKinds": {"birthday": false, "home": true, "iban": false, "ip": true, "serial": true, "ssn": false, "userhost": false},
   "quotaLeft": true,
   "trayUsageEvery": 3,
   "textSize": 110,
-  "vision": "workbuddy-ai/hy4flash-free"
+  "vision": "workbuddy-ai/hy4flash-free",
+  "visionEffort": "max",
+  "imageGen": "workbuddy-ai/hy-image-3.5",
+  "usageOrder": ["freepi", "workbuddy-ai", "freepi2", "freepi3", "freepi4", "freepi5", "freepi6", "freepi7", "opencode-zen-free", "openrouter", "xingchi", "opencode-zen", "autoclaw"]
 }'
 
-has_model "$VISION" || seed="$(printf '%s' "$seed" | python3 -c 'import json,sys;d=json.load(sys.stdin);d.pop("vision",None);print(json.dumps(d))')"
+has_model "$VISION" || seed="$(printf '%s' "$seed" | python3 -c 'import json,sys;d=json.load(sys.stdin);d.pop("vision",None);d.pop("visionEffort",None);print(json.dumps(d))')"
 
 say "settings.json — chỉ thêm khoá còn thiếu"
 if [ "$DRY" = 1 ]; then

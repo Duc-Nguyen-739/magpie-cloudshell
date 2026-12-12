@@ -60,10 +60,15 @@ class InstallerTests(unittest.TestCase):
     def test_settings_seed_has_current_ui_values(self) -> None:
         settings = (SCRIPTS / "setup-settings.sh").read_text(encoding="utf-8")
         self.assertIn('"redactModelName": "astrlink-guard"', settings)
-        self.assertIn('"redactKinds": {"bucket": true, "home": true, "ip": true, "userhost": true}', settings)
+        self.assertIn(
+            '"redactKinds": {"birthday": false, "home": true, "iban": false, "ip": true, "serial": true, "ssn": false, "userhost": false}',
+            settings,
+        )
         self.assertIn('"textSize": 110', settings)
         self.assertIn('"vision": "workbuddy-ai/hy4flash-free"', settings)
-        self.assertNotIn('"visionEffort"', settings)
+        self.assertIn('"visionEffort": "max"', settings)
+        self.assertIn('"imageGen": "workbuddy-ai/hy-image-3.5"', settings)
+        self.assertIn('"usageOrder"', settings)
         self.assertNotIn('"disabledModels"', settings)
 
 
@@ -76,9 +81,13 @@ class OpenChamberSettingsTests(unittest.TestCase):
         self.assertEqual(data["smallModelOverride"], "magpie/group/free")
         self.assertFalse(data["smallModelUseDefault"])
         self.assertEqual(data["themeVariant"], "dark")
+        self.assertEqual(data["themeId"], "onedarkpro-dark")
+        self.assertEqual(data["darkThemeId"], "onedarkpro-dark")
+        self.assertEqual(data["fontSize"], 110)
         self.assertTrue(data["responseStyleEnabled"])
         self.assertEqual(data["responseStylePreset"], "detailed")
-        self.assertEqual(data["permissionDefaultMode"], "ask")
+        self.assertEqual(data["permissionDefaultMode"], "auto")
+        self.assertTrue(data["autoDeleteEnabled"])
         self.assertNotIn("projects", data)
         self.assertNotIn("permissionAutoAccept", data)
         self.assertNotIn("lastSelectedModel", data)
