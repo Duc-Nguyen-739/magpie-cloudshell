@@ -211,7 +211,7 @@ model: magpie/group/tester-3
 ```
 
 `review`/`reviewplan` không có hậu tố `#high` vì agent dùng variant mặc định;
-group của chúng vẫn mở levels `none,low,high,max` và freepi đã ghim `:high` trong
+group của chúng vẫn mở levels `low,high,max` và freepi đã ghim `:high` trong
 ladder. `#max` của Leader chỉ dùng được trên OpenCode CLI/TUI; OpenChamber gửi
 model của phiên (`group/leader`) và chọn mức trong model picker.
 
@@ -327,20 +327,21 @@ Chín group, mỗi vai một group (định nghĩa chuẩn trong `scripts/setup-
 
 | Group | Dùng cho | Model | Cấu hình |
 |---|---|---|---|
-| `group/leader` | Leader + OpenCode + OpenChamber | FreePi6 `:max` → DeepSeek SG `:max` → `xingchi/gpt-6.1-sol` | `order`, `turn`, levels `low,high,max`, classifier |
-| `group/review` | Review | FreePi4 DeepSeek V4.1 Flash `high` | `order`, `turn`, levels `high,max`, classifier jev |
-| `group/reviewplan` | Reviewplan | FreePi DeepSeek V4.1 Flash `high` | `order`, `turn`, levels `high,max`, classifier jev |
-| `group/coder` | Coder | FreePi3 `high` → DeepSeek SG `high` | `order`, `turn`, levels `low,high,max` |
-| `group/tester` | Tester | FreePi2 → DeepSeek SG | `order`, `turn`, levels `low,high,max` |
-| `group/tester-2` | Tester 2 | FreePi7 → GLM AutoClaw | `order`, `turn`, levels `low,high,max` |
-| `group/tester-3` | Tester 3 | FreePi5 → GLM AutoClaw | `order`, `turn`, levels `low,high,max` |
-| `group/main` | chat thường ngày (ví dụ) | FreePi → Hy4 → GLM AutoClaw → GLM WorkBuddy | `order`, `session`, levels `low,high,max` |
-| `group/compress` | nén của billion-context | NVIDIA → OpenRouter → Kilo → Hy4 | `rotate`, `off`, không classifier |
+| `group/leader` | Leader + OpenCode + OpenChamber | MiniMax-M4 `:max` → DeepSeek V4.1 Flash `:max` | `order`, `turn`, levels `max`, classifier jev |
+| `group/review` | Review | WorkBuddy DeepSeek V4.1 Flash → FreePi4 DeepSeek V4.1 Flash `:max` | `order`, `turn`, levels `low,high,max`, classifier jev |
+| `group/reviewplan` | Reviewplan | FreePi DeepSeek V4.1 Flash `:max` → WorkBuddy DeepSeek | `order`, `turn`, levels `low,high,max`, classifier jev |
+| `group/coder` | Coder | FreePi3 DeepSeek V4.1 Flash `:max` → WorkBuddy DeepSeek | `order`, `turn`, levels `low,high,max` |
+| `group/tester` | Tester | FreePi2 `:high` → TokenHarbor Muse Ember → AiHubMix Muse Ember | `order`, `turn`, levels `low,high,max` |
+| `group/tester-2` | Tester 2 | FreePi7 `:high` → GLM AutoClaw → TokenHarbor Muse Ember | `order`, `turn`, levels `low,high,max` |
+| `group/tester-3` | Tester 3 | WorkBuddy DeepSeek → FreePi5 `:max` → GLM AutoClaw | `order`, `turn`, levels `low,high,max` |
+| `group/main` | chat thường ngày (ví dụ) | FreePi → GLM AutoClaw | `order`, `session`, levels `low,high,max` |
+| `group/compress` | nén của billion-context | FreePi6 → WorkBuddy DeepSeek → AiHubMix Muse Ember | `rotate`, `off`, không classifier |
 
-Bảng trên là **trạng thái máy tham chiếu** (2026-11-22), không phải yêu cầu cài đặt:
-model trong group do người dùng tự chọn. `group/main` hiện **tắt**; OpenCode và
-OpenChamber đều dùng `group/leader`. Luôn kiểm `magpie groups`/`magpie group <tên>`
-trước khi kết luận failover; không reset group về bảng này nếu user chưa yêu cầu.
+Bảng trên là **trạng thái máy tham chiếu** (2026-12-12), không phải yêu cầu cài đặt:
+model trong group do người dùng tự chọn. `group/main` hiện **bật** nhưng không agent
+nào dùng mặc định; OpenCode và OpenChamber đều dùng `group/leader`. Luôn kiểm
+`magpie groups`/`magpie group <tên>` trước khi kết luận failover; không reset group về
+bảng này nếu user chưa yêu cầu.
 
 ### `group/review` và `group/reviewplan`
 
@@ -350,11 +351,9 @@ magpie group reviewplan
 ```
 
 - `routing=order`, `stays=turn`; máy tham chiếu: `review` dùng
-  `freepi4/deepseek-v4.1-flash:high`, `reviewplan` dùng
-  `freepi/deepseek-v4.1-flash:high`.
-- Levels `high,max` (magpie mở levels khi đặt `effort=auto`; FreePi expose
-  `low,high,max` nhưng vẫn ghim `:high`), classifier `opencode-zen/jev-1.13-free`,
-  `effort=auto`.
+  `workbuddy-ai/deepseek-v4.1-flash` → `freepi4/deepseek-v4.1-flash:max`,
+  `reviewplan` dùng `freepi/deepseek-v4.1-flash:max` → WorkBuddy DeepSeek.
+- Levels `low,high,max`, classifier `opencode-zen/jev-1.13-free`, `effort=auto`.
 - Thêm bậc bằng `magpie group set review models+=<provider/model>`.
 - `scripts/setup-groups.sh` **chỉ tạo khi thiếu**; `finish.sh` không dùng `--force`,
   nên không xoá ladder tự thêm.
@@ -396,16 +395,16 @@ thật sự muốn tạo lại bảy group cố định). Cập nhật agent pro
 magpie group add "Review" \
   models=freepi/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set review levels=none,low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set review levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 magpie group add "Reviewplan" \
   models=freepi5/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set reviewplan levels=none,low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set reviewplan levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 
 magpie group add "Leader" \
   models=xingchi/gpt-6.1-sol:high,freepi6/deepseek-v4.1-flash,agy-cli/claude-opus-4-6-thinking,workbuddy-ai/deepseek-v4.1-flash-sg \
   routing=order stays=turn
-magpie group set leader levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set leader levels=max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
 Các group còn lại giữ như [`groups.md`](groups.md). Trỏ agent:
@@ -444,7 +443,7 @@ lại agent khi file đổi; phiên đang chạy vẫn giữ model/quyền của
   `group/leader`.
 - `scripts/setup-opencode.sh` mặc định không ghi đè file agent đã có. Muốn cập nhật
   cả file đã có, dùng `bash scripts/setup-opencode.sh --sync --no-mcp`: script backup
-  vào `~/.config/opencode/agents/backups/<timestamp>/`, giữ dòng `model:` cục bộ, ghi
+  vào `~/.config/opencode/agents-backups/<timestamp>/`, giữ dòng `model:` cục bộ, ghi
   atomic từng file và không đụng group/MCP. Không nhúng `--sync` vào `finish.sh`:
   mỗi lần đăng nhập không nên ghi đè prompt người dùng đã sửa tay.
 - `--sync` từ chối file target là symlink; kiểm source bằng `check-agents.py` trước

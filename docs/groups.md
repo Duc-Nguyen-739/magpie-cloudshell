@@ -11,8 +11,8 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 
 Tám group mẫu. Tất cả dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`, **không group nào có rule**. Levels hiện tại trên máy
-tham chiếu: `main` `low,high,max`; `leader` `high,max`; `review`/`reviewplan`/`coder`
-`max`; ba tester `high`. `group/compress` là group riêng của billion-context, do
+tham chiếu: `main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và
+ba tester `low,high,max`. `group/compress` là group riêng của billion-context, do
 người dùng tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
 `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
 docs), thường là bản sao ladder của `group/compress`.
@@ -22,8 +22,8 @@ docs), thường là bản sao ladder của `group/compress`.
 `stays=session` để hội thoại bám một tài khoản, prompt cache còn giá trị. Máy tham
 chiếu **bật** group này (không agent nào dùng mặc định; OpenCode/OpenChamber dùng
 `group/leader`). Ladder hiện tại: `freepi/deepseek-v4.1-flash` →
-`workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` (hai bậc `agy-cli` và
-`glm-5.3-flash` đang thiếu/không expose).
+`autoclaw/zai_glm-5.3-flash` (hai bậc `agy-cli` và `glm-5.3-flash` đang thiếu/không
+expose).
 
 ```sh
 magpie group add "Main" \
@@ -36,7 +36,7 @@ magpie group set main levels=low,high,max classifier=opencode-zen/jev-1.13-free 
 ### `group/leader` — OpenChamber: plan + điều phối
 
 `stays=turn`; máy tham chiếu hiện dùng `workbuddy-ai/minimax-m4:max` →
-`workbuddy-ai/deepseek-v4.1-flash:max`, levels `high,max`. Đây là group **ví dụ**;
+`workbuddy-ai/deepseek-v4.1-flash:max`, levels `max`. Đây là group **ví dụ**;
 model do bạn chọn. `gpt-6-astra` từng bị bỏ khỏi group vì pool upstream của Xingchi
 trả 503 — xem [`providers.md`](providers.md).
 
@@ -44,21 +44,20 @@ trả 503 — xem [`providers.md`](providers.md).
 magpie group add "Leader" \
   models=xingchi/gpt-6.1-sol:high,freepi6/deepseek-v4.1-flash,agy-cli/claude-opus-4-6-thinking,workbuddy-ai/deepseek-v4.1-flash-sg \
   routing=order stays=turn
-magpie group set leader levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set leader levels=max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
 ### `group/review` — khảo sát codebase và viết plan
 
 `stays=turn` để sau này thêm bậc failover mà không phải đổi kiểu giữ hội thoại.
-Levels `none,low,high,max` (magpie mở levels khi đặt `effort=auto`; FreePi expose
-`low,high,max` nhưng vẫn ghim `:high`), classifier
-`opencode-zen/jev-1.13-free` + `effort=auto` như các group khác.
+Levels `low,high,max`, classifier `opencode-zen/jev-1.13-free` + `effort=auto` như
+các group khác.
 
 ```sh
 magpie group add "Review" \
   models=freepi/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set review levels=none,low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set review levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
 Repo đã có ba bậc; thêm bằng `magpie group set review models+=<provider/model>`. Nên
@@ -66,7 +65,7 @@ Repo đã có ba bậc; thêm bằng `magpie group set review models+=<provider/
 
 ### `group/reviewplan` — kiểm chứng/sửa plan và audit cuối
 
-Dùng tài khoản FreePi5 để không giành slot với `review`; hai bậc WorkBuddy dự phòng.
+Dùng tài khoản FreePi chính để không giành slot với `review`; WorkBuddy dự phòng.
 Cùng levels/classifier với `group/review`; hiện chưa có model khác family nên việc
 kiểm chứng chưa độc lập hoàn toàn. Thêm model khác family khi có điều kiện.
 
@@ -74,7 +73,7 @@ kiểm chứng chưa độc lập hoàn toàn. Thêm model khác family khi có 
 magpie group add "Reviewplan" \
   models=freepi5/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set reviewplan levels=none,low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set reviewplan levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
 `scripts/setup-groups.sh` chỉ tạo hai group này khi thiếu; `--force` **không** reset
@@ -177,23 +176,24 @@ ba tester chạy song song mà không tranh nhau một ladder.
 
 **Thứ tự model.**
 
-- `main`: FreePi trước, rồi Hy4 flash (free, 1M), rồi GLM-5.3 Flash của AutoClaw.
+- `main`: FreePi trước, rồi GLM-5.3 Flash của AutoClaw.
   Nếu FreePi đầu ladder 429 nhiều thì bỏ khỏi group hoặc tắt tạm bằng
   `magpie group off main`.
 - `leader`: WorkBuddy MiniMax-M4 `:max` trước, DeepSeek V4.1 Flash `:max` dự phòng.
   Đây là ladder hiện tại của máy tham chiếu; bạn có thể đổi sang model khác.
-- `review`/`reviewplan`: FreePi DeepSeek V4.1 Flash; `reviewplan` dùng tài khoản
-  FreePi5 để không giành slot với `review`. Review đọc nhiều file nên cần theo dõi
-  quota; Reviewplan nên có model khác family khi thêm bậc.
-- `coder`: FreePi DeepSeek ở `high` — đủ mạnh cho code, không tốn quota WorkBuddy.
-- `tester`: FreePi2 → WorkBuddy DeepSeek SG (Agnes đang tắt nên bỏ khỏi ladder).
-- `tester-2`: FreePi7 → AutoClaw GLM.
-- `tester-3`: FreePi5 → AutoClaw GLM.
+- `review`: WorkBuddy DeepSeek V4.1 Flash trước, FreePi4 `:max` dự phòng.
+- `reviewplan`: FreePi `:max` trước, WorkBuddy DeepSeek dự phòng.
+- `coder`: FreePi3 `:max`, WorkBuddy DeepSeek dự phòng.
+- `tester`: FreePi2 `:high` → TokenHarbor Muse Ember (free) → AiHubMix Muse Ember
+  (free).
+- `tester-2`: FreePi7 `:high` → AutoClaw GLM → TokenHarbor Muse Ember.
+- `tester-3`: WorkBuddy DeepSeek → FreePi5 `:max` → AutoClaw GLM.
 
 **Chia tài khoản FreePi.** Trên máy tham chiếu: `main`/`reviewplan` dùng FreePi chính
 (15k credit/ngày), `review` FreePi4, `coder` FreePi3, `tester` FreePi2, `tester-2`
-FreePi7, `tester-3` FreePi5, `leader` FreePi6. Nhờ vậy ba tester và review/reviewplan
-chạy song song không giành một slot "one request at a time" của cùng tài khoản.
+FreePi7, `tester-3` FreePi5, `compress` FreePi6. Nhờ vậy ba tester và
+review/reviewplan chạy song song không giành một slot "one request at a time" của cùng
+tài khoản.
 
 `routing=order` nghĩa là model đầu trả lời; chỉ khi nó không trả lời được mới sang model
 sau.
@@ -202,9 +202,9 @@ sau.
 nhanh; dùng cho chat. `turn` cho phép đổi model mỗi lượt; dùng cho pipeline
 Leader → Review → Reviewplan → Coder → Tester.
 
-**`levels`.** Phần lớn group mở `low`, `high`, `max`; `review`/`reviewplan` mở thêm
-`none` (magpie tự mở levels khi đặt `effort=auto`). Model nào không có mức được chọn
-thì magpie gửi mức gần nhất.
+**`levels`.** Phần lớn group mở `low`, `high`, `max`; `leader` chỉ mở `max` (model
+trong ladder ghim `:max`). Model nào không có mức được chọn thì magpie gửi mức gần
+nhất.
 
 **`effort=auto` + `classifier`.** Mỗi lượt, model nhỏ `opencode-zen/jev-1.13-free` đọc
 yêu cầu và chọn mức reasoning thay vì agent luôn dùng một mức. Rẻ hơn cho câu hỏi ngắn,

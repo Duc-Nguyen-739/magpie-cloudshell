@@ -1,7 +1,7 @@
 # magpie trên Cloud Shell — cài một lần, chỉ còn đăng nhập
 
-Dựng lại **đúng** cấu hình magpie đang chạy trên một máy Cloud Shell thật: 21 provider
-(14 bật), 8 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
+Dựng lại **đúng** cấu hình magpie đang chạy trên một máy Cloud Shell thật: 20 provider
+(16 bật), 8 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
 headless không cần systemd, và hai lệnh `openchamber` / `openmagpie` in ra **link web đã
 kèm key** — bấm là vào, không phải dán gì. Model trong group do bạn tự chọn; repo không
 đồng bộ ladder từ máy tham chiếu.
@@ -158,19 +158,22 @@ qua các plugin đó, provider còn lại vẫn cài bình thường.
    instructions toàn cục `~/.config/opencode/AGENTS.md`, skill `jev-judge` và design
    doc Jev.
 6. Bật gateway + web UI, in link đã kèm key.
-7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision,
-   redaction, check-in AutoClaw, cỡ chữ…), bật `opencode-zen` nhưng chỉ expose
-   `jev-1.13-free`, bật `opencode-zen-free` (free tier hoạt động lại 2026-11-25); **giá model (input/output/cache)**
+7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision +
+   `visionEffort=max`, image gen, redaction, check-in AutoClaw, cỡ chữ…), bật
+   `opencode-zen` nhưng chỉ expose `jev-1.13-free`, bật `opencode-zen-free` (free
+   tier hoạt động lại 2026-11-25); **giá model (input/output/cache)**
    của WorkBuddy/Xingchi, context/output/reasoning của FreePi qua
    `scripts/setup-model-settings.sh`; settings giao diện OpenChamber qua
    `scripts/setup-openchamber.sh` (seed `config/openchamber-settings.json`, chỉ thêm
-   khoá thiếu); cài `billion-context` + config nén (template
-   `config/billion-context.json`, script `scripts/setup-billion-context.sh`).
+   khoá thiếu). `billion-context` **mặc định không cài**; muốn dùng thì thêm
+   `--billion-context` (template `config/billion-context.json`, script
+   `scripts/setup-billion-context.sh`).
 8. Tạo group còn thiếu + trỏ agent (chưa có model thì đăng nhập xong sẽ tự tạo).
    `finish.sh` không reset ladder đã có — model trong group do bạn chọn.
 9. In việc còn lại: đăng nhập.
 
-Tuỳ chọn: `--from-source`, `--minimal` (chỉ magpie, không OpenCode/OpenChamber), `--no-autostart`.
+Tuỳ chọn: `--from-source`, `--minimal` (chỉ magpie, không OpenCode/OpenChamber),
+`--no-autostart`, `--billion-context` (cài thêm billion-context).
 
 **Bước 3 — đăng nhập provider.** Xong, không phải cài gì nữa.
 
@@ -241,25 +244,24 @@ trong group là **ví dụ**; repo không đồng bộ ladder từ máy tham chi
 không reset group đã có. Bạn tự chọn model bằng
 `magpie group set <id> models=…` / `models+=…` / `models-=…`:
 
-| Group | Dùng cho | Model hiện tại (2026-12-09) |
+| Group | Dùng cho | Model hiện tại (2026-12-12) |
 |---|---|---|
-| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` |
+| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` |
 | `leader` | OpenCode + OpenChamber: quyết định + điều phối, `stays=turn` | `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
-| `review` | khảo sát + brief hướng + viết plan | `freepi/deepseek-v4.1-flash:max` |
-| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi5/deepseek-v4.1-flash:max` |
-| `coder` | viết code theo plan | `freepi6/deepseek-v4.1-flash:max` |
-| `tester` | chạy test, báo lỗi | `freepi4/deepseek-v4.1-flash:high` |
-| `tester-2` | tester độc lập | `freepi2/deepseek-v4.1-flash:high` |
-| `tester-3` | tester thứ ba | `freepi3/deepseek-v4.1-flash:high` |
-| `compress` | nén hội thoại cho billion-context, `routing=rotate` | `workbuddy-ai/deepseek-v4.1-flash` · `freepi7/deepseek-v4.1-flash` |
-| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `kiro/claude-haiku-4.5` → `openrouter/openrouter/free` |
+| `review` | khảo sát + brief hướng + viết plan | `workbuddy-ai/deepseek-v4.1-flash` → `freepi4/deepseek-v4.1-flash:max` |
+| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `coder` | viết code theo plan | `freepi3/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester` | chạy test, báo lỗi | `freepi2/deepseek-v4.1-flash:high` → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free` |
+| `tester-2` | tester độc lập | `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` → `tokenharbor/muse-ember-1.1:free` |
+| `tester-3` | tester thứ ba | `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` → `autoclaw/zai_glm-5.3-flash` |
+| `compress` | nén hội thoại cho billion-context, `routing=rotate` | `freepi6/deepseek-v4.1-flash` · `workbuddy-ai/deepseek-v4.1-flash` · `aihubmix/muse-ember-1.1-free` |
+| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free` |
 
 Tám group mẫu dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`; không group nào có rule. Levels hiện tại: `main`
-`low,high,max`; `leader` `high,max`; `review`/`reviewplan`/`coder` `max`;
-ba tester `high`. `group/compress` và `group/free` do bạn tự tạo và tự quản ladder
-(`free` thường là bản sao ladder của `compress`). Chi tiết:
-[`docs/groups.md`](docs/groups.md).
+`low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder`/ba tester
+`low,high,max`. `group/compress` và `group/free` do bạn tự tạo và tự quản ladder.
+Chi tiết: [`docs/groups.md`](docs/groups.md).
 
 Sau khi đăng nhập thêm provider, `finish.sh` chỉ áp lại giá/context/output và tạo group
 còn thiếu; muốn thêm model vào group đã có thì chạy
@@ -325,8 +327,10 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
 - **FreePi input/output**: cả bảy `freepi*/deepseek-v4.1-flash` đặt
   `--context 1048576 --output 32768 --vision on --reasoning low,high,max`;
   `--reasoning-override low,medium,high,max` giữ mức `max` mà catalog FreePi không khai.
-- **FreePi provider**: expose `deepseek-v4.1-flash`, queue 32, account-concurrency 1,
-  RPM off, `routing=drain` cho `freepi`.
+- **FreePi provider**: FreePi2–7 expose 4 model (`deepseek-v4.1-flash`,
+  `glm-5.3-flash`, `particle`, `savant-1.4`), queue 32, account-concurrency 1, RPM
+  off; `freepi` chính giữ danh sách model người dùng đã chọn, chỉ đặt
+  `routing=drain` + 1 slot/tài khoản.
 - **Xingchi**: model đang có dùng Responses API.
 
 Kiểm tra:
@@ -385,11 +389,11 @@ scripts/
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)
   install-chrome.sh         Chrome thật + Xvfb cho chrome-devtools headful (Google không cho đăng nhập headless)
-  setup-mcp.sh              MCP: magpie-sessions/search, Cloudflare docs, Chrome DevTools headful dưới xvfb-run (magpie-browser tắt)
+  setup-mcp.sh              MCP: magpie-sessions/vision/search, Cloudflare docs, Chrome DevTools headful dưới xvfb-run (magpie-browser tắt)
   setup-settings.sh         settings.json + trạng thái provider (chỉ thêm khoá thiếu)
   setup-openchamber.sh      settings giao diện OpenChamber (chỉ thêm khoá thiếu)
   setup-model-settings.sh   giá input/output/cache, context/output, efforts, API, FreePi
-  setup-billion-context.sh  cài package + plugin shim + config + đăng ký plugins
+  setup-billion-context.sh  tuỳ chọn: cài package + plugin shim + config + đăng ký plugins
   autoclaw-link.sh          in link localhost/preview để đăng nhập AutoClaw
   agnes-link.sh             trang local để đăng nhập Agnes (dán API key)
   agnes-login.mjs           server của trang đó

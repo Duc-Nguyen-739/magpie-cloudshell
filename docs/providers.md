@@ -678,9 +678,10 @@ magpie provider off opencode-zen-free    # tắt khi bể IP dùng chung cạn q
 
 ## Thêm relay OpenAI-compatible của riêng bạn
 
-Máy tham chiếu còn khai báo provider gọi thẳng trong `opencode.json` (`kiraai`,
-`takenbarbor`, `dsh`, `xingchi`); `disabled_providers` hiện là `kiraai`, `takenbarbor`,
-`dsh`, `kilo`. Cách gọn hơn là đưa chúng vào magpie, để mọi agent dùng chung:
+Máy tham chiếu còn khai báo provider gọi thẳng trong `opencode.jsonc` (`bynara`,
+`kiraai`, `kira`, `kiro`, `pendraa`, `amdradeon`, `dsh`, `tokenharbor`, `tokenhabor`);
+`disabled_providers` chặn hầu hết các entry đó. Cách gọn hơn là đưa chúng vào magpie,
+để mọi agent dùng chung:
 
 ```sh
 magpie provider add "My Relay" url=https://relay.example.com/v1 key=sk-…
