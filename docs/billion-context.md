@@ -4,19 +4,25 @@
 cơ chế compaction gốc. Repo này ghi lại cấu hình đang chạy và lỗi đã gặp để lần sau không
 phải chẩn đoán lại.
 
+> **Máy tham chiếu đang tắt billion-context** (2026-12-12): plugin shim đã gỡ,
+> `compaction.auto` để `true`. `bootstrap.sh` mặc định bỏ qua; chỉ cài khi chạy
+> `--billion-context`. Phần dưới giữ lại để bật lại khi cần.
+
 ## Nó nằm ở đâu
 
 | | |
 |---|---|
 | Plugin OpenCode | `~/.config/opencode/plugins/billion-context/index.js` — chỉ re-export gói npm |
-| Gói npm | `~/.local/lib/node_modules/billion-context` (bản đang chạy: **0.1.218**, cập nhật 2026-12-01; `scripts/setup-billion-context.sh` ghim `BILI_VERSION=0.1.218` và chỉ cài khi thiếu gói) |
+| Gói npm | `~/.local/lib/node_modules/billion-context` (bản đang chạy: **0.1.218**, cập nhật 2026-12-01; `scripts/setup-billion-context.sh` ghim `BILI_VERSION=0.1.218` và chỉ cài khi thiếu gói). Máy tham chiếu đã gỡ gói + shim ngày 2026-12-12 |
 | Config | `~/.config/billion-context/billion-context.json` |
 | Credential | `~/.config/billion-context/billion-context.json.summary-credentials.json` (key `magpie`) |
 | Server | từ 0.1.218 plugin native-client **tự sinh** proxy `node …/dist/index.js start --host 127.0.0.1 --port 18788` cho mỗi lần mở phiên; 18787 chỉ còn là lane chạy tay của bản cũ. Script dò 18788 rồi 18787 (`BILI_PORT`), mặc định 18788. Mọi lệnh health/reload dưới đây dùng **18788** |
 | State / log | `~/.local/state/billion-context/` — `bili.log`, `port-zone.json` |
 
-`opencode.json` đặt `"compaction": {"auto": false}` là **có chủ đích**: billion-context tự
-quyết định khi nào nén. Đừng bật lại compaction gốc, hai bên sẽ giành nhau.
+`opencode.jsonc` đặt `"compaction": {"auto": false}` khi bật billion-context là **có
+chủ đích**: billion-context tự quyết định khi nào nén. Đừng bật lại compaction gốc, hai
+bên sẽ giành nhau. Khi tắt billion-context (mặc định), để `auto: true` và không khai
+báo plugin shim.
 
 ## Lỗi đã gặp (2026-11-16)
 
@@ -191,20 +197,23 @@ có thể bị cắt; bỏ member đó hoặc đặt routing `order` với `work
 ## Cài trên máy khác
 
 Template: `config/billion-context.json`. Script: `scripts/setup-billion-context.sh`
-(`--force` ghi đè config, `--start` bật proxy). Script cài package, **patch bundle**
-(`scripts/patch-billion-context.py`), tạo plugin shim, copy config, đặt
-`compaction.auto=false`, **thêm plugin shim vào `plugins` của `opencode.json`** và
-reload proxy. Credential `magpie` vẫn phải thêm một lần qua web UI; repo không chứa key. Script **không** tạo group/model: tự tạo
-`group/compress` (`routing=rotate`, `stays=off`) và thêm model trước khi nén. Config
-mẫu đặt `group/compress.contextWindow` = **1.048.576**; nếu máy đã có config cũ
-(`262144`), chạy `--force` hoặc sửa tay rồi restart OpenCode.
+(`--force` ghi đè config, `--start` bật proxy). Chạy `bash bootstrap.sh
+--billion-context` (hoặc gọi thẳng script) mới cài; mặc định `bootstrap.sh` bỏ qua.
+Script cài package, **patch bundle** (`scripts/patch-billion-context.py`), tạo plugin
+shim, copy config, đặt `compaction.auto=false`, **thêm plugin shim vào `plugins` của
+`opencode.jsonc`** và reload proxy. Credential `magpie` vẫn phải thêm một lần qua web
+UI; repo không chứa key. Script **không** tạo group/model: tự tạo `group/compress`
+(`routing=rotate`, `stays=off`) và thêm model trước khi nén. Config mẫu đặt
+`group/compress.contextWindow` = **1.048.576**; nếu máy đã có config cũ (`262144`),
+chạy `--force` hoặc sửa tay rồi restart OpenCode.
 
-## Cấu hình đang dùng (cập nhật 2026-12-01)
+## Cấu hình đang dùng (cập nhật 2026-12-12)
 
 `compress` toàn cục: `nudgeGrowthTokens: 100000`, `preserveRecentTokens: 28000`,
 `preserveRecentMessages: 8`, `preserveRecentTools: ["read"]`, `maxSummaryLength: 30000`.
-`externalSummary`: bật, `concurrency: 8`, target `magpie/group/compress`,
-`targetTimeoutMs: 300000`, `totalTimeoutMs: 600000`, `maxSummaryBytes: 131072`.
+`externalSummary`: **tắt** (`enabled: false`) — máy tham chiếu dùng nén cục bộ; khi bật
+lại, target `magpie/group/compress`, `targetTimeoutMs: 300000`,
+`totalTimeoutMs: 600000`, `maxSummaryBytes: 131072`, `concurrency: 8`.
 Provider `group/compress`:
 `contextWindow: 1048576`, `outputTokens: 32768`; `hy4flash-free`: `contextWindow: 960000`,
 `outputTokens: 32768`.
@@ -213,7 +222,7 @@ Per-model (merge global → provider → model):
 
 | Model | nudge | preserve tokens | msgs | max context | summary cap | ghi chú |
 |---|---:|---:|---:|---:|---:|---|
-| `group/leader` | 30k | 40k | 8 | 18% | 60k | FreePi nhận tối đa 1,5 MB; xem lỗi 2026-12-01 và 2026-12-07 (`invalid_summary` 32.649 > 30.000) |
+| `group/leader` | 30k | 40k | 8 | 18% | 30k | FreePi nhận tối đa 1,5 MB; xem lỗi 2026-12-01 và 2026-12-07 |
 | `group/review` | 40k | 32k | 6 | 18% | 30k | `neverPreserveRecentTools: []`, `preserveRecentTools: ["bash"]` |
 | `group/reviewplan` | 40k | 32k | 6 | 18% | 30k | như review |
 | `group/coder` | 40k | 40k | 6 | 18% | 30k | |
@@ -308,7 +317,7 @@ chiếu, **chưa đo lại** ladder hiện tại.
 | `External summary input exceeds the target context budget` | kiểm tra `providers.magpie.models["group/compress"].contextWindow` (phải 1.048.576) và reference; chạy `scripts/patch-billion-context.py --check`, restart OpenCode. Xem mục 2026-12-05 |
 | `invalid_summary` (summary dài hơn cap) | chạy `scripts/patch-billion-context.py --check` — phải `2/2` ở **cả** `opencode-native.js` lẫn `index.js`; thiếu `index.js` thì cap nhỏ do model truyền (2.000–6.000) vẫn bị từ chối. Xem mục 2026-12-05 và 2026-12-07 |
 | `unknown ref` / `startId=bNNN` | chỉ dùng `mNNNNN` hoặc block đã tồn tại; `b138` là block chưa tạo |
-| summary bị từ chối vì dài | tăng `compress.maxSummaryLength` (Leader 60k, còn lại 30k) hoặc giảm `summaryMaxChars` từng range |
+| summary bị từ chối vì dài | tăng `compress.maxSummaryLength` (Leader 30k, còn lại 30k) hoặc giảm `summaryMaxChars` từng range |
 | `maxSummaryBytes` | tăng (tối đa 1 MiB); hiện 131072 |
 | `[storage] REFUSING TO START … PROVEN CORRUPT` + `model traffic goes direct (uncompressed)` | `index.db` hỏng, proxy không chạy, request đi thẳng không nén. Đổi tên `index.db{,.chk,.lock}` thành `*.corrupt-<ngày>` rồi mở phiên mới (mục Lỗi 2026-12-01) |
 | `headless.log`: `413 … the request is 2.x MB, over the 1.5 MB` | provider (FreePi) giới hạn body 1,5 MB. Hạ profile của group đó theo **byte**, không theo token; kiểm bằng `request: … outbound=` trong `bili.log` |

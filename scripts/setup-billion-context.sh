@@ -44,7 +44,7 @@ CRED="$CONFIG_DIR/billion-context.json.summary-credentials.json"
 TEMPLATE="$REPO_DIR/config/billion-context.json"
 PLUGIN_DIR="$HOME/.config/opencode/plugins/billion-context"
 PLUGIN="$PLUGIN_DIR/index.js"
-# OpenCode V2 dùng opencode.json; bản cũ dùng opencode.jsonc. Chọn file đang có.
+# OpenCode V2 dùng opencode.jsonc; bản cũ dùng opencode.json. Chọn file đang có.
 if [ -f "$HOME/.config/opencode/opencode.jsonc" ]; then
   OC_CONFIG="$HOME/.config/opencode/opencode.jsonc"
 else
@@ -149,54 +149,41 @@ else
 fi
 
 # ------------------------------------------- OpenCode nạp plugin billion-context
-# OpenCode V2 chỉ nạp plugin khai báo trong `plugins` của opencode.json; shim nằm
+# OpenCode V2 chỉ nạp plugin khai báo trong `plugins` của opencode.jsonc; shim nằm
 # trong ~/.config/opencode/plugins/ không tự được nạp. Giữ nguyên thứ tự cũ, chỉ
-# thêm khi thiếu.
+# thêm khi thiếu. JSONC được chấp nhận: bỏ comment dòng + dấu phẩy cuối trước khi
+# parse; ghi lại dạng JSON chuẩn (không giữ comment).
 if [ -f "$OC_CONFIG" ]; then
-  if [ "${OC_CONFIG##*.}" = "json" ]; then
-    if [ "$DRY" = 1 ]; then
-      if OC_CONFIG="$OC_CONFIG" PLUGIN_DIR="$PLUGIN_DIR" python3 - <<'PY'
-import json, os, sys
-try:
-    data = json.load(open(os.environ["OC_CONFIG"], encoding="utf-8"))
-except Exception:
-    raise SystemExit(1)
-raise SystemExit(0 if os.environ["PLUGIN_DIR"] in (data.get("plugins") or []) else 1)
-PY
-      then
-        ok "OpenCode: billion-context đã có trong plugins"
-      else
-        say "[dry-run] sẽ thêm billion-context vào plugins"
-      fi
-    else
-      state="$(OC_CONFIG="$OC_CONFIG" PLUGIN_DIR="$PLUGIN_DIR" python3 - <<'PY'
-import json, os, sys
+  state="$(OC_CONFIG="$OC_CONFIG" PLUGIN_DIR="$PLUGIN_DIR" DRY="$DRY" python3 - <<'PY'
+import json, os, re, sys
 p = os.environ["OC_CONFIG"]
 plugin = os.environ["PLUGIN_DIR"]
-with open(p, encoding="utf-8") as f:
-    data = json.load(f)
+text = open(p, encoding="utf-8").read()
+text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+text = re.sub(r",(\s*[}\]])", r"\1", text)
+data = json.loads(text)
 plugins = data.get("plugins")
 if not isinstance(plugins, list):
     plugins = []
 if plugin in plugins:
     print("present")
-else:
-    plugins.append(plugin)
-    data["plugins"] = plugins
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print("added")
+    raise SystemExit(0)
+if os.environ.get("DRY") == "1":
+    print("would-add")
+    raise SystemExit(0)
+plugins.append(plugin)
+data["plugins"] = plugins
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+print("added")
 PY
 )" || { warn "không đọc/ghi được $OC_CONFIG — thêm tay vào plugins: $PLUGIN_DIR"; state=""; }
-      case "$state" in
-        added)   ok "OpenCode: đã thêm billion-context vào plugins" ;;
-        present) ok "OpenCode: billion-context đã có trong plugins" ;;
-      esac
-    fi
-  else
-    warn "OpenCode dùng $OC_CONFIG (JSONC) — thêm tay vào plugins: $PLUGIN_DIR"
-  fi
+  case "$state" in
+    added)     ok "OpenCode: đã thêm billion-context vào plugins" ;;
+    present)   ok "OpenCode: billion-context đã có trong plugins" ;;
+    would-add) say "[dry-run] sẽ thêm billion-context vào plugins" ;;
+  esac
 fi
 
 # ---------------------------------------------------------------- port

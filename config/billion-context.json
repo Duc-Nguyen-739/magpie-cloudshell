@@ -26,7 +26,7 @@
             "nudgeGrowthTokens": 30000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 8,
-            "maxSummaryLength": 60000,
+            "maxSummaryLength": 30000,
             "maxContextLimit": "18%"
           }
         },
@@ -97,7 +97,7 @@
             "nudgeGrowthTokens": 30000,
             "preserveRecentTokens": 40000,
             "preserveRecentMessages": 8,
-            "maxSummaryLength": 60000,
+            "maxSummaryLength": 30000,
             "maxContextLimit": "18%"
           }
         },
@@ -238,7 +238,7 @@
     ],
     "maxSummaryLength": 30000,
     "externalSummary": {
-      "enabled": true,
+      "enabled": false,
       "concurrency": 8,
       "targets": [
         "magpie/group/compress"

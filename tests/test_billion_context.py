@@ -26,7 +26,7 @@ class BillionContextConfigTests(unittest.TestCase):
 
     def test_external_summary_budget_and_target(self) -> None:
         ext = self.data["compress"]["externalSummary"]
-        self.assertTrue(ext["enabled"])
+        self.assertFalse(ext["enabled"])
         self.assertEqual(ext["targets"], ["magpie/group/compress"])
         self.assertEqual(ext["concurrency"], 8)
         self.assertEqual(ext["budget"]["targetTimeoutMs"], 300000)
@@ -38,13 +38,13 @@ class BillionContextConfigTests(unittest.TestCase):
         self.assertEqual(leader["nudgeGrowthTokens"], 30000)
         self.assertEqual(leader["preserveRecentTokens"], 40000)
         self.assertEqual(leader["preserveRecentMessages"], 8)
-        self.assertEqual(leader["maxSummaryLength"], 60000)
+        self.assertEqual(leader["maxSummaryLength"], 30000)
         self.assertEqual(leader["maxContextLimit"], "18%")
-        # Leader và entry đi cùng được nâng lên 60k sau lỗi invalid_summary
-        # 30.699/32.649; các vai khác vẫn giữ 30k.
+        # Leader và entry đi cùng giữ 30k sau khi hạ trần bộ nhớ đệm; các vai
+        # khác cũng 30k.
         self.assertEqual(
             self.models["workbuddy-ai/deepseek-v4.1-flash-sg"]["compress"]["maxSummaryLength"],
-            60000,
+            30000,
         )
         for name in ("group/review", "group/reviewplan", "group/coder", "group/tester"):
             self.assertEqual(self.models[name]["compress"]["maxSummaryLength"], 30000, name)

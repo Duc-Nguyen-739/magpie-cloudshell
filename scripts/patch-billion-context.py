@@ -159,12 +159,16 @@ def patches_for(path: Path) -> list:
 
 
 def bundle_paths(extra: list[str]) -> list[Path]:
-    paths = list(DEFAULT_BUNDLES)
-    for raw in extra:
-        p = Path(raw)
-        if p not in paths:
-            paths.append(p)
-    return paths
+    # Có đường dẫn truyền vào thì chỉ patch đúng những file đó: test và máy không
+    # cài billion-context không cần bản trong ~/.local/lib.
+    if extra:
+        paths: list[Path] = []
+        for raw in extra:
+            p = Path(raw)
+            if p not in paths:
+                paths.append(p)
+        return paths
+    return list(DEFAULT_BUNDLES)
 
 
 def parse_args(argv: list[str]) -> tuple[bool, list[str]]:

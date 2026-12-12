@@ -2,10 +2,11 @@
 # bootstrap.sh — cài đặt một lần: magpie + provider plugin + OpenCode + OpenChamber
 # + các lệnh tiện dụng (openchamber, openmagpie, magpie-headless-*).
 #
-#   bash bootstrap.sh              cài đủ
+#   bash bootstrap.sh              cài đủ (không cài billion-context)
 #   bash bootstrap.sh --from-source   build magpie từ repo chính chủ (cần Go)
 #   bash bootstrap.sh --minimal    chỉ magpie (bỏ OpenCode/OpenChamber)
 #   bash bootstrap.sh --no-autostart  không thêm hook vào ~/.bashrc
+#   bash bootstrap.sh --billion-context  cài/đụng billion-context (mặc định bỏ qua)
 #
 # Chạy lại nhiều lần vẫn an toàn: bước nào có rồi thì bỏ qua.
 set -uo pipefail
@@ -16,12 +17,15 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.npm-global/bin:$PATH"
 MINIMAL=0
 AUTOSTART=1
 FROM_SOURCE=0
+BILLION_CONTEXT=0
 for a in "$@"; do
   case "$a" in
     --minimal)      MINIMAL=1 ;;
     --no-autostart) AUTOSTART=0 ;;
+    --billion-context)    BILLION_CONTEXT=1 ;;
+    --no-billion-context) BILLION_CONTEXT=0 ;;
     --from-source)  FROM_SOURCE=1 ;;
-    -h|--help)      sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)      sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) printf 'tham số lạ: %s\n' "$a" >&2; exit 2 ;;
   esac
 done
@@ -131,7 +135,11 @@ bash "$REPO_DIR/scripts/setup-settings.sh" || warn "chưa đặt được settin
 bash "$REPO_DIR/scripts/setup-model-settings.sh" || warn "chưa đặt được giá/context/output (đăng nhập rồi chạy lại)"
 if [ "$MINIMAL" != 1 ]; then
   bash "$REPO_DIR/scripts/setup-openchamber.sh" || warn "chưa đặt được settings OpenChamber"
-  bash "$REPO_DIR/scripts/setup-billion-context.sh" || warn "billion-context chưa cài được"
+  if [ "$BILLION_CONTEXT" = 1 ]; then
+    bash "$REPO_DIR/scripts/setup-billion-context.sh" || warn "billion-context chưa cài được"
+  else
+    warn "billion-context: bỏ qua (mặc định; --billion-context để cài)"
+  fi
 fi
 
 # ------------------------------------------------ 8. group + agent (nếu có model)

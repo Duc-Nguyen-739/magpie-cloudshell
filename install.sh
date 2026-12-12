@@ -6,6 +6,7 @@
 #   bash install.sh --from-source        # build magpie từ repo chính chủ
 #   bash install.sh --minimal            # chỉ magpie, bỏ OpenCode/OpenChamber
 #   bash install.sh --no-autostart       # không thêm hook vào ~/.bashrc
+#   bash install.sh --billion-context    # cài thêm billion-context (mặc định bỏ qua)
 #
 # Từ máy khác, một dòng:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)
@@ -23,7 +24,7 @@ die() { printf '  ✗ %s\n' "$*" >&2; exit 1; }
 
 case "${1:-}" in
   -h|--help)
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
 esac
