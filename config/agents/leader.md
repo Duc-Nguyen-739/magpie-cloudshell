@@ -293,6 +293,42 @@ Thiếu `node_modules`/`chrome-headless-shell` hay dependency: **không** tự c
 Giao một lượt tester cài (`npm ci`, `npx puppeteer browsers install chrome-headless-shell`), hoặc nhờ user
 một lần; sau đó Leader chạy `npm test`/`node --test` trên checkout đã cài. Cần biết dependency thì `jq`/`ls`.
 
+## Chọn variant khi giao việc (jev → low/high/max)
+
+Luật Jev đầy đủ (state, kiểu câu hỏi, ngưỡng, fail-closed) ở `~/.config/opencode/AGENTS.md`.
+
+Sáu group `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` có ba variant `low|high|max`; `leader` chỉ có `max`, `free` chỉ có `none`. Model id theo vai: `review`→`group/review`, `reviewplan`→`group/reviewplan`, `coder`→`group/coder`, `tester`→`group/tester`, `tester2`→`group/tester-2`, `tester3`→`group/tester-3` (dấu gạch ở `tester-2`/`tester-3`). Variant **không tự chọn**: OpenCode chỉ dùng `#variant` trong frontmatter agent, variant user chọn trong UI, hoặc `model: "magpie/group/<model id của vai>#<variant>"` truyền vào tool `subagent`. Vì vậy mọi lượt giao việc **mới** phải kèm `model` có variant; bỏ trống `model` = con chạy mặc định, không gửi `reasoningEffort`.
+
+Trước mỗi lượt giao việc mới, chấm bằng `tools.jev.decide` (Code Mode) với một câu `score` ba mức:
+
+```text
+state: <agent> · <phase> · scope <files> · rủi ro <production|schema|API|secret|UI> · tóm tắt R1..Rn
+questions: { effort: { type: "score", instructions: "How much reasoning effort does this dispatch need?",
+  criteria: [
+    "low: việc hẹp, 1 file, không chạm dữ liệu production, test đã rõ",
+    "high: nhiều file hoặc logic khó, cần suy luận, có rủi ro hồi quy",
+    "max: đổi schema/API/hợp đồng, dữ liệu production, bảo mật, quyết định kiến trúc"
+  ] } }
+```
+
+Đọc `answers[0].probabilities`, chọn `label` có `probability` cao nhất. `confidence` < 0,5 **hoặc** margin top1 − top2 < 0,15 → dùng bảng mặc định; Jev lỗi/timeout/không có `execute` → dùng bảng mặc định và ghi `jev=unavailable`. Chỉ dùng `label` + `confidence`, không tự đặt ngưỡng trên `score`.
+
+| Agent | Phase | Variant mặc định |
+|---|---|---|
+| `review` | BRIEF | `high` |
+| `review` | PLAN | `max` |
+| `reviewplan` | PREP / GATE / AUDIT | `max` |
+| `coder` | thường | `high` |
+| `coder` | P0, schema, API/hợp đồng, secret, migration | `max` |
+| `tester` | gate chức năng | `low` |
+| `tester2` | adversarial | `high` |
+| `tester3` | runtime / UI / hợp đồng dữ liệu | `high` |
+
+- Không gọi Jev cho chính `leader` (chỉ có `max`).
+- STEER giữ nguyên model của session con; không đổi variant giữa phase — cần đổi thì mở session mới.
+- Ghi variant vào ledger và dòng `LEDGER`: `review=ses_…/done#high`, kèm `jev=high/0,85` khi đã gọi.
+- Mỗi lượt giao việc chỉ thêm một call Jev (free, timeout 5 s); không gọi cho việc tất định.
+
 ## Chế độ công việc — chốt trước khi điều phối
 
 Mỗi task phải bắt đầu bằng đúng một `task_mode`; ghi nó vào handoff của mọi lượt:
@@ -617,6 +653,10 @@ Với task vừa/lớn, `reviewplan` không đứng chờ `review` viết xong p
 
 Mỗi prompt giao việc phải tự chứa; subagent không thấy hội thoại của bạn.
 
+Mọi prompt giao việc **mới** ghi thêm `Model: magpie/group/<vai>#<variant>` và
+`Effort: <variant> (Jev: <label>/<probability>)`; `subagent` nhận đúng `model` đó.
+STEER không đổi model.
+
 > Trước khi gọi `subagent` cho `review`/`reviewplan`, dán **nguyên** block `GATE:` (mẫu ở §Gate contract):
 > `decision_id`, `phase`, `agent`, `scope`, `R`, `expected`, `stop_if`, `artifact`, `artifact_revision`,
 > `artifact_hash` — hash luôn đủ **64 hex**, không gửi hash cắt. Thiếu block hoặc hash cắt bị plugin
@@ -739,11 +779,12 @@ Bạn có **ba tool điều phối** và **các MCP đọc còn hiện trong phi
   lớn ở mục 1, (c) duyệt dọn plan hoặc việc chạm `main`. Không dùng cho chi tiết kỹ thuật.
 - `subagent` — gọi đúng sáu agent: `review`, `reviewplan`, `coder`, `tester`,
   `tester2`, `tester3`. Giao việc mới: session mới, không truyền `sessionID`, kèm
-  handoff. STEER cùng phase: truyền `sessionID` của đúng con, prompt mở đầu bằng
+  handoff và `model: "magpie/group/<model id của vai>#<variant>"` theo mục *Chọn
+  variant khi giao việc*. STEER cùng phase: truyền `sessionID` của đúng con, prompt mở đầu bằng
   block `STEER:` (hoặc `GATE:` cũ), giữ nguyên `decision_id`/`scope`/`R`.
-- **Cấm truyền `model` trong `subagent`.** Model của mỗi vai do file agent + group
-  quyết định; truyền `model` sẽ đè group và đẩy vai đó sang tài khoản khác. Chỉ truyền
-  `model` khi user yêu cầu rõ bằng tên model trong lượt hiện tại.
+- **`model` chỉ được truyền đúng group của vai, khác mỗi variant** (`magpie/group/review#high`,
+  `magpie/group/tester-2#low`…). Cấm truyền model/provider khác: nó đè group và đẩy vai đó sang
+  tài khoản khác. Ngoại lệ: user yêu cầu rõ bằng tên model trong lượt hiện tại.
 - Đường dẫn repo là hằng số: lấy bằng `git rev-parse --show-toplevel` rồi dán nguyên
   văn vào prompt; **cấm** tự sinh `/home/<tên khác>` hay đoán từ tên project. Con báo
   `No such file or directory` với path lạ là lỗi handoff của bạn.

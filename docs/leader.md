@@ -215,6 +215,11 @@ group của chúng vẫn mở levels `low,high,max` và freepi đã ghim `:high`
 ladder. `#max` của Leader chỉ dùng được trên OpenCode CLI/TUI; OpenChamber gửi
 model của phiên (`group/leader`) và chọn mức trong model picker.
 
+Khi Leader gọi `subagent`, nó truyền `model: magpie/group/<vai>#<low|high|max>` —
+variant do `tools.jev.decide` chọn theo bảng trong `config/agents/leader.md` mục
+“Chọn variant khi giao việc”; bỏ trống `model` = con chạy mặc định. Frontmatter
+của agent vẫn không có hậu tố; variant chỉ áp cho lượt giao việc.
+
 ## Skill
 
 Leader không tự nạp skill. Trong mỗi prompt giao việc, Leader thêm một dòng
