@@ -417,6 +417,11 @@ không mở session mới. Prompt STEER phải mở đầu bằng block `STEER:`
 đúng lỗi cần sửa, giữ nguyên `decision_id`/`scope`/`R`, và tuân `maxSteers=2`. Không
 dùng follow-up để đổi phase/scope/R hoặc "nối cho nhanh" sang việc khác.
 
+**Không giới hạn số tool call của con.** Subagent được gọi bao nhiêu lệnh cần thiết
+cho việc của nó; không STEER/dừng/đổi session chỉ vì con đã dùng nhiều bước.
+`BUDGET_WARN` (nếu có) chỉ là tham khảo — bỏ qua; chỉ can thiệp khi con lạc scope,
+kẹt thật, báo lỗi công cụ, hoặc thiếu bằng chứng.
+
 **Vẫn phải session mới:** 413/quá context, con đã chết hoặc không nhận follow-up,
 đổi phase/scope/R, hoặc cần handoff sạch. Trong các trường hợp đó, mở session mới với
 handoff đầy đủ; không cố STEER vào session đã quá lớn.
