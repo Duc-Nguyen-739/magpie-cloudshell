@@ -8,6 +8,7 @@
 #   bash scripts/setup-agents.sh --dry-run
 set -uo pipefail
 
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.npm-global/bin:$PATH"
 
 DRY=0
@@ -60,6 +61,38 @@ if have_agent "OpenCode"; then
   elif magpie opencode small 2>/dev/null | grep -q 'magpie/'; then
     say "OpenCode small → mặc định"
     run magpie opencode small default && ok "small model về mặc định"
+  fi
+
+  # Compaction model (OpenCode V2): summary khi nén dùng group/free; máy chưa có
+  # free thì group/compress; chưa có cả hai thì để OpenCode tự chọn. Chỉ thêm khi
+  # thiếu — model người dùng đã đặt khác được giữ nguyên và cảnh báo.
+  oc_cfg=""
+  for f in "$HOME/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.json"; do
+    [ -f "$f" ] && { oc_cfg="$f"; break; }
+  done
+  compaction_model=""
+  if printf '%s\n' "$groups_now" | grep -q "group/free"; then
+    compaction_model="magpie/group/free"
+  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
+    compaction_model="magpie/group/compress"
+  fi
+  if [ -n "$compaction_model" ] && [ -n "$oc_cfg" ] && [ -f "$REPO_DIR/scripts/set-opencode-compaction.py" ]; then
+    if [ "$DRY" = 1 ]; then
+      state="$(python3 "$REPO_DIR/scripts/set-opencode-compaction.py" "$oc_cfg" "$compaction_model" --dry-run 2>/dev/null || true)"
+    else
+      state="$(python3 "$REPO_DIR/scripts/set-opencode-compaction.py" "$oc_cfg" "$compaction_model" 2>/dev/null || true)"
+    fi
+    case "$state" in
+      added)       ok "OpenCode compaction → $compaction_model" ;;
+      present)     ok "OpenCode compaction đã là $compaction_model" ;;
+      would-add)   say "[dry-run] sẽ đặt OpenCode compaction → $compaction_model" ;;
+      different:*) warn "OpenCode compaction đang là '${state#different:}' — giữ nguyên (sửa agents.compaction trong $oc_cfg nếu muốn đổi)" ;;
+      *)           warn "không đọc/ghi được $oc_cfg — thêm tay agents.compaction.model=$compaction_model" ;;
+    esac
+  elif [ -z "$oc_cfg" ]; then
+    say "chưa có opencode.jsonc — bỏ qua compaction model"
+  elif [ -z "$compaction_model" ]; then
+    say "chưa có group/free hay group/compress — để OpenCode tự chọn model nén"
   fi
 else
   warn "không thấy OpenCode (cài bằng bash scripts/install-opencode.sh)"

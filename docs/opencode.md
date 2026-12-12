@@ -52,6 +52,30 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
 OpenCode V2 tự nạp lại cấu hình khi file đổi; agent đang chạy vẫn giữ model của phiên
 hiện tại — mở phiên mới.
 
+## Nén hội thoại dùng group/free
+
+OpenCode V2 tự viết summary khi nén hội thoại. Đặt model viết summary trong
+`~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+"agents": {
+  "compaction": { "model": "magpie/group/free" }
+}
+```
+
+`scripts/setup-agents.sh` (chạy trong `bootstrap.sh` và `finish.sh`) tự thêm khoá này
+khi máy có `group/free`; máy chưa có free thì dùng `group/compress`; chưa có cả hai
+thì để OpenCode tự chọn (model của session). Script chỉ thêm khi thiếu — nếu bạn đã
+đặt model khác, nó giữ nguyên và cảnh báo.
+
+- `group/free` là free-tier: request nén dài có thể chậm hoặc rate-limit; nếu fail,
+  OpenCode chỉ fallback về model session khi **không resolve được** model, không phải
+  khi request lỗi. Theo dõi lượt nén đầu tiên.
+- Ngưỡng nén do `compaction.buffer` (mặc định 15% context) quyết định, không phải
+  `context=200k` của group.
+- Kiểm tra: `opencode api get /api/agent/compaction` → model `group/free`.
+- Revert: xoá `agents.compaction` hoặc đặt `"model"` về model của group chính.
+
 ## Provider khác trong cùng file
 
 Máy này còn khai báo một số provider gọi thẳng: `bynara`, `kiraai`, `kira`, `kiro`,

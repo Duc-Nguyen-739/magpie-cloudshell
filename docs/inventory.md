@@ -148,7 +148,7 @@ OpenCode/OpenChamber. Cả hai do người dùng tạo và quản ladder.
 
 | Agent | Model | File magpie sửa |
 |---|---|---|
-| OpenCode | `magpie/group/leader`; small model `magpie/group/free` | `~/.config/opencode/opencode.jsonc` |
+| OpenCode | `magpie/group/leader`; small model `magpie/group/free`; compaction `magpie/group/free` | `~/.config/opencode/opencode.jsonc` |
 | OpenChamber | `magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`, small `magpie/group/free` | `~/.config/openchamber/settings.json` |
 | Gemini CLI | (auth google, không đặt model) | `~/.gemini/settings.json` |
 | Antigravity CLI | — | `~/.gemini/antigravity-cli/settings.json` |
@@ -162,6 +162,8 @@ OpenCode/OpenChamber. Cả hai do người dùng tạo và quản ladder.
   danh sách hiện tại (8 `group/*` + các model lẻ đang expose); file không có khoá
   `models`.
 - `model: magpie/group/leader`; small model `magpie/group/free` (`agents.title.model`).
+- `agents.compaction.model = magpie/group/free` — lượt nén dùng group/free;
+  `scripts/setup-agents.sh` thêm khi thiếu (máy chưa có free thì group/compress).
 - `compaction.auto: true` — máy này **không dùng** billion-context nên để OpenCode tự
   nén. Nếu bật `--billion-context`, `setup-billion-context.sh` đặt lại `false`.
 - Không có khoá `plugins`; plugin một file trong `~/.config/opencode/plugins/` tự nạp.

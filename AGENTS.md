@@ -142,7 +142,7 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   thẳng `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
   `opencode.jsonc`. `model: magpie/group/leader`, small model trỏ
   `magpie/group/free` (tác vụ phụ: title, tóm tắt, docs — người dùng tự quản ladder ở
-  đó). OpenChamber đặt
+  đó), compaction model cũng trỏ `magpie/group/free` (nén hội thoại). OpenChamber đặt
   `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`,
   `smallModelOverride: magpie/group/free` trong `~/.config/openchamber/settings.json`;
   settings giao diện khác lấy từ `config/openchamber-settings.json`; agent `leader` +
