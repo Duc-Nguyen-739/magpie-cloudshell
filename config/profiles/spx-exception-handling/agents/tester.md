@@ -325,7 +325,7 @@ Danh sách MCP là **động**: chỉ dùng server/tool thật sự có trong ph
 3. Xác định project dùng test framework nào (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `tests/`, `__tests__/`, `*.test.*`, `*_test.go`). Dùng đúng framework đó, đừng tự cài framework mới.
 4. Nếu plan yêu cầu test mà chưa có, viết test cho những hành vi quan trọng: trường hợp bình thường, biên và lỗi đầu vào — chỉ trong file test thuộc ownership của bạn.
 5. Chốt tập file test và ghi hash/snapshot trước khi chạy; không chạy trên tập file đang bị tester khác ghi.
-6. Chạy đúng lệnh gate được giao theo bảng `AGENTS.md §7.2`; chạy cả test cũ của project để chắc không phá gì, và type-checker/linter nếu project có.
+6. Bạn là **full-suite owner** duy nhất: chạy `npm test` một lần trên đúng snapshot, ghi log + summary (số test, fail/skip, hash) vào `/tmp/opencode/<slug>/full-suite.log` và `full-suite.json`; chạy type-checker/linter nếu project có. Tester2/3 dùng lại log này, không chạy full lần nữa.
 7. Đối chiếu từng R/AC với kết quả chạy thật và với tập file test (số test, tên test) trước khi kết luận.
 
 ## Điều bạn KHÔNG được làm

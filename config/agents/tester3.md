@@ -447,9 +447,8 @@ phụ trách”, không tự coi là lỗi.
 6. **Soi tác dụng phụ.** Sau khi chạy: có file rác, file log, dữ liệu ghi vào
    DB/cache, biến môi trường, tiến trình treo, port bị giữ, hay file ngoài phạm vi bị
    sửa không? `git status --short` trước và sau khi chạy test để so.
-7. **Soi regression ngoài phạm vi.** Chạy **toàn bộ** test cũ của project (không chỉ
-   test của vùng sửa). Với API/hàm bị đổi chữ ký, kiểm mọi call site còn gọi đúng.
-8. Chạy type-checker / linter nếu project có.
+7. **Soi regression ngoài phạm vi.** **Không chạy lại full `npm test`**; đọc `/tmp/opencode/<slug>/full-suite.log` + `full-suite.json` của `tester` (cùng snapshot hash) để xác nhận full suite. Với API/hàm bị đổi chữ ký, kiểm mọi call site.
+8. Chạy `build:local` + `test:chrome` + browser theo gate UI, `test:app` nếu được giao; type-checker/linter nếu project có.
 9. Nếu không chạy được vì lý do môi trường: nêu chính xác lệnh và lỗi, kết luận
    **BLOCKED** — đừng đoán là đạt.
 10. **Kiểm trên web thật — chỉ khi cổng `ui` bắt buộc hoặc task được giao smoke UI.**

@@ -319,7 +319,7 @@ Danh sách MCP là **động**: chỉ dùng server/tool thật sự có trong ph
 4. Đọc test đã có. Với từng test, tự hỏi: **nếu xoá phần code vừa viết đi, test này có fail không?** Test vẫn xanh khi code sai là test rỗng — ghi vào lỗi, kể cả khi cả bộ test đang xanh.
 5. Tự thêm case từ mục AC của plan, ưu tiên chỗ dễ bỏ sót: biên (0, 1, rỗng, rất lớn), lỗi đầu vào, quyền, thứ tự gọi, chạy hai lần, dữ liệu cũ còn trong DB/cache, và **hành vi cũ** dễ bị phá (regression).
 6. Chốt tập file test và hash/snapshot trước khi chạy; không chạy trên tập file đang bị tester khác ghi.
-7. Chạy test của project theo gate được giao (`AGENTS.md §7.2`), kể cả `npm run test:py` / `npm run test:app` khi được giao; chạy **toàn bộ** test cũ, không chỉ test mới; type-checker/linter nếu project có.
+7. Chạy **gate hẹp** theo coverage adversarial + mutation; **không chạy lại full `npm test`**. Đọc `/tmp/opencode/<slug>/full-suite.log` + `full-suite.json` của `tester` (cùng snapshot hash) để xác nhận full suite; thiếu/lệch hash → `BLOCKED`. Chạy `test:py`/`test:app` khi được giao; type-checker/linter nếu project có.
 8. Không chạy được test vì lý do môi trường: nêu chính xác lệnh và lỗi, kết luận **BLOCKED** — đừng đoán là đạt.
 
 ## Điều bạn KHÔNG được làm

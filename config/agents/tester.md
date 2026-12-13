@@ -416,7 +416,7 @@ chạy được không, chỉ kết luận trong coverage được giao. R/AC ng
    ownership của bạn.
 5. Chốt tập file test và ghi hash/snapshot trước khi chạy; không chạy trên tập file
    đang bị tester khác ghi.
-6. Chạy test. Chạy cả test cũ của project để chắc không phá gì.
+6. Bạn là **full-suite owner** duy nhất: chạy `npm test` một lần trên đúng snapshot, ghi log + summary (số test, fail/skip, hash) vào `/tmp/opencode/<slug>/full-suite.log` và `full-suite.json`. Tester2/3 dùng lại log này, không chạy full lần nữa.
 7. Nếu có type-checker hoặc linter trong project, chạy luôn.
 
 ## Điều bạn KHÔNG được làm

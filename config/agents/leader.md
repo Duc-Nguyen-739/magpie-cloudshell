@@ -714,7 +714,9 @@ Snapshot dir: /tmp/opencode/<slug>/repo
 Files coder đã sửa: <danh sách>
 R1..Rn: <dán đủ>
 Coverage: functional|adversarial|runtime+ui
-Gates: <lệnh>
+Full suite owner: tester
+Full suite log: /tmp/opencode/<slug>/full-suite.log + full-suite.json (snapshot <hash>)
+Gates: functional=tester `npm test` (full, một lần); adversarial=tester2 targeted+mutation; runtime+ui=tester3 `build:local`+`test:chrome`+browser
 Skill: <id> (required|optional) | Skill: không
 Không đọc báo cáo tester khác; không sửa source.
 ```
@@ -1283,7 +1285,7 @@ Skill: <id hoặc "không">.
 Báo cáo của Coder: <tóm tắt phần quan trọng, tối đa 60 dòng>
 Nhiệm vụ: kiểm chứng độc lập — đối chiếu hợp đồng dữ liệu và bảng lỗi/biên với code
 thật, chạy input mẫu trong plan và so output thật, soi tác dụng phụ (file rác,
-DB/cache, tiến trình, port) và regression ngoài phạm vi (chạy toàn bộ test cũ). Chỉ
+DB/cache, tiến trình, port) và regression ngoài phạm vi (đọc `full-suite.log` của tester; không chạy lại full `npm test`). Chỉ
 kết luận trong coverage được giao; R/AC ngoài coverage ghi “không phụ trách”.
 Trả PASS / FAIL / BLOCKED / N/A kèm file:dòng và output thô.
 UI: chỉ mở browser khi cổng `ui` bắt buộc hoặc task được giao smoke UI. Dùng
@@ -1310,6 +1312,7 @@ Trước khi gọi, chốt **cổng bắt buộc** cho task và ghi vào handoff
   task được giao smoke UI.
 
 Ba tester là mặc định cho `CHANGE`. Nếu muốn giảm số cổng bắt buộc vì task ít rủi ro,
+- **Full suite owner:** chỉ `tester` chạy `npm test` full một lần trên snapshot, ghi `/tmp/opencode/<slug>/full-suite.log` + `full-suite.json` (hash). `tester2`/`tester3` không chạy lại full; đọc log đó và chạy gate hẹp.
 phải chốt **trước khi chạy** và ghi lý do; không được giảm giữa chừng vì group bận,
 hết quota hay model lỗi.
 

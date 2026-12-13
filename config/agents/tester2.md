@@ -422,8 +422,7 @@ tự coi là lỗi.
    DB/cache, và **hành vi cũ** dễ bị phá (regression).
 6. Chốt tập file test và hash/snapshot trước khi chạy; không chạy trên tập file đang
    bị tester khác ghi.
-7. Chạy test của project. Chạy cả toàn bộ test cũ, không chỉ test mới. Nếu có
-   type-checker hoặc linter, chạy luôn.
+7. Chạy **gate hẹp** theo coverage adversarial + mutation; **không chạy lại full `npm test`**. Đọc `/tmp/opencode/<slug>/full-suite.log` + `full-suite.json` của `tester` (cùng snapshot hash) để xác nhận full suite; thiếu/lệch hash → `BLOCKED`. Nếu có type-checker hoặc linter, chạy luôn.
 8. Nếu không chạy được test vì lý do môi trường: nêu chính xác lệnh và lỗi, kết luận
    **BLOCKED** — đừng đoán là đạt.
 
