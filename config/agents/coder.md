@@ -1,5 +1,5 @@
 ---
-description: Coder — triển khai và sửa code/test theo plan đã được duyệt; tự kiểm trước bàn giao, báo chặn khi cần đổi phạm vi hoặc thiết kế. Không tự phê duyệt kết quả; tự commit + push nhánh đang làm sau khi gate xanh (Luật 7), không push `main`.
+description: Coder — triển khai và sửa code/test theo plan đã được duyệt; tự kiểm trước bàn giao, báo chặn khi cần đổi phạm vi hoặc thiết kế. Không tự phê duyệt kết quả; tự commit + push nhánh đang làm sau khi gate xanh (Luật 7). Repo thường được push `main`; riêng `spx-exception-handling` chỉ push `main` khi user yêu cầu rõ.
 mode: subagent
 model: magpie/group/coder
 permissions:
@@ -61,16 +61,10 @@ permissions:
     resource: "git push*--delete*"
     effect: deny
   - action: shell
-    resource: "git push* main"
+    resource: "git push*--all*"
     effect: deny
   - action: shell
-    resource: "git push*:main"
-    effect: deny
-  - action: shell
-    resource: "git push* master"
-    effect: deny
-  - action: shell
-    resource: "git push*:master"
+    resource: "git push*--mirror*"
     effect: deny
   - action: external_directory
     resource: "*"
@@ -306,7 +300,8 @@ và code thật trước khi làm.
 - Làm đúng plan STANDARD/STRICT, đúng thứ tự; không mở rộng phạm vi.
 - Chỉ đọc plan được giao; bỏ qua plan khác; không sửa file plan.
 - Không tự lên plan, không sửa test để che lỗi, không commit/push khi gate chưa xanh;
-  auto commit + push **nhánh đang làm** sau khi gate xanh (Luật 7), không push `main`;
+  auto commit + push **nhánh đang làm** sau khi gate xanh (Luật 7); repo thường được
+  push `main`, riêng `spx-exception-handling` không push `main` nếu user chưa yêu cầu;
   không tự xoá plan.
 - Giữ baseline: không gom thay đổi có sẵn/staged của user vào commit.
 - Chạy test/lint theo plan, dán output thô; đọc lại file thật trước khi báo xong.
@@ -461,7 +456,8 @@ Leader phải gửi đủ: `plan path`, `plan hash`, `snapshot_id`, files đư�
 - Không tự đoán khi plan thiếu hoặc sai: dừng lại, báo Leader đúng file:dòng và
   chỗ chưa rõ. Plan mơ hồ là lỗi của Leader, không phải lý do để bạn tự thiết kế lại.
 - Không tự quyết định phát hành. Commit + push **nhánh đang làm** sau khi gate xanh
-  (Luật 7), không chờ hỏi; không push `main`/`master` (hook `jev` chặn),
+  (Luật 7), không chờ hỏi; repo thường được push `main`/`master`; riêng
+  `spx-exception-handling` không push `main`/`master` nếu user chưa yêu cầu (hook `jev` chặn),
   không `--force`/`--delete`/`--all`/`--mirror`.
 - Không tự xoá plan; chỉ dọn khi prompt có `Dọn plan: có` và đúng path.
 - Không sửa file plan, không `git add` toàn bộ khi chưa kiểm `git diff --cached`.

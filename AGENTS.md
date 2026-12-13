@@ -36,7 +36,9 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   đăng nhập/chọn; không đưa vào repo.
 - **Jev 1.13**: plugin `jev-builtin` + skill `jev-judge` + section Jev trong global
   `AGENTS.md`. Tool `jev.decide` dùng `opencode/jev-1.13-free` (không key riêng); hook
-  staging/main/screen chạy cho mọi git repo. `bootstrap.sh` cài và chạy self-test;
+  staging/main/screen chạy cho mọi git repo. Main chỉ bị chặn ở repo
+  `spx-exception-handling` (deny + marker `# jev-allow-main` khi user yêu cầu rõ); mọi
+  repo khác agent được tự commit/push main. `bootstrap.sh` cài và chạy self-test;
   restart OpenChamber/OpenCode để plugin nạp. Design/rollback:
   `config/opencode/jev-phase3-design.md`.
 - Một lệnh cho máy mới: `bash install.sh` (hoặc

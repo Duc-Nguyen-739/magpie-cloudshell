@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -9,6 +9,9 @@ const plugin = (await import("data:text/javascript;base64," + Buffer.from(plugin
 
 const repo = process.cwd()
 const otherRepo = mkdtempSync(join(tmpdir(), "jev-other-repo-"))
+const protectedParent = mkdtempSync(join(tmpdir(), "jev-protected-"))
+const protectedRepo = join(protectedParent, "spx-exception-handling")
+mkdirSync(protectedRepo)
 const captured = { tools: [], permission: null, screen: null }
 let fail = false
 let unsafe = false
@@ -98,6 +101,29 @@ execFileSync(
   ["-C", otherRepo, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "--allow-empty", "-m", "init"],
   { stdio: "ignore" },
 )
+execFileSync("git", ["init", "-q", "-b", "main", protectedRepo])
+execFileSync(
+  "git",
+  ["-C", protectedRepo, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "--allow-empty", "-m", "init"],
+  { stdio: "ignore" },
+)
+const remoteProtectedParent = mkdtempSync(join(tmpdir(), "jev-remote-protected-"))
+const remoteProtectedRepo = join(remoteProtectedParent, "task-worktree")
+mkdirSync(remoteProtectedRepo)
+execFileSync("git", ["init", "-q", "-b", "main", remoteProtectedRepo])
+execFileSync(
+  "git",
+  ["-C", remoteProtectedRepo, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "--allow-empty", "-m", "init"],
+  { stdio: "ignore" },
+)
+execFileSync("git", [
+  "-C",
+  remoteProtectedRepo,
+  "remote",
+  "add",
+  "origin",
+  "https://github.com/example/spx-exception-handling.git",
+])
 
 async function gate(command, opts = {}) {
   const event = {
@@ -121,24 +147,20 @@ assert.equal(otherStaging.effect, "allow")
 assert.match(otherStaging.message, /allowed by policy/i)
 
 const otherMain = await gate("git push origin main", { cwd: otherRepo })
-assert.equal(otherMain.effect, "deny")
-assert.match(otherMain.message, /blocked/i)
+assert.equal(otherMain.effect, "allow")
+assert.match(otherMain.message, /not main-protected/i)
 
 const main = await gate("git push origin main")
-assert.equal(main.effect, "deny")
-assert.match(main.message, /Jev main gate/)
-assert.match(main.message, /blocked/i)
-assert.match(main.message, /audit/i)
+assert.equal(main.effect, "allow")
+assert.match(main.message, /not main-protected/i)
 
 const noArgs = await gate("git push")
-assert.equal(noArgs.effect, "deny")
-assert.match(noArgs.message, /blocked/i)
-assert.match(noArgs.message, /audit/i)
+assert.equal(noArgs.effect, "allow")
+assert.match(noArgs.message, /not main-protected/i)
 
 const headMain = await gate("git push origin HEAD:main")
-assert.equal(headMain.effect, "deny")
-assert.match(headMain.message, /blocked/i)
-assert.match(headMain.message, /audit/i)
+assert.equal(headMain.effect, "allow")
+assert.match(headMain.message, /not main-protected/i)
 
 const force = await gate("git push --force origin staging/p95-async")
 assert.equal(force.effect, "allow")
@@ -159,39 +181,36 @@ const status = await gate("git status")
 assert.equal(status.effect, "allow")
 
 const merge = await gate("git merge staging/p95-async")
-assert.equal(merge.effect, "deny")
-assert.match(merge.message, /blocked/i)
-assert.match(merge.message, /audit/i)
+assert.equal(merge.effect, "allow")
+assert.match(merge.message, /not main-protected/i)
 
 const pr = await gate("gh pr merge 123")
-assert.equal(pr.effect, "deny")
-assert.match(pr.message, /blocked/i)
-assert.match(pr.message, /target/i)
+assert.equal(pr.effect, "allow")
+assert.match(pr.message, /not main-protected/i)
 
 const del = await gate("git push origin --delete main")
 assert.equal(del.effect, "deny")
-assert.match(del.message, /blocked/i)
-assert.match(del.message, /audit/i)
+assert.match(del.message, /force\/delete/i)
 
 const mainOverride = await gate("git push origin main # jev-allow-main")
-assert.equal(mainOverride.effect, "ask")
-assert.match(mainOverride.message, /explicit user request/i)
+assert.equal(mainOverride.effect, "allow")
+assert.match(mainOverride.message, /not main-protected/i)
 
 const noArgsOverride = await gate("git push # jev-allow-main")
-assert.equal(noArgsOverride.effect, "ask")
-assert.match(noArgsOverride.message, /explicit user request/i)
+assert.equal(noArgsOverride.effect, "allow")
+assert.match(noArgsOverride.message, /not main-protected/i)
 
 const headMainOverride = await gate("git push origin HEAD:main # jev-allow-main")
-assert.equal(headMainOverride.effect, "ask")
-assert.match(headMainOverride.message, /explicit user request/i)
+assert.equal(headMainOverride.effect, "allow")
+assert.match(headMainOverride.message, /not main-protected/i)
 
 const mergeOverride = await gate("git merge staging/p95-async # jev-allow-main")
-assert.equal(mergeOverride.effect, "ask")
-assert.match(mergeOverride.message, /explicit user request/i)
+assert.equal(mergeOverride.effect, "allow")
+assert.match(mergeOverride.message, /not main-protected/i)
 
 const prOverride = await gate("gh pr merge 123 # jev-allow-main")
-assert.equal(prOverride.effect, "ask")
-assert.match(prOverride.message, /explicit user request/i)
+assert.equal(prOverride.effect, "allow")
+assert.match(prOverride.message, /not main-protected/i)
 
 const forceMainOverride = await gate("git push --force origin main # jev-allow-main")
 assert.equal(forceMainOverride.effect, "deny")
@@ -203,6 +222,74 @@ assert.match(deleteMainOverride.message, /force\/delete/i)
 
 const allOverride = await gate("git push --all origin # jev-allow-main")
 assert.equal(allOverride.effect, "deny")
+
+const protectedStaging = await gate("git push origin staging/p95-async", { cwd: protectedRepo })
+assert.equal(protectedStaging.effect, "allow")
+assert.match(protectedStaging.message, /allowed by policy/i)
+
+const protectedMain = await gate("git push origin main", { cwd: protectedRepo })
+assert.equal(protectedMain.effect, "deny")
+assert.match(protectedMain.message, /Jev main gate/)
+assert.match(protectedMain.message, /blocked/i)
+assert.match(protectedMain.message, /audit/i)
+
+const protectedNoArgs = await gate("git push", { cwd: protectedRepo })
+assert.equal(protectedNoArgs.effect, "deny")
+assert.match(protectedNoArgs.message, /blocked/i)
+assert.match(protectedNoArgs.message, /audit/i)
+
+const protectedHeadMain = await gate("git push origin HEAD:main", { cwd: protectedRepo })
+assert.equal(protectedHeadMain.effect, "deny")
+assert.match(protectedHeadMain.message, /blocked/i)
+
+const protectedMerge = await gate("git merge staging/p95-async", { cwd: protectedRepo })
+assert.equal(protectedMerge.effect, "deny")
+assert.match(protectedMerge.message, /blocked/i)
+
+const protectedPr = await gate("gh pr merge 123", { cwd: protectedRepo })
+assert.equal(protectedPr.effect, "deny")
+assert.match(protectedPr.message, /blocked/i)
+
+const protectedMainOverride = await gate("git push origin main # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedMainOverride.effect, "ask")
+assert.match(protectedMainOverride.message, /explicit user request/i)
+
+const protectedNoArgsOverride = await gate("git push # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedNoArgsOverride.effect, "ask")
+assert.match(protectedNoArgsOverride.message, /explicit user request/i)
+
+const protectedHeadMainOverride = await gate("git push origin HEAD:main # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedHeadMainOverride.effect, "ask")
+assert.match(protectedHeadMainOverride.message, /explicit user request/i)
+
+const protectedMergeOverride = await gate("git merge staging/p95-async # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedMergeOverride.effect, "ask")
+assert.match(protectedMergeOverride.message, /explicit user request/i)
+
+const protectedPrOverride = await gate("gh pr merge 123 # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedPrOverride.effect, "ask")
+assert.match(protectedPrOverride.message, /explicit user request/i)
+
+const protectedForceMainOverride = await gate("git push --force origin main # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedForceMainOverride.effect, "deny")
+assert.match(protectedForceMainOverride.message, /force\/delete/i)
+
+const protectedDeleteMainOverride = await gate("git push origin --delete main # jev-allow-main", { cwd: protectedRepo })
+assert.equal(protectedDeleteMainOverride.effect, "deny")
+assert.match(protectedDeleteMainOverride.message, /force\/delete/i)
+
+const protectedAll = await gate("git push --all origin", { cwd: protectedRepo })
+assert.equal(protectedAll.effect, "deny")
+
+const protectedMirror = await gate("git push --mirror", { cwd: protectedRepo })
+assert.equal(protectedMirror.effect, "deny")
+
+const remoteProtectedMain = await gate("git push origin main", { cwd: remoteProtectedRepo })
+assert.equal(remoteProtectedMain.effect, "deny")
+assert.match(remoteProtectedMain.message, /Jev main gate/)
+
+const remoteProtectedStaging = await gate("git push origin staging/p95-async", { cwd: remoteProtectedRepo })
+assert.equal(remoteProtectedStaging.effect, "allow")
 
 const denied = await gate("git push origin main", { effect: "deny" })
 assert.equal(denied.effect, "deny")
@@ -268,4 +355,6 @@ assert.match(failScreen.result.content, /Jev screen unavailable/)
 fail = false
 
 rmSync(otherRepo, { recursive: true, force: true })
+rmSync(protectedParent, { recursive: true, force: true })
+rmSync(remoteProtectedParent, { recursive: true, force: true })
 console.log("phase3 tests passed")

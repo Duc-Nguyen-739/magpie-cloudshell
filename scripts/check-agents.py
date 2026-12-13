@@ -173,8 +173,10 @@ def require_rules(role: str, rules: list[dict], problems: list[str], leader_exec
             ("edit", "**/.opencode/plans/**", "deny"),
             ("skill", "*", "deny"),
             ("shell", "git push*", "allow"),
-            ("shell", "git push* main", "deny"),
             ("shell", "git push*--force*", "deny"),
+            ("shell", "git push*--delete*", "deny"),
+            ("shell", "git push*--all*", "deny"),
+            ("shell", "git push*--mirror*", "deny"),
         ],
         "tester": [
             ("subagent", "*", "deny"),

@@ -3,10 +3,17 @@ import { execFile } from "node:child_process"
 // Jev judge tool + Phase 3 gates.
 // The tool uses OpenCode's built-in decisions API; the hooks use the same
 // helper. Hooks apply to any git repo; non-git directories are ignored.
+// Main/master is gated only in PROTECTED_MAIN_REPOS; every other repo may
+// commit/push/merge main without the gate. force/delete/all/mirror stay
+// blocked everywhere.
 const MODEL = { providerID: "opencode", id: "jev-1.13-free" }
-const MAIN_EFFECT = "deny" // absolute main block; the one-shot marker opens an audit prompt
+const MAIN_EFFECT = "deny" // protected repos only; other repos allow main
 const MAIN_OVERRIDE_MARKER = "# jev-allow-main"
 const ALL_EFFECT = "deny"
+// Repos whose main/master stays behind the audit gate. A bare name matches
+// the repository folder; an absolute path matches that path. Every other
+// repo may push/merge main directly.
+const PROTECTED_MAIN_REPOS = ["spx-exception-handling"]
 const SCREEN_TOOLS = new Set(["webfetch", "websearch"])
 const SCREEN_WITHHOLD_AT = 0.9
 const SCREEN_WARN_AT = 0.5
@@ -148,6 +155,39 @@ async function repoTop(cwd) {
   if (!cwd) return ""
   const result = await runGit(cwd, ["rev-parse", "--show-toplevel"])
   return result.ok ? result.out : ""
+}
+
+function repoName(top) {
+  const clean = String(top ?? "").replace(/[\\/]+$/, "")
+  const parts = clean.split(/[\\/]/)
+  return parts[parts.length - 1] || ""
+}
+
+function isProtectedMainRepo(top, remote = "") {
+  const clean = String(top ?? "").replace(/[\\/]+$/, "")
+  const name = repoName(clean).toLowerCase()
+  const remoteText = String(remote ?? "").toLowerCase()
+  return PROTECTED_MAIN_REPOS.some((entry) => {
+    const wanted = String(entry).replace(/[\\/]+$/, "").toLowerCase()
+    if (/[\\/]/.test(wanted)) return clean.toLowerCase() === wanted
+    if (name === wanted) return true
+    if (!remoteText) return false
+    const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return new RegExp(`(^|[/:])${escaped}(\\.git)?($|[/:])`).test(remoteText)
+  })
+}
+
+async function protectedMainRepo(cwd, top) {
+  const remote = await runGit(cwd, ["config", "--get", "remote.origin.url"])
+  return isProtectedMainRepo(top, remote.ok ? remote.out : "")
+}
+
+function allowedMainMessage(top) {
+  return `Main push/merge allowed by repo policy: ${repoName(top)} is not main-protected.`
+}
+
+function allowedPrMessage(top) {
+  return `PR merge allowed by repo policy: ${repoName(top)} is not main-protected.`
 }
 
 async function currentBranch(cwd) {
@@ -375,6 +415,7 @@ async function permissionHook(ctx, event) {
   if (!cwd) return
   const top = await repoTop(cwd)
   if (!top) return
+  const protectedMain = await protectedMainRepo(cwd, top)
   const branch = await currentBranch(cwd)
   const plan = parseGitCommand(command, branch)
   if (!plan) return
@@ -397,6 +438,12 @@ async function permissionHook(ctx, event) {
   }
 
   if (plan.kind === "pr-merge") {
+    if (!protectedMain) {
+      event.effect = "allow"
+      event.message = allowedPrMessage(top)
+      console.log(`[jev-phase3] gate=pr-merge repo=${repoName(top)} protected=no effect=allow`)
+      return
+    }
     const answers = await safeJev(
       ctx,
       mergeEvidence(top, branch, command, plan),
@@ -405,7 +452,7 @@ async function permissionHook(ctx, event) {
     const allowPr = hasMainOverride(command)
     event.effect = allowPr ? "ask" : "deny"
     event.message = formatPrMessage(plan, answersByName(answers), allowPr)
-    console.log(`[jev-phase3] gate=pr-merge effect=${event.effect} msg=${event.message}`)
+    console.log(`[jev-phase3] gate=pr-merge repo=${repoName(top)} protected=yes effect=${event.effect} msg=${event.message}`)
     return
   }
 
@@ -417,22 +464,41 @@ async function permissionHook(ctx, event) {
     return
   }
 
-  const evidence = await buildEvidence(cwd, top, branch, command, plan)
-
   if (plan.kind === "main") {
+    if (!protectedMain) {
+      if (plan.force || plan.delete) {
+        event.effect = "deny"
+        event.message =
+          "Blocked: force/delete main stays blocked in every repo. Use a normal push; force/delete needs a separate explicit confirmation."
+        console.log(`[jev-phase3] gate=main repo=${repoName(top)} protected=no effect=deny force/delete`)
+        return
+      }
+      event.effect = "allow"
+      event.message = allowedMainMessage(top)
+      console.log(`[jev-phase3] gate=main repo=${repoName(top)} protected=no effect=allow`)
+      return
+    }
+    const evidence = await buildEvidence(cwd, top, branch, command, plan)
     const answers = await safeJev(ctx, evidence, mainQuestions())
     const allowMain = hasMainOverride(command) && !plan.force && !plan.delete
     event.effect = plan.force || plan.delete ? "deny" : allowMain ? "ask" : MAIN_EFFECT
     event.message = formatMainMessage(plan, answersByName(answers), allowMain)
-    console.log(`[jev-phase3] gate=main target=${plan.target} effect=${event.effect} msg=${event.message}`)
+    console.log(`[jev-phase3] gate=main repo=${repoName(top)} protected=yes target=${plan.target} effect=${event.effect} msg=${event.message}`)
     return
   }
 
   if (plan.kind === "unknown") {
+    if (!protectedMain) {
+      event.effect = "allow"
+      event.message = `Target unknown; ${repoName(top)} is not main-protected, allowed.`
+      console.log(`[jev-phase3] gate=unknown repo=${repoName(top)} protected=no effect=allow`)
+      return
+    }
+    const evidence = await buildEvidence(cwd, top, branch, command, plan)
     const answers = await safeJev(ctx, evidence, unknownQuestions())
     event.effect = "ask"
     event.message = formatUnknownMessage(plan, answersByName(answers))
-    console.log(`[jev-phase3] gate=unknown effect=${event.effect} msg=${event.message}`)
+    console.log(`[jev-phase3] gate=unknown repo=${repoName(top)} protected=yes effect=${event.effect} msg=${event.message}`)
   }
 }
 

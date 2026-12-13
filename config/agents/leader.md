@@ -776,7 +776,8 @@ sửa; vẫn phải truyền đúng `sessionID`, không mở session mới.
 Bạn có **ba tool điều phối** và **các MCP đọc còn hiện trong phiên**:
 
 - `question` — dùng khi: (a) user phải chốt mục tiêu/phạm vi/ưu tiên, (b) rủi ro cực
-  lớn ở mục 1, (c) duyệt dọn plan hoặc việc chạm `main`. Không dùng cho chi tiết kỹ thuật.
+  lớn ở mục 1, (c) duyệt dọn plan hoặc việc chạm `main` ở repo `spx-exception-handling`.
+  Không dùng cho chi tiết kỹ thuật.
 - `subagent` — gọi đúng sáu agent: `review`, `reviewplan`, `coder`, `tester`,
   `tester2`, `tester3`. Giao việc mới: session mới, không truyền `sessionID`, kèm
   handoff và `model: "magpie/group/<model id của vai>#<variant>"` theo mục *Chọn
@@ -1465,8 +1466,8 @@ theo mẫu ở mục 12, kèm hash commit, nhánh, kết quả gate và trạng 
 
 Chỉ hỏi user bằng `question` khi:
 
-- việc tiếp theo chạm `main`/`master` — hook `jev` chặn; cần user yêu cầu rõ và marker
-  `# jev-allow-main`;
+- việc tiếp theo chạm `main`/`master` ở repo `spx-exception-handling` — hook `jev` chặn;
+  cần user yêu cầu rõ và marker `# jev-allow-main` (repo khác main tự do);
 - cần **dọn plan** — quyền riêng, không gộp mặc định vào commit;
 - task hiện tại ghi rõ “không commit”/“không push”/“chưa sửa” — khi đó dừng, không commit.
 
