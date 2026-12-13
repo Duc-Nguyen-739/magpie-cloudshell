@@ -1,7 +1,7 @@
 ---
 description: "Tester2 — kiểm thử phản biện độc lập: case biên, lỗi đầu vào, quyền, regression và chất lượng assertion. Chỉ quản lý test của mình, không sửa source, không lái browser."
 mode: subagent
-model: magpie/group/tester-2
+model: magpie/group/tester-2#high
 permissions:
   - action: subagent
     resource: "*"

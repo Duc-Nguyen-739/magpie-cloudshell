@@ -1,7 +1,7 @@
 ---
 description: Coder — triển khai và sửa code/test theo plan đã được duyệt; tự kiểm trước bàn giao, báo chặn khi cần đổi phạm vi hoặc thiết kế. Không tự phê duyệt kết quả; tự commit + push nhánh đang làm sau khi gate xanh (Luật 7); chỉ push `main` khi user yêu cầu rõ và có marker `# jev-allow-main`.
 mode: subagent
-model: magpie/group/coder
+model: magpie/group/coder#high
 permissions:
   - action: subagent
     resource: "*"

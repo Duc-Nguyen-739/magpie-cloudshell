@@ -1,7 +1,7 @@
 ---
 description: "Khảo sát repo hiện tại, viết brief hướng và plan trong .opencode/plans; đọc AGENTS.md/DESIGN.md, xác định gate và test command thật. Dùng khi cần hiểu code, chọn hướng hoặc lập plan; không sửa source/test."
 mode: subagent
-model: magpie/group/review
+model: magpie/group/review#high
 permissions:
   - action: subagent
     resource: "*"

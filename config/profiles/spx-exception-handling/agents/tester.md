@@ -1,7 +1,7 @@
 ---
 description: Tester — xác minh chức năng và các kiểm tra tự động được giao trên snapshot xác định; báo lỗi kèm bằng chứng. Chỉ quản lý test của mình, không sửa source, không lái browser.
 mode: subagent
-model: magpie/group/tester
+model: magpie/group/tester#low
 permissions:
   - action: subagent
     resource: "*"

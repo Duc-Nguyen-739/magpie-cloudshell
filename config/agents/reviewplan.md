@@ -1,7 +1,7 @@
 ---
 description: "Phản biện brief, kiểm chứng/sửa plan và audit cuối (Checkpoint B/C): đối chiếu file:line, chạy lại gate, soi scope/secret/test rỗng. Dùng khi cần gác chất lượng; không sửa source/test."
 mode: subagent
-model: magpie/group/reviewplan
+model: magpie/group/reviewplan#high
 permissions:
   - action: subagent
     resource: "*"

@@ -1,7 +1,7 @@
 ---
 description: Tester3 — xác minh hợp đồng dữ liệu, tích hợp/runtime, tác dụng phụ và luồng UI khi áp dụng; là người lái browser chính. Chỉ quản lý test/artifact của mình, không sửa source.
 mode: subagent
-model: magpie/group/tester-3
+model: magpie/group/tester-3#high
 permissions:
   - action: subagent
     resource: "*"

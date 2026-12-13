@@ -192,33 +192,33 @@ Dòng `model:` chính xác:
 model: magpie/group/leader#max
 
 # review.md
-model: magpie/group/review
+model: magpie/group/review#high
 
 # reviewplan.md
-model: magpie/group/reviewplan
+model: magpie/group/reviewplan#high
 
 # coder.md
-model: magpie/group/coder
+model: magpie/group/coder#high
 
 # tester.md
-model: magpie/group/tester
+model: magpie/group/tester#low
 
 # tester2.md
-model: magpie/group/tester-2
+model: magpie/group/tester-2#high
 
 # tester3.md
-model: magpie/group/tester-3
+model: magpie/group/tester-3#high
 ```
 
-`review`/`reviewplan` không có hậu tố `#high` vì agent dùng variant mặc định;
-group của chúng vẫn mở levels `low,high,max` và freepi đã ghim `:high` trong
-ladder. `#max` của Leader chỉ dùng được trên OpenCode CLI/TUI; OpenChamber gửi
-model của phiên (`group/leader`) và chọn mức trong model picker.
+`#high`/`#low` là baseline trong frontmatter để request đầu tiên có effort cho
+classifier của group chấm; group classifier (`opencode-zen/jev-1.13-free`) tự chọn
+`low|high|max` mỗi turn. `#max` của Leader chỉ dùng được trên OpenCode CLI/TUI;
+OpenChamber gửi model của phiên (`group/leader`) và chọn mức trong model picker.
 
-Khi Leader gọi `subagent`, nó truyền `model: magpie/group/<vai>#<low|high|max>` —
-variant do `tools.jev.decide` chọn theo bảng trong `config/agents/leader.md` mục
-“Chọn variant khi giao việc”; bỏ trống `model` = con chạy mặc định. Frontmatter
-của agent vẫn không có hậu tố; variant chỉ áp cho lượt giao việc.
+Khi Leader gọi `subagent`, nó **không truyền `model`** và **không gọi Jev để chọn
+variant**; con dùng baseline frontmatter (`magpie/group/<vai>#<high|low>`), rồi
+classifier của group tự chọn low/high/max. Nhờ vậy chỉ còn một lớp Jev quyết định,
+không bị Leader và group đè nhau.
 
 ## Skill
 

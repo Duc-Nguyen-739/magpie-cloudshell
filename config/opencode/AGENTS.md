@@ -34,6 +34,8 @@ Bạn có tool `jev.decide` (Code Mode: `tools.jev.decide`) — Jev 1.13 free, m
 
 **Không gọi** cho kiểm tra deterministic (grep, compile, test pass), format, hoặc khi không có tiêu chí/bằng chứng.
 
+**Variant subagent:** 6 group `review`, `reviewplan`, `coder`, `tester`, `tester2`, `tester3` tự chọn `low|high|max` bằng classifier `opencode-zen/jev-1.13-free` mỗi turn. Leader không gọi Jev và không truyền `model` khi giao việc; agent con dùng baseline frontmatter (`#high`/`#low`) để classifier chấm, nên không có hai lớp Jev đè nhau.
+
 **Chuẩn bị `state`** (không secret/PII):
 - Task nguyên văn + ràng buộc (AGENTS.md, quyền, scope).
 - Bằng chứng: `file:line`, test output, diff, lỗi, số đo.
