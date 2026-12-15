@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# plugins.sh — cài các plugin provider của magpie-community.
+# plugins.sh — cài các plugin provider của magpie-community + 7 provider Pi - *
+# (Inference API chính thức của FreePi, API key tự dán sau khi cài).
 # Lần đầu sẽ tải bun (~180 MB) về ~/.cache/magpie/bun; sau đó mới nhanh.
 set -uo pipefail
 
@@ -83,5 +84,9 @@ install_private_plugin "FreePi4" "FreePiLogin4" "freepi4" "${FREEPI4_DIR:-$HOME/
 install_private_plugin "FreePi5" "FreePiLogin5" "freepi5" "${FREEPI5_DIR:-$HOME/.local/src/FreePiLogin5}"
 install_private_plugin "FreePi6" "FreePiLogin6" "freepi6" "${FREEPI6_DIR:-$HOME/.local/src/FreePiLogin6}"
 install_private_plugin "FreePi7" "FreePiLogin7" "freepi7" "${FREEPI7_DIR:-$HOME/.local/src/FreePiLogin7}"
+
+# 7 provider Pi - * (Inference API chính thức, API key). Plugin nằm ngay trong
+# repo tại providers/; key không nằm trong repo, người dùng tự dán sau.
+bash "$REPO_DIR/scripts/setup-pi-providers.sh" || rc=1
 
 exit "$rc"

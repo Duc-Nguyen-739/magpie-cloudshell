@@ -48,7 +48,7 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # ----------------------------------------------------------------- 2. plugins
-step "2/9 · plugin provider (lần đầu tải bun ~180 MB)"
+step "2/9 · plugin provider (lần đầu tải bun ~180 MB) + Pi - * (API key)"
 bash "$REPO_DIR/scripts/plugins.sh" || warn "một số plugin chưa cài được; chạy lại sau"
 
 # ------------------------------------------------------- 3. lệnh tiện dụng

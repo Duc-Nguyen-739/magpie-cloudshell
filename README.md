@@ -146,6 +146,13 @@ bằng tài khoản đọc được các repo đó (hoặc clone sẵn vào `~/.
 `~/.local/src/FreePiLogin7`). Thiếu quyền thì `scripts/plugins.sh` chỉ cảnh báo và bỏ
 qua các plugin đó, provider còn lại vẫn cài bình thường.
 
+Bảy provider **Pi - Leader, Pi - Reviewer, Pi - Reviewer Plan, Pi - Coder, Pi - Tester,
+Pi - Tester 2, Pi - Tester 3** dùng FreePi Inference API (`https://inference.freepi.ai/v1`,
+API key) nằm sẵn trong `providers/` của repo; `scripts/plugins.sh` tự gọi
+`scripts/setup-pi-providers.sh` để cài chúng. Repo **không chứa API key** — sau khi cài,
+dán key trong web UI (`openmagpie` → Settings → Providers → Add provider → From plugins).
+Chi tiết: [`docs/pi-providers.md`](docs/pi-providers.md).
+
 `bootstrap.sh` chạy 9 bước, **chạy lại nhiều lần vẫn an toàn**:
 
 1. Cài magpie — bỏ qua nếu đã có (dùng `--from-source` để build từ repo chính chủ).
@@ -229,6 +236,13 @@ Nếu bạn đăng nhập **trong web UI** (cách dùng trên Cloud Shell), lầ
 | FreePi5 | OAuth plugin — tài khoản thứ năm, **repo private** `Duc-Nguyen-739/FreePiLogin5`; clone `~/.local/src/FreePiLogin5`; kho riêng `~/.freepi5` | [`docs/freepi5.md`](docs/freepi5.md) |
 | FreePi6 | OAuth plugin — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin6`; clone `~/.local/src/FreePiLogin6`; kho riêng `~/.freepi6` | [`docs/freepi6.md`](docs/freepi6.md) |
 | FreePi7 | OAuth plugin — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin7`; clone `~/.local/src/FreePiLogin7`; kho riêng `~/.freepi7` | [`docs/freepi7.md`](docs/freepi7.md) |
+| Pi - Leader | API key — FreePi Inference API, `providers/pi-leader` (`freepi8`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Reviewer | API key — FreePi Inference API, `providers/pi-reviewer` (`pi-reviewer`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Reviewer Plan | API key — FreePi Inference API, `providers/pi-reviewer-plan` (`pi-reviewer-plan`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Coder | API key — FreePi Inference API, `providers/pi-coder` (`pi-coder`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Tester | API key — FreePi Inference API, `providers/pi-tester` (`pi-tester`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Tester 2 | API key — FreePi Inference API, `providers/pi-tester2` (`pi-tester2`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Pi - Tester 3 | API key — FreePi Inference API, `providers/pi-tester3` (`pi-tester3`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
 
 ## Group + agent (tự động sau khi đăng nhập)
 
@@ -374,11 +388,13 @@ config/agent-contract.json  contract cho validator/test của 7 agent
 config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
 config/openchamber-settings.json  seed settings giao diện OpenChamber
 config/plugins/sanitize-inline-data.js  chặn data URI base64 bị cắt → FreePi image_unscreenable
+providers/                  7 plugin provider Pi - * (Inference API, API key; không chứa key)
 tests/                      regression offline cho profile + installer
 scripts/
   install.sh                magpie CLI từ installer chính thức (MAGPIE_CLI=1)
   install-from-source.sh    clone repo chính chủ + make cli (cần Go)
   plugins.sh                14 plugin provider (+ clone FreePi2…7)
+  setup-pi-providers.sh     cài 7 provider Pi - * (FreePi Inference API, API key) từ providers/
   patch-free-pi.mjs         vá free-pi: client version lấy từ /client-version, không ghim
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)

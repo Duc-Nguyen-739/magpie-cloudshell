@@ -1,0 +1,45 @@
+{
+  "name": "magpie-pi-reviewer-plan-auth",
+  "version": "0.1.0",
+  "description": "Provider Pi - Reviewer Plan cho magpie — Inference API chính thức (inference.freepi.ai/v1), xác thực bằng API key tạo tại freepi.ai/dashboard/api, model deepseek-v4.1-flash.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "freepi",
+    "freepi8",
+    "inference",
+    "api-key",
+    "provider",
+    "vietnamese"
+  ],
+  "license": "Apache-2.0",
+  "author": "Duc-Nguyen-739",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Duc-Nguyen-739/magpie-cloudshell.git",
+    "directory": "providers/pi-reviewer-plan"
+  },
+  "homepage": "https://github.com/Duc-Nguyen-739/magpie-cloudshell#readme",
+  "bugs": {
+    "url": "https://github.com/Duc-Nguyen-739/magpie-cloudshell/issues"
+  },
+  "magpie": {
+    "name": "Pi - Reviewer Plan",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBpIC0gUmV2aWV3ZXIgUGxhbiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjQ1MzA5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI2Y1OWUwYiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZGUwNDciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMzAiIGZpbGw9InVybCgjZykiLz4KICA8cGF0aCBkPSJNNzQgMTYgTDQwIDcyIEg2MiBMNTIgMTEyIEw5MiA1MCBINjggWiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iOTgiIHI9IjIxIiBmaWxsPSIjMTExODI3IiBzdHJva2U9IiNmZWYwOGEiIHN0cm9rZS13aWR0aD0iNCIvPgogIDx0ZXh0IHg9Ijk4IiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZWYwOGEiPlJQPC90ZXh0Pgo8L3N2Zz4K",
+    "summary": {
+      "vi": "Provider Pi - Reviewer Plan — Inference API chính thức của FreePi (inference.freepi.ai/v1), API key từ freepi.ai/dashboard/api, model deepseek-v4.1-flash."
+    },
+    "maxConcurrency": 4
+  }
+}

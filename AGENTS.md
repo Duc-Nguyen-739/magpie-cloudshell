@@ -11,7 +11,10 @@ Khi đồng bộ/cập nhật repo, **không** thêm cài đặt model/provider 
 Người dùng tự đăng nhập provider và tự thêm model vào group (kể cả `group/compress`).
 Repo chỉ đồng bộ **settings**: config billion-context (tuỳ chọn), agent prompt, OpenCode
 config, script cài đặt. Các model/group đã có trong repo chỉ là tham chiếu, không phải
-yêu cầu cài đặt.
+yêu cầu cài đặt. Ngoại lệ: 7 provider **Pi - Leader … Pi - Tester 3** (FreePi Inference
+API, xác thực API key) được đóng gói trong `providers/` và cài bởi
+`scripts/setup-pi-providers.sh` (gọi từ `scripts/plugins.sh`); repo không chứa API key,
+người dùng tự dán key trong web UI sau khi cài. Chi tiết: `docs/pi-providers.md`.
 
 ## Nguồn chính thức — khi cần tra thêm
 
@@ -34,6 +37,11 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - Repo chỉ đồng bộ **settings** (magpie, OpenCode, OpenChamber, billion-context tuỳ
   chọn, agent, plugin, script). Tài khoản provider và model/ladder do người dùng tự
   đăng nhập/chọn; không đưa vào repo.
+- **7 provider Pi - *** (`Pi - Leader`, `Pi - Reviewer`, `Pi - Reviewer Plan`, `Pi - Coder`,
+  `Pi - Tester`, `Pi - Tester 2`, `Pi - Tester 3`): plugin nằm trong `providers/`, dùng
+  `https://inference.freepi.ai/v1` với API key; provider id lần lượt `freepi8`,
+  `pi-reviewer`, `pi-reviewer-plan`, `pi-coder`, `pi-tester`, `pi-tester2`, `pi-tester3`.
+  `scripts/plugins.sh` gọi `scripts/setup-pi-providers.sh`; key không nằm trong repo.
 - **Jev 1.13**: plugin `jev-builtin` + skill `jev-judge` + section Jev trong global
   `AGENTS.md`. Tool `jev.decide` dùng `opencode/jev-1.13-free` (không key riêng); hook
   staging/main/screen chạy cho mọi git repo. Main chỉ bị chặn ở repo

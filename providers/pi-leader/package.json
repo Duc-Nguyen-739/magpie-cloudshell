@@ -1,0 +1,45 @@
+{
+  "name": "magpie-pi-leader-auth",
+  "version": "0.1.0",
+  "description": "Provider Pi - Leader cho magpie — Inference API chính thức (inference.freepi.ai/v1), xác thực bằng API key tạo tại freepi.ai/dashboard/api, model deepseek-v4.1-flash.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "freepi",
+    "freepi8",
+    "inference",
+    "api-key",
+    "provider",
+    "vietnamese"
+  ],
+  "license": "Apache-2.0",
+  "author": "Duc-Nguyen-739",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Duc-Nguyen-739/magpie-cloudshell.git",
+    "directory": "providers/pi-leader"
+  },
+  "homepage": "https://github.com/Duc-Nguyen-739/magpie-cloudshell#readme",
+  "bugs": {
+    "url": "https://github.com/Duc-Nguyen-739/magpie-cloudshell/issues"
+  },
+  "magpie": {
+    "name": "Pi - Leader",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBpIC0gTGVhZGVyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwZTc0OTAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjMDZiNmQ0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2EzZTYzNSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIzMCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik03NCAxNiBMNDAgNzIgSDYyIEw1MiAxMTIgTDkyIDUwIEg2OCBaIiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iOTgiIGN5PSI5OCIgcj0iMjEiIGZpbGw9IiMwODMzNDQiIHN0cm9rZT0iI2ZlZjA4YSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iOTgiIHk9IjEwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZlZjA4YSI+UEw8L3RleHQ+Cjwvc3ZnPgo=",
+    "summary": {
+      "vi": "Provider Pi - Leader — Inference API chính thức của FreePi (inference.freepi.ai/v1), API key từ freepi.ai/dashboard/api, model deepseek-v4.1-flash."
+    },
+    "maxConcurrency": 4
+  }
+}
