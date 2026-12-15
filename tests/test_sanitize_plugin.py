@@ -94,6 +94,22 @@ class PluginBehaviourTests(unittest.TestCase):
             """
         )
 
+    def test_truncated_shell_tail_is_scrubbed(self) -> None:
+        self.run_plugin(
+            """
+            const event = {
+              output:
+                "1482:#splash{--sp-bg-d:url('[inline data image/webp omitted: 48 base64 chars]')\\n\\n" +
+                "[part of line 1 of 56 cut (174 KB); full output saved to /tmp/x.out]\\n\\n" +
+                "B".repeat(600) + "');\\n1486:#splash.is-done{}",
+            };
+            await hooks["tool:execute.after"](event);
+            if (event.output.includes("B".repeat(600))) throw new Error("orphan base64 tail remains");
+            if (!event.output.includes("[base64 blob omitted: 600 chars]")) throw new Error(event.output);
+            if (!event.output.includes("1486:#splash.is-done{}")) throw new Error("following line lost");
+            """
+        )
+
     def test_real_image_part_is_untouched(self) -> None:
         self.run_plugin(
             """

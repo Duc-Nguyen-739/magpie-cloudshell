@@ -50,6 +50,10 @@ bị cắt ngắn hay rỗng — bằng:
 ở hai chỗ:
 
 - `tool.execute.after` — output tool được làm sạch **trước khi lưu** vào session;
+- riêng preview shell bị OpenCode cắt dòng dài thành đầu + đuôi quanh mốc
+  `[part of line … cut …]`: phần đầu có tiền tố `data:image/...;base64,` được thay
+  placeholder; phần đuôi base64 thô (mất tiền tố) được thay bằng
+  `[base64 blob omitted: N chars]`;
 - `session.context` / `compaction` / `generate` / `title` — history cũ được làm
   sạch **trước khi gửi model** (gồm cả nội dung tool result và tham số tool call
   trong history).

@@ -5,10 +5,16 @@
 // every inline base64 data URI in text, regardless of length, including empty or
 // truncated ones; real image/file parts are left alone.
 const DATA_URI_RE = /data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]*)/gi
+// OpenCode's shell preview can cut a very long line into head + tail. The head
+// keeps the data: prefix (scrubbed above), while the tail is a raw base64 run
+// after "[part of line ... cut ...]"; scrub that orphan tail too.
+const CUT_TAIL_RE = /(\[part of line [^\]\n]*cut[^\]\n]*\]\s*)([A-Za-z0-9+/=]{512,})/gi
 
 function scrubText(text) {
-  if (typeof text !== "string" || !text.includes("data:")) return text
-  return text.replace(DATA_URI_RE, (_m, mime, b64) => `[inline data ${mime} omitted: ${b64.length} base64 chars]`)
+  if (typeof text !== "string") return text
+  if (!text.includes("data:") && !text.includes("[part of line ")) return text
+  const replaced = text.replace(DATA_URI_RE, (_m, mime, b64) => `[inline data ${mime} omitted: ${b64.length} base64 chars]`)
+  return replaced.replace(CUT_TAIL_RE, (_m, lead, b64) => `${lead}[base64 blob omitted: ${b64.length} chars]`)
 }
 
 const SKIP_KEYS = new Set(["input", "args", "arguments", "metadata", "file", "files", "source"])
