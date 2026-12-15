@@ -52,7 +52,7 @@ rm -f "$CONF/plugins/leader-gate.js" "$CONF/leader-gate.json"
 ok "không còn leader-gate toàn máy (gate đi kèm repo dự án)"
 
 install -m 644 "$REPO_DIR/config/plugins/sanitize-inline-data.js" "$CONF/plugins/sanitize-inline-data.js"
-ok "sanitize-inline-data plugin (data URI base64 dài không còn lọt vào request)"
+ok "sanitize-inline-data plugin (mọi data URI base64 inline, kể cả bị cắt ngắn, không lọt vào request)"
 
 install -m 644 "$REPO_DIR/config/plugins/jev-builtin.js" "$CONF/plugins/jev-builtin.js"
 ok "jev-builtin plugin (jev.decide + staging/main gate + screen)"

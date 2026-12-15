@@ -182,7 +182,7 @@ chỉ mở trong đúng danh sách của vai đó. Id không khớp thì giao `S
 
 | Plugin | Vai trò |
 |---|---|
-| `sanitize-inline-data.js` | Thay data URI base64 dài bằng placeholder trước khi gửi model, chặn lỗi FreePi `image_unscreenable` |
+| `sanitize-inline-data.js` | Thay mọi data URI base64 inline (kể cả bị cắt ngắn) bằng placeholder trước khi lưu/gửi model, chặn lỗi FreePi `image_unscreenable` |
 | `jev-builtin.js` | Tool `jev.decide` + permission gate staging/main + screen `webfetch`/`websearch`; main chỉ bị chặn ở `spx-exception-handling`, repo khác tự do; dùng `opencode/jev-1.13-free`, không key riêng |
 
 Plugin sanitize chạy ở tầng OpenCode nên áp dụng cho mọi provider/account đi qua

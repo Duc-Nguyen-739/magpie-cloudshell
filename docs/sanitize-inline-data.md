@@ -20,9 +20,11 @@ Lỗi lặp lại ở **mọi lần retry**, dù prompt không hề đính kèm 
 2. Khi agent `grep` `index.html` để tìm `outbox`, `client_id`, `cid`…, các chữ này
    **tình cờ nằm trong chính chuỗi base64**, nên `grep` trả về cả dòng khổng lồ.
 3. OpenCode cắt output tool (`read` giữ 2.000 ký tự đầu của một dòng; shell cắt
-   khoảng 50 KB đầu + cuối). Chuỗi `data:image/...;base64,…` bị cắt giữa chừng.
+   khoảng 50 KB đầu + cuối; agent còn hay dùng `grep ... | cut -c1-200/300`).
+   Chuỗi `data:image/...;base64,…` bị cắt giữa chừng — **thường chỉ còn 100–350
+   ký tự base64**, không phải chuỗi dài.
 4. FreePi quét mọi chuỗi `data:image/...;base64,` trong text như một ảnh. Gặp
-   base64 hỏng, nó trả `HTTP 400 image_unscreenable`.
+   base64 hỏng (kể cả chuỗi bị cắt ngắn hoặc rỗng), nó trả `HTTP 400 image_unscreenable`.
 5. Chuỗi hỏng đã nằm trong history, nên lần gửi sau vẫn gửi lại và vẫn lỗi.
 
 Đây **không phải** lỗi code GAS/Sheets. Nó là lỗi ở ranh giới OpenCode → FreePi.
@@ -38,7 +40,8 @@ Plugin OpenCode toàn máy:
 | Cài bằng | `bash scripts/setup-opencode.sh` (hoặc `bash bootstrap.sh`) |
 | Máy đã cài, chỉ cần cập nhật | `bash scripts/setup-opencode.sh --no-mcp` |
 
-Plugin thay mọi `data:<mime>;base64,<…>` dài từ **512 ký tự** trở lên bằng:
+Plugin thay mọi `data:<mime>;base64,<…>` trong text — **mọi độ dài**, kể cả chuỗi
+bị cắt ngắn hay rỗng — bằng:
 
 ```
 [inline data image/webp omitted: 1954 base64 chars]
@@ -48,15 +51,18 @@ Plugin thay mọi `data:<mime>;base64,<…>` dài từ **512 ký tự** trở l�
 
 - `tool.execute.after` — output tool được làm sạch **trước khi lưu** vào session;
 - `session.context` / `compaction` / `generate` / `title` — history cũ được làm
-  sạch **trước khi gửi model**.
+  sạch **trước khi gửi model** (gồm cả nội dung tool result và tham số tool call
+  trong history).
 
 Nhờ hook context, các session đã bị lỗi vẫn tiếp tục được, không cần xoá history.
+
+> Bản trước chỉ thay data URI từ 512 ký tự base64 trở lên. Chuỗi bị cắt bằng
+> `cut -c1-200` / `cut -c1-300` chỉ còn ~130–350 ký tự nên lọt qua và vẫn gây
+> `image_unscreenable`; bản hiện tại bỏ ngưỡng này.
 
 Plugin **không** đụng:
 
 - part ảnh/file thật (`type: "file"` hoặc `"image"`) trong context thường;
-- data URI ngắn (icon 1×1, dưới 512 ký tự base64);
-- key `input`/`args`/`source`/`metadata` (tránh sửa tham số tool).
 
 Ngoại lệ có chủ đích: part ảnh/file trong kết quả `take_screenshot` bị thay bằng text
 `[screenshot omitted: use take_snapshot with filePath]`; data URI nằm trong key `url`

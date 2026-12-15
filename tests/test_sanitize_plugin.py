@@ -78,13 +78,19 @@ class PluginBehaviourTests(unittest.TestCase):
             """
         )
 
-    def test_short_data_uri_is_untouched(self) -> None:
+    def test_short_and_truncated_data_uri_is_scrubbed(self) -> None:
         self.run_plugin(
             """
-            const short = "data:image/png;base64,AAAA";
-            const event = { output: short };
+            const cut = "1482:#splash{--sp-bg-d:url('data:image/webp;base64,UklGRsBoAQBXRUJQVlA4WAoAAAAgAAAAnwUAKQMASUNDUMgB')}";
+            const empty = "docs: data:image/png;base64,…";
+            const event = { output: cut + "\\n" + empty };
             await hooks["tool:execute.after"](event);
-            if (event.output !== short) throw new Error(event.output);
+            const want = "[inline data image/webp omitted: 48 base64 chars]";
+            if (!event.output.includes(want)) throw new Error(event.output);
+            if (event.output.includes("data:image/")) throw new Error(event.output);
+            if (!event.output.includes("[inline data image/png omitted: 0 base64 chars]")) {
+              throw new Error(event.output);
+            }
             """
         )
 
@@ -128,13 +134,39 @@ class PluginBehaviourTests(unittest.TestCase):
             """
         )
 
+    def test_context_tool_arguments_are_scrubbed(self) -> None:
+        self.run_plugin(
+            """
+            const msg = {
+              role: "assistant",
+              content: [{
+                type: "tool-call",
+                toolName: "shell",
+                input: { command: "printf 'data:image/webp;base64,UklGRsBoAQBXRUJQVlA4WAoAAAAg'" },
+                arguments: "{\\"command\\":\\"printf 'data:image/webp;base64,UklGRsBoAQBXRUJQVlA4WAoAAAAg'\\"}",
+              }],
+            };
+            await hooks["session:context"]({ messages: [msg] });
+            const s = JSON.stringify(msg);
+            if (s.includes("data:image")) throw new Error(s);
+            if (!s.includes("[inline data image/webp omitted: 28 base64 chars]")) throw new Error(s);
+            """
+        )
+
     def test_context_message_is_scrubbed(self) -> None:
         self.run_plugin(
             """
             const msg = { content: "x data:image/png;base64," + "C".repeat(600) };
-            await hooks["session:context"]({ messages: [msg] });
+            const truncated = {
+              role: "tool",
+              content: [{ type: "text", text: "grep: data:image/webp;base64,UklGRsBoAQBXRUJQVlA4WAoAAAAg" }],
+            };
+            await hooks["session:context"]({ messages: [msg, truncated] });
             if (!msg.content.includes("[inline data image/png omitted: 600 base64 chars]")) {
               throw new Error(msg.content);
+            }
+            if (!truncated.content[0].text.includes("[inline data image/webp omitted: 28 base64 chars]")) {
+              throw new Error(truncated.content[0].text);
             }
             """
         )

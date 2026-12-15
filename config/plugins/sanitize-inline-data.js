@@ -1,9 +1,10 @@
 // Inline data URIs (base64 images embedded in HTML/CSS) can be cut in half by
-// tool-output truncation. FreePi's image screener then sees a corrupt image and
-// rejects the whole request with HTTP 400 image_unscreenable, which poisons the
-// session history and every retry. Replace long base64 blobs before they reach
-// the model; short data URIs (a real 1x1 icon) are left alone.
-const DATA_URI_RE = /data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]{512,})/gi
+// tool-output truncation (for example `grep ... | cut -c1-200`). FreePi's image
+// screener then sees a corrupt image and rejects the whole request with HTTP 400
+// image_unscreenable, which poisons the session history and every retry. Scrub
+// every inline base64 data URI in text, regardless of length, including empty or
+// truncated ones; real image/file parts are left alone.
+const DATA_URI_RE = /data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]*)/gi
 
 function scrubText(text) {
   if (typeof text !== "string" || !text.includes("data:")) return text
@@ -11,18 +12,19 @@ function scrubText(text) {
 }
 
 const SKIP_KEYS = new Set(["input", "args", "arguments", "metadata", "file", "files", "source"])
+const CONTEXT_SKIP_KEYS = new Set()
 
-function scrubDeep(value, key) {
-  if (typeof value === "string") return key && SKIP_KEYS.has(key) ? value : scrubText(value)
+function scrubDeep(value, key, skipKeys = SKIP_KEYS) {
+  if (typeof value === "string") return key && skipKeys.has(key) ? value : scrubText(value)
   if (Array.isArray(value)) {
-    for (let i = 0; i < value.length; i++) value[i] = scrubDeep(value[i])
+    for (let i = 0; i < value.length; i++) value[i] = scrubDeep(value[i], "", skipKeys)
     return value
   }
   if (value && typeof value === "object") {
     if (value.type === "file" || value.type === "image") return value
     for (const [k, v] of Object.entries(value)) {
-      if (SKIP_KEYS.has(k)) continue
-      value[k] = scrubDeep(v, k)
+      if (skipKeys.has(k)) continue
+      value[k] = scrubDeep(v, k, skipKeys)
     }
   }
   return value
@@ -70,7 +72,7 @@ export default {
     const scrubEvent = async (event) => {
       if (!event || typeof event !== "object") return
       const messages = event.messages ?? event.transcript
-      if (Array.isArray(messages)) for (const message of messages) scrubDeep(message)
+      if (Array.isArray(messages)) for (const message of messages) scrubDeep(message, "", CONTEXT_SKIP_KEYS)
       if (Array.isArray(event.system)) {
         for (const part of event.system) {
           if (part && typeof part.text === "string") part.text = scrubText(part.text)
