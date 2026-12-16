@@ -99,7 +99,7 @@ opencode-zen-freex@latest                           opencode-zen-free (plugin al
 @magpie-community/opencode-kiro-auth@latest         kiro
 @magpie-community/opencode-cline-auth@latest        cline
 @magpie-community/opencode-agnes-auth@latest        agnes
-magpie-freepi-auth@latest                           freepi
+github:van90bg/magpie-freepi-hybrid                freepi
 ~/.local/src/FreePiLogin2                           freepi2
 ~/.local/src/FreePiLogin3                           freepi3
 ~/.local/src/FreePiLogin4                           freepi4
@@ -108,16 +108,17 @@ magpie-freepi-auth@latest                           freepi
 ~/.local/src/FreePiLogin7                           freepi7
 ```
 
+`freepi` chính dùng plugin hybrid công khai `github:van90bg/magpie-freepi-hybrid`.
 FreePi2–FreePi7 là sáu plugin **không cài từ npm**: repo private
-`Duc-Nguyen-739/FreePiLogin2` … `FreePiLogin7`, clone về `~/.local/src/FreePiLoginN`
-rồi `magpie plugin add` đường dẫn đó (bun không gửi token khi tải tarball GitHub →
-404). Máy khác cần được cấp quyền đọc sáu repo đó, hoặc bỏ qua và chạy với FreePi
-chính. AutoClaw đang chạy **0.2.9**.
+`Duc-Nguyen-739/FreePiLogin2` … `FreePiLogin7`, cùng nền hybrid, clone về
+`~/.local/src/FreePiLoginN` rồi `magpie plugin add` đường dẫn đó (bun không gửi token
+khi tải tarball GitHub → 404). Máy khác cần được cấp quyền đọc sáu repo đó, hoặc bỏ
+qua và chạy với FreePi chính. AutoClaw đang chạy **0.2.9**.
 
 Máy tham chiếu hiện có thêm vài entry thử nghiệm: `tokenharbor`
 (`github:m0eak/magpie-plugin-tokenharbor`), `github:yukiryo/magpie-plugin-agnes`,
-ba bản FreePi trùng (`magpie-freepi-hybrid`, `lizimu0/magpie-freepi`,
-`baijiu666/magpie-FreePI`) và `FreePiLogin1`. Chúng không nằm trong
+bản FreePi cũ trùng (`magpie-freepi-auth@latest` và
+`node_modules/magpie-freepi-auth`) và `FreePiLogin1`. Chúng không nằm trong
 `scripts/plugins.sh`; chỉ cài khi người dùng tự thêm.
 
 ## Routing group

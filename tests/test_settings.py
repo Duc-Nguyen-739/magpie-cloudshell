@@ -53,6 +53,14 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("freepi7", login)
         self.assertIn("FreePi7:freepi7", doctor)
 
+    def test_freepi_uses_hybrid_and_syncs_private_accounts(self) -> None:
+        plugins = (SCRIPTS / "plugins.sh").read_text(encoding="utf-8")
+        login = (SCRIPTS / "login.sh").read_text(encoding="utf-8")
+        self.assertIn("github:van90bg/magpie-freepi-hybrid", plugins)
+        self.assertNotIn('  "magpie-freepi-auth"', plugins)
+        self.assertIn('git -C "$dir" pull --ff-only', plugins)
+        self.assertNotIn("mã thiết bị GitHub", login)
+
     def test_finish_does_not_reset_user_groups(self) -> None:
         finish = (SCRIPTS / "finish.sh").read_text(encoding="utf-8")
         self.assertNotRegex(finish, r"setup-groups\.sh\"\s+--force")

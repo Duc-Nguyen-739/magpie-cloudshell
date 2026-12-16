@@ -95,6 +95,11 @@ magpie providers 2>/dev/null | sed 's/^/      /'
 # khi grep thoát sớm, làm vài provider bị bỏ qua một cách ngẫu nhiên.
 freepi_plugins="$(magpie plugin list 2>/dev/null || true)"
 freepi_providers="$(magpie providers 2>/dev/null || true)"
+if [[ "$freepi_plugins" == *"magpie-freepi-hybrid"* ]]; then
+  ok "FreePi chính dùng plugin magpie-freepi-hybrid"
+else
+  warn "FreePi chính chưa dùng magpie-freepi-hybrid — chạy: bash scripts/plugins.sh"
+fi
 for pair in "FreePi2:freepi2" "FreePi3:freepi3" "FreePi4:freepi4" "FreePi5:freepi5" "FreePi6:freepi6" "FreePi7:freepi7"; do
   name="${pair%%:*}"
   provider="${pair##*:}"

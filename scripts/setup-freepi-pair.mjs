@@ -5,7 +5,7 @@
 // Hai provider dùng chung domain api.freepi.ai nhưng khác nhau hoàn toàn ở phần
 // đăng nhập:
 //
-//   freepi   (plugin magpie-freepi-auth)  JWT nằm trong auth store của magpie
+//   freepi   (plugin magpie-freepi-hybrid)  JWT nằm trong auth store của magpie
 //   free-pi  (plugin magpie-free-pi)      pool trong ~/.free-pi/agent/accounts.json
 //
 // Vấn đề: pool của free-pi chỉ dedupe theo *chuỗi JWT*. Đăng nhập cùng một tài
@@ -103,7 +103,7 @@ if (removed.length === 0) {
 
 // Bảng tách riêng: cái gì dùng chung, cái gì riêng.
 const rows = [
-  ["freepi", "magpie-freepi-auth", "auth store của magpie", "magpie-freepi (hằng số)"],
+  ["freepi", "magpie-freepi-hybrid", "auth store của magpie", "~/.magpie-freepi/sessions.json (theo token)"],
   ["free-pi", "magpie-free-pi", "~/.free-pi/agent/accounts.json", "~/.free-pi/agent/session-id"],
 ];
 say("");

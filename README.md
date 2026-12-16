@@ -139,12 +139,15 @@ cd magpie-cloudshell
 bash bootstrap.sh
 ```
 
-FreePi2/FreePi3/FreePi4/FreePi5/FreePi6/FreePi7 là sáu plugin trong **repo private**
-`Duc-Nguyen-739/FreePiLogin2`, `FreePiLogin3`, `FreePiLogin4`, `FreePiLogin5`,
-`FreePiLogin6`, `FreePiLogin7`: trước khi chạy `bootstrap.sh`, máy cần `gh auth login`
+FreePi chính dùng plugin **`github:van90bg/magpie-freepi-hybrid`** (provider `freepi`).
+FreePi2/FreePi3/FreePi4/FreePi5/FreePi6/FreePi7 là sáu plugin **cùng nền hybrid** nằm
+trong **repo private** `Duc-Nguyen-739/FreePiLogin2`, `FreePiLogin3`, `FreePiLogin4`,
+`FreePiLogin5`, `FreePiLogin6`, `FreePiLogin7` (giữ tên, icon và thư mục trạng thái
+riêng `~/.freepi2` … `~/.freepi7`): trước khi chạy `bootstrap.sh`, máy cần `gh auth login`
 bằng tài khoản đọc được các repo đó (hoặc clone sẵn vào `~/.local/src/FreePiLogin2` …
-`~/.local/src/FreePiLogin7`). Thiếu quyền thì `scripts/plugins.sh` chỉ cảnh báo và bỏ
-qua các plugin đó, provider còn lại vẫn cài bình thường.
+`~/.local/src/FreePiLogin7`). `scripts/plugins.sh` clone/pull các repo đó và nạp lại
+plugin khi commit đổi; thiếu quyền thì chỉ cảnh báo và bỏ qua các plugin đó, provider
+còn lại vẫn cài bình thường.
 
 Bảy provider **Pi - Leader, Pi - Reviewer, Pi - Reviewer Plan, Pi - Coder, Pi - Tester,
 Pi - Tester 2, Pi - Tester 3** dùng FreePi Inference API (`https://inference.freepi.ai/v1`,
@@ -190,8 +193,8 @@ Tuỳ chọn: `--from-source`, `--minimal` (chỉ magpie, không OpenCode/OpenCh
 bash scripts/login.sh              # trạng thái từng provider
 bash scripts/login.sh autoclaw     # AutoClaw (Zhipu) — quan trọng nhất
 bash scripts/login.sh workbuddy    # WorkBuddy AI
-bash scripts/login.sh freepi       # FreePi chính (plugin npm)
-bash scripts/login.sh freepi2      # FreePi2 … freepi7 (plugin private, mỗi cái một tài khoản)
+bash scripts/login.sh freepi       # FreePi chính (plugin hybrid github:van90bg/magpie-freepi-hybrid)
+bash scripts/login.sh freepi2      # FreePi2 … freepi7 (plugin private nền hybrid, mỗi cái một tài khoản)
 bash scripts/login.sh qoder        # Qoder (tuỳ chọn — cần plugin qoder)
 bash scripts/login.sh zcode        # ZCode (tuỳ chọn — cần plugin zcode)
 bash scripts/login.sh keys         # OpenCode Zen + Kilo (dán API key)
@@ -230,12 +233,12 @@ Nếu bạn đăng nhập **trong web UI** (cách dùng trên Cloud Shell), lầ
 | OpenCode Zen | API key `oc_…` — **bật**, chỉ expose `jev-1.13-free` (classifier) | [`docs/zen-free.md`](docs/zen-free.md) |
 | Kilo | API key `eyJ…` | [`docs/providers.md`](docs/providers.md) |
 | OpenCode Zen Free | plugin, key công khai — **bật** (free tier hoạt động lại 2026-11-25; hạn mức theo IP dùng chung) | [`docs/providers.md`](docs/providers.md) |
-| FreePi2 | OAuth plugin — tài khoản thứ hai, **repo private** `Duc-Nguyen-739/FreePiLogin2`; `scripts/plugins.sh` tự clone về `~/.local/src/FreePiLogin2` rồi cài; kho riêng `~/.freepi2` | [`docs/freepi2.md`](docs/freepi2.md) |
-| FreePi3 | OAuth plugin — tài khoản thứ ba, **repo private** `Duc-Nguyen-739/FreePiLogin3`; clone `~/.local/src/FreePiLogin3`; kho riêng `~/.freepi3` | [`docs/freepi3.md`](docs/freepi3.md) |
-| FreePi4 | OAuth plugin — tài khoản thứ tư, **repo private** `Duc-Nguyen-739/FreePiLogin4`; clone `~/.local/src/FreePiLogin4`; kho riêng `~/.freepi4` | [`docs/freepi4.md`](docs/freepi4.md) |
-| FreePi5 | OAuth plugin — tài khoản thứ năm, **repo private** `Duc-Nguyen-739/FreePiLogin5`; clone `~/.local/src/FreePiLogin5`; kho riêng `~/.freepi5` | [`docs/freepi5.md`](docs/freepi5.md) |
-| FreePi6 | OAuth plugin — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin6`; clone `~/.local/src/FreePiLogin6`; kho riêng `~/.freepi6` | [`docs/freepi6.md`](docs/freepi6.md) |
-| FreePi7 | OAuth plugin — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin7`; clone `~/.local/src/FreePiLogin7`; kho riêng `~/.freepi7` | [`docs/freepi7.md`](docs/freepi7.md) |
+| FreePi2 | Plugin hybrid (trình duyệt / dán Bearer token) — tài khoản thứ hai, **repo private** `Duc-Nguyen-739/FreePiLogin2`; `scripts/plugins.sh` clone/pull về `~/.local/src/FreePiLogin2` rồi cài; kho riêng `~/.freepi2` | [`docs/freepi2.md`](docs/freepi2.md) |
+| FreePi3 | Plugin hybrid (trình duyệt / dán Bearer token) — tài khoản thứ ba, **repo private** `Duc-Nguyen-739/FreePiLogin3`; clone/pull `~/.local/src/FreePiLogin3`; kho riêng `~/.freepi3` | [`docs/freepi3.md`](docs/freepi3.md) |
+| FreePi4 | Plugin hybrid (trình duyệt / dán Bearer token) — tài khoản thứ tư, **repo private** `Duc-Nguyen-739/FreePiLogin4`; clone/pull `~/.local/src/FreePiLogin4`; kho riêng `~/.freepi4` | [`docs/freepi4.md`](docs/freepi4.md) |
+| FreePi5 | Plugin hybrid (trình duyệt / dán Bearer token) — tài khoản thứ năm, **repo private** `Duc-Nguyen-739/FreePiLogin5`; clone/pull `~/.local/src/FreePiLogin5`; kho riêng `~/.freepi5` | [`docs/freepi5.md`](docs/freepi5.md) |
+| FreePi6 | Plugin hybrid (trình duyệt / dán Bearer token) — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin6`; clone/pull `~/.local/src/FreePiLogin6`; kho riêng `~/.freepi6` | [`docs/freepi6.md`](docs/freepi6.md) |
+| FreePi7 | Plugin hybrid (trình duyệt / dán Bearer token) — một tài khoản riêng, **repo private** `Duc-Nguyen-739/FreePiLogin7`; clone/pull `~/.local/src/FreePiLogin7`; kho riêng `~/.freepi7` | [`docs/freepi7.md`](docs/freepi7.md) |
 | Pi - Leader | API key — FreePi Inference API, `providers/pi-leader` (`freepi8`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
 | Pi - Reviewer | API key — FreePi Inference API, `providers/pi-reviewer` (`pi-reviewer`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
 | Pi - Reviewer Plan | API key — FreePi Inference API, `providers/pi-reviewer-plan` (`pi-reviewer-plan`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
@@ -393,7 +396,7 @@ tests/                      regression offline cho profile + installer
 scripts/
   install.sh                magpie CLI từ installer chính thức (MAGPIE_CLI=1)
   install-from-source.sh    clone repo chính chủ + make cli (cần Go)
-  plugins.sh                14 plugin provider (+ clone FreePi2…7)
+  plugins.sh                14 plugin provider (FreePi hybrid + clone/cập nhật FreePi2…7)
   setup-pi-providers.sh     cài 7 provider Pi - * (FreePi Inference API, API key) từ providers/
   patch-free-pi.mjs         vá free-pi: client version lấy từ /client-version, không ghim
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id

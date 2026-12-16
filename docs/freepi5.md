@@ -4,7 +4,11 @@
 FreePi **khác** với các tài khoản còn lại. Nó không phải bản sao của `freepi`
 hay các FreePi khác: mã nguồn plugin nằm trong repo private
 <https://github.com/Duc-Nguyen-739/FreePiLogin5>, có icon riêng, mô tả tiếng Việt,
-và lưu trạng thái trong thư mục `~/.freepi5`.
+và lưu trạng thái trong thư mục `~/.freepi5`. Plugin dùng nền
+`magpie-freepi-hybrid` 0.2.0 (đăng nhập bằng trình duyệt hoặc dán Bearer token,
+lease `x-session-id` bền, quota, fallback 32 model, retry 429 `concurrent`), giữ
+nguyên tên **FreePi5**, icon riêng, kho riêng và tiếng Việt; riêng bản này còn
+giữ guard 1 giây sau mỗi reply và retry 429 `concurrent` backoff tối đa 5 lần.
 
 Repo đó chứa hai thứ:
 
@@ -57,7 +61,8 @@ Trên Cloud Shell / máy headless, dùng web UI:
 
 1. `openmagpie`
 2. Settings → Providers → Add provider → **From plugins** → **FreePi5**
-3. Chọn **Đăng nhập bằng mã thiết bị GitHub**, mở link GitHub và nhập mã.
+3. Chọn **Đăng nhập bằng trình duyệt** (làm theo trang FreePi mở ra) hoặc
+   **Dán Bearer token** (dán token `eyJ…`).
 
 Token nằm trong `~/.config/magpie/plugin-auth.json` ở khoá `freepi5`; không đụng
 token của `freepi` / `freepi2` / `freepi3` / `freepi4`.
@@ -160,7 +165,7 @@ nhập, mọi thứ hiện ra. Không cần restart gateway.
 ### 4. Ad gate `403 {"code":"ads_required"}`
 
 free-pi trả 403 cho completion nếu tài khoản chưa báo banner impression gần đây.
-`magpie-freepi-auth` đã làm việc này; `magpie-free-pi` thì không, nên phải vá
+`magpie-freepi-hybrid` đã làm việc này; `magpie-free-pi` thì không, nên phải vá
 bằng `scripts/patch-free-pi-ads.mjs`. FreePi5 **đã tích hợp sẵn** luồng:
 
 ```
@@ -199,7 +204,8 @@ không phát hiện. Nếu cần khác IP, đặt proxy riêng cho FreePi5:
 
 ```sh
 magpie plugin options ~/.local/src/FreePiLogin5 '{"proxy":"http://proxy-host:8080"}'
-magpie plugin options ~/.local/src/FreePiLogin5 off   # bỏ proxy
+magpie plugin options ~/.local/src/FreePiLogin5 '{"direct":true}'   # bỏ proxy chain của magpie
+magpie plugin options ~/.local/src/FreePiLogin5 off   # bỏ tuỳ chọn
 ```
 
 Đây là biện pháp giảm khả năng bị gộp, không phải bảo đảm tuyệt đối.

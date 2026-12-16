@@ -158,13 +158,13 @@ bản sao của nhau:
 
 | Plugin | Provider id | Tài khoản trên máy này | Model expose |
 |---|---|---|---|
-| `magpie-freepi-auth` | `freepi` | `Duc-Nguyen-739` (Free) | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi2-auth` | `freepi2` | `huenguyen-code` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi3-auth` | `freepi3` | `hoangphat-coder` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi4-auth` | `freepi4` | `phucth2002-spec` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi5-auth` | `freepi5` | `ngocson-coder` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi6-auth` | `freepi6` | `dangtrung-coder` | 1 / 28 — `deepseek-v4.1-flash` |
-| `magpie-freepi7-auth` | `freepi7` | `thuylinh-coder` | 1 / 28 — `deepseek-v4.1-flash` |
+| `magpie-freepi-hybrid` | `freepi` | `Duc-Nguyen-739` (Free) | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi2-auth` (nền hybrid) | `freepi2` | `huenguyen-code` | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi3-auth` (nền hybrid) | `freepi3` | `hoangphat-coder` | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi4-auth` (nền hybrid) | `freepi4` | `phucth2002-spec` | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi5-auth` (nền hybrid) | `freepi5` | `ngocson-coder` | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi6-auth` (nền hybrid) | `freepi6` | `dangtrung-coder` | 1 / 32 — `deepseek-v4.1-flash` |
+| `magpie-freepi7-auth` (nền hybrid) | `freepi7` | `thuylinh-coder` | 1 / 32 — `deepseek-v4.1-flash` |
 
 Mỗi tài khoản có budget riêng (15.000 credits/ngày; riêng FreePi2/FreePi3/FreePi5/
 FreePi6/FreePi7 là 6.000 trên tài khoản này) và **một slot đồng thời riêng**. Magpie
@@ -187,15 +187,18 @@ magpie provider rpm <id> off
 và `magpie model spec <id>/deepseek-v4.1-flash --context 1048576 --output 32768
 --vision on --reasoning low,high,max`.
 
-Sáu plugin local FreePi2/3/4/5/6/7 còn giữ 1 giây sau mỗi reply và retry 429
-`concurrent` tối đa 5 lần; `freepi` là plugin npm nên chỉ có queue của magpie.
+Từ 2026-12-16 cả bảy provider dùng nền `magpie-freepi-hybrid`: `freepi` là plugin
+công khai `github:van90bg/magpie-freepi-hybrid`; FreePi2…FreePi7 là sáu plugin private
+cùng nền, giữ tên, icon riêng và kho trạng thái riêng. FreePi2…7 còn giữ guard 1 giây
+sau mỗi reply và retry 429 `concurrent` backoff tối đa 5 lần; `freepi` (hybrid công
+khai) dùng queue của magpie + retry ngắn theo `Retry-After`.
 
 **Giới hạn output (2026-11-20).** `deepseek-v4.1-flash` trên `api.freepi.ai` chỉ trả tối đa
 **32.768 token output**/response, dù catalog cũ ghi 131.072. Request lớn hơn cap sẽ
 `stop=length` và có thể thành “empty reply” — không phải lỗi reasoning hay context
 (prompt window 1.048.576). Agent phải viết plan/báo cáo theo chunk (`write` khung →
-`edit` bổ sung), không emit cả plan trong một tool call. Đã sửa `output: 32768` trong
-`lib/catalog.mjs` của cả bảy plugin, và `setup-model-settings.sh` đặt lại trên magpie.
+`edit` bổ sung), không emit cả plan trong một tool call. Đã đặt `output: 32768` trong
+plugin (`OUTPUT_TOKENS` của nền hybrid) và `setup-model-settings.sh` đặt lại trên magpie.
 
 **Tách rời nhau ở đâu.** Các provider chỉ dùng chung domain; phần đăng nhập, session,
 budget và slot là riêng từng cái (bảng dưới là hai provider gốc; FreePi2…FreePi7 có
@@ -204,9 +207,9 @@ mục riêng bên dưới). **`free-pi` đã được gỡ khỏi máy này ngà
 
 | | `freepi` | `free-pi` |
 |---|---|---|
-| Plugin | `magpie-freepi-auth` | `magpie-free-pi` (đã vá) |
+| Plugin | `magpie-freepi-hybrid` | `magpie-free-pi` (đã vá) |
 | JWT giữ ở | auth store của magpie (khoá theo provider id) | `~/.free-pi/agent/accounts.json` (0600) |
-| `x-session-id` | hằng số `magpie-freepi` | `~/.free-pi/agent/session-id` |
+| `x-session-id` | `~/.magpie-freepi/sessions.json` (theo `${origin}:${tokenHash}`) | `~/.free-pi/agent/session-id` |
 | Tài khoản / budget | `Duc-Nguyen-739` — 15.000 credits/ngày | `Duc-Nguyen-739` — 15.000 credits/ngày |
 | Slot đồng thời | 1 | 1 |
 | Client version | tự canh từ `/client-version` (12h/lần) | bản vá đọc `/client-version` mỗi request |
@@ -253,11 +256,11 @@ issue kèm bằng chứng và bản vá mẫu:
 **Ad gate — 403 `ads_required`.** `magpie-free-pi` còn thiếu một phần nữa: nó không báo
 banner impression. freepi.ai trả `403 {"code":"ads_required"}` cho completion khi tài khoản
 chưa có impression gần đây; UI hiện "Ads aren't showing for this account, so free completions
-are paused". `magpie-freepi-auth` đã báo (`GET /ads/next?slot=banner` → `POST /ads/impression`),
+are paused". `magpie-freepi-hybrid` đã báo (`GET /ads/next?slot=banner` → `POST /ads/impression`),
 nên `freepi` chạy bình thường; `free-pi` thì không. Bản vá thêm `reportImpression()` vào
 `free-pi-core.mjs`, gọi nó trong `loader.fetch` (fire-and-forget, không click, không đổi
 JWT/header), và thêm cửa sổ `广告展示` vào `usage()` để UI đếm số impression đã báo
-(giống `magpie-freepi-auth`):
+(giống `magpie-freepi-hybrid`):
 
 ```sh
 node scripts/patch-free-pi-ads.mjs --check   # 0 = đã vá, 1 = chưa
@@ -274,7 +277,7 @@ chạy cả hai bản vá sau khi cài/update plugin.
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi2.md`](freepi2.md).
 
-Bản sao logic của `freepi` nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với `freepi` nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng tài khoản FreePi thứ hai mà không đụng `freepi` / `free-pi`:
 
 | | `freepi2` |
@@ -307,7 +310,7 @@ magpie plugin add ~/.local/src/FreePiLogin2
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi2** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell, dùng web UI
+**FreePi2** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell, dùng web UI
 (`openmagpie`) thay vì CLI vì trình duyệt không ở cùng máy. `magpie providers` chỉ
 hiện FreePi2 **sau khi** đăng nhập; trước đó xem `magpie plugin list`.
 
@@ -335,7 +338,7 @@ là hỏng. Mã nguồn FreePi2API gốc nằm trong `upstream/FreePi2API/` củ
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi3.md`](freepi3.md).
 
-Bản sao logic của FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng tài khoản FreePi thứ ba mà không đụng `freepi` / `free-pi` / `freepi2`:
 
 | | `freepi3` |
@@ -367,7 +370,7 @@ magpie plugin add ~/.local/src/FreePiLogin3
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi3** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell dùng web UI
+**FreePi3** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell dùng web UI
 (`openmagpie`) thay vì CLI. `magpie providers` chỉ hiện FreePi3 **sau khi** đăng nhập;
 trước đó xem `magpie plugin list`.
 
@@ -395,7 +398,7 @@ là hỏng. Mã nguồn FreePi2API gốc nằm trong `upstream/FreePi2API/` củ
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi4.md`](freepi4.md).
 
-Bản sao logic của FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng tài khoản FreePi thứ tư mà không đụng `freepi` / `free-pi` / `freepi2`:
 
 | | `freepi4` |
@@ -427,7 +430,7 @@ magpie plugin add ~/.local/src/FreePiLogin4
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi4** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell dùng web UI
+**FreePi4** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell dùng web UI
 (`openmagpie`) thay vì CLI. `magpie providers` chỉ hiện FreePi4 **sau khi** đăng nhập;
 trước đó xem `magpie plugin list`.
 
@@ -455,7 +458,7 @@ là hỏng. Mã nguồn FreePi2API gốc nằm trong `upstream/FreePi2API/` củ
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi5.md`](freepi5.md).
 
-Bản sao logic của FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng tài khoản FreePi thứ năm mà không đụng `freepi` / `freepi2` / `freepi3` / `freepi4`:
 
 | | `freepi5` |
@@ -487,7 +490,7 @@ magpie plugin add ~/.local/src/FreePiLogin5
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi5** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell dùng web UI
+**FreePi5** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell dùng web UI
 (`openmagpie`) thay vì CLI. `magpie providers` chỉ hiện FreePi5 **sau khi** đăng nhập;
 trước đó xem `magpie plugin list`.
 
@@ -515,7 +518,7 @@ là hỏng. Mã nguồn FreePi2API gốc nằm trong `upstream/FreePi2API/` củ
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi6.md`](freepi6.md).
 
-Bản sao logic của FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng một tài khoản FreePi riêng mà không đụng `freepi` / `freepi2` / `freepi3` / `freepi4` / `freepi5`:
 
 | | `freepi6` |
@@ -547,7 +550,7 @@ magpie plugin add ~/.local/src/FreePiLogin6
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi6** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell dùng web UI
+**FreePi6** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell dùng web UI
 (`openmagpie`) thay vì CLI. `magpie providers` chỉ hiện FreePi6 **sau khi** đăng nhập;
 trước đó xem `magpie plugin list`.
 
@@ -575,7 +578,7 @@ là hỏng. Mã nguồn FreePi2API gốc nằm trong `upstream/FreePi2API/` củ
 
 Chi tiết đầy đủ (cài, đăng nhập, vướng mắc, giới hạn): [`docs/freepi7.md`](freepi7.md).
 
-Bản sao logic của FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
+Cùng nền hybrid với FreePi2 nhưng **cổng đăng nhập và kho dữ liệu hoàn toàn riêng**, để
 dùng tài khoản FreePi thứ bảy mà không đụng sáu tài khoản còn lại:
 
 | | `freepi7` |
@@ -606,7 +609,7 @@ magpie plugin add ~/.local/src/FreePiLogin7
 ```
 
 **Đăng nhập.** Web UI → Settings → Providers → Add provider → **From plugins** →
-**FreePi7** → “Đăng nhập bằng mã thiết bị GitHub”. Trên Cloud Shell dùng web UI
+**FreePi7** → “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”. Trên Cloud Shell dùng web UI
 (`openmagpie`) thay vì CLI. `magpie providers` chỉ hiện FreePi7 **sau khi** đăng nhập;
 trước đó xem `magpie plugin list`.
 

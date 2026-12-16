@@ -64,11 +64,15 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   thì `magpie plugin add @magpie-community/opencode-<tên>-auth`.
   `free-pi` đã được gỡ khỏi máy này ngày 2026-11-18 theo yêu cầu; các script
   `patch-free-pi.mjs`, `patch-free-pi-ads.mjs`, `setup-freepi-pair.mjs` vẫn còn trong
-  repo nếu cài lại. `freepi2` là tài khoản thứ hai,
-  plugin **private** `Duc-Nguyen-739/FreePiLogin2` clone về `~/.local/src/FreePiLogin2`
-  rồi `magpie plugin add` (không cài được bằng spec `github:` — bun tải tarball không
-  kèm token nên 404); kho riêng `~/.freepi2`, session id riêng, mô tả tiếng Việt.
-  Chi tiết cài/đăng nhập/vướng mắc: [`docs/freepi2.md`](docs/freepi2.md).
+  repo nếu cài lại. `freepi` chính dùng plugin **`github:van90bg/magpie-freepi-hybrid`**
+  (đăng nhập bằng trình duyệt hoặc dán Bearer token, lease bền trong `~/.magpie-freepi`).
+  `freepi2` là tài khoản thứ hai, plugin **private** `Duc-Nguyen-739/FreePiLogin2` cùng
+  nền hybrid, clone về `~/.local/src/FreePiLogin2` rồi `magpie plugin add` (không cài
+  được bằng spec `github:` — bun tải tarball không kèm token nên 404); giữ tên FreePi2,
+  icon riêng, kho riêng `~/.freepi2`/session-id riêng, mô tả tiếng Việt, thêm guard 1s +
+  retry 429 concurrent backoff như bản cũ. Chi tiết cài/đăng nhập/vướng mắc:
+  [`docs/freepi2.md`](docs/freepi2.md). `scripts/plugins.sh` clone/pull các repo private
+  và chỉ `magpie plugin add` lại khi commit đổi (không mất token).
   `freepi3`, `freepi4`, `freepi5`, `freepi6` và `freepi7` làm y hệt (`FreePiLogin3`,
   `FreePiLogin4`, `FreePiLogin5`, `FreePiLogin6`, `FreePiLogin7`; kho `~/.freepi3`,
   `~/.freepi4`, `~/.freepi5`, `~/.freepi6`, `~/.freepi7`), tài khoản thứ ba, thứ tư,
@@ -431,7 +435,7 @@ magpie provider test autoclaw zai_auto
 | `openchamber` không in link | PATH: binary npm che wrapper | `command -v openchamber` phải là `~/.local/bin/openchamber` |
 | Model list rỗng trong OpenCode | gateway chưa chạy | `openmagpie` rồi `magpie healthcheck` |
 | `free-pi` báo **426** `your free-pi-cli is below the required minimum`, "9 of 9 models didn't answer" | plugin npm ghim `x-client-version`; server đã nâng `min` | `node scripts/patch-free-pi.mjs` rồi `kill $(pgrep -f "magpie serve --web=0.0.0.0:3430")` — `docs/providers.md` |
-| `free-pi` báo **403** "Ads aren't showing for this account…" | plugin không báo banner impression; `magpie-freepi-auth` có, `magpie-free-pi` không | `node scripts/patch-free-pi-ads.mjs` rồi `magpie provider test free-pi` — `docs/providers.md` |
+| `free-pi` báo **403** "Ads aren't showing for this account…" | plugin không báo banner impression; `magpie-freepi-hybrid` có, `magpie-free-pi` không | `node scripts/patch-free-pi-ads.mjs` rồi `magpie provider test free-pi` — `docs/providers.md` |
 | `freepi` và `free-pi` lẫn tài khoản / "one request at a time" dù đang rảnh | pool `~/.free-pi/agent/accounts.json` có nhiều entry cùng `user_id` (đăng nhập lặp), bộ đếm slot tưởng có nhiều tài khoản | `node scripts/setup-freepi-pair.mjs` — giữ entry mới nhất mỗi `user_id`, backup `.bak-…` |
 | OpenChamber báo **502** hoặc Xingchi **503** `Service temporarily unavailable` | model đó (`gpt-6-astra`) mất channel ở pool upstream; stream thì keepalive 34 s rồi mới lỗi | dùng `xingchi/gpt-6.1-sol:high`; chi tiết trong [`docs/providers.md`](docs/providers.md) |
 | `the routing group Main is switched off … not served` | group bị tắt (`disabled` trong `providers.json`) | `magpie group on main`, hoặc trỏ agent sang group đang bật |

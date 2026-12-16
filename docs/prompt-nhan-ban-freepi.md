@@ -1,3 +1,9 @@
+> **Ghi chú 2026-12-16:** prompt này là bản lịch sử cho nền `magpie-freepi-auth`
+> (đăng nhập GitHub device flow). Bản chuẩn hiện tại của FreePi2…FreePi7 là nền
+> `magpie-freepi-hybrid` (đăng nhập bằng trình duyệt hoặc dán Bearer token, lease bền,
+> retry 429 concurrent); khi nhân bản tài khoản mới hãy clone `FreePiLogin7` rồi đổi
+> tên/icon/provider id/kho trạng thái, giữ nguyên cấu trúc `lib/` hybrid.
+>
 # Prompt cho AI agent — nhân bản plugin FreePi trên máy khác
 
 Bạn là AI agent đang làm việc trên một máy Linux (Cloud Shell/VPS/WSL) đã cài **magpie**

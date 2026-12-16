@@ -5,13 +5,13 @@
 #   bash scripts/login.sh              trạng thái từng provider
 #   bash scripts/login.sh autoclaw     AutoClaw (Zhipu) — OAuth Google/z.ai
 #   bash scripts/login.sh workbuddy    WorkBuddy AI
-#   bash scripts/login.sh freepi       FreePi — tài khoản chính (plugin npm)
-#   bash scripts/login.sh freepi2      FreePi2 — tài khoản FreePi thứ hai (plugin private)
-#   bash scripts/login.sh freepi3      FreePi3 — tài khoản FreePi thứ ba (plugin private)
-#   bash scripts/login.sh freepi4      FreePi4 — tài khoản FreePi thứ tư (plugin private)
-#   bash scripts/login.sh freepi5      FreePi5 — tài khoản FreePi thứ năm (plugin private)
-#   bash scripts/login.sh freepi6      FreePi6 — tài khoản FreePi thứ sáu (plugin private)
-#   bash scripts/login.sh freepi7      FreePi7 — tài khoản FreePi thứ bảy (plugin private)
+#   bash scripts/login.sh freepi       FreePi — tài khoản chính (plugin hybrid công khai)
+#   bash scripts/login.sh freepi2      FreePi2 — tài khoản FreePi thứ hai (plugin private, nền hybrid)
+#   bash scripts/login.sh freepi3      FreePi3 — tài khoản FreePi thứ ba (plugin private, nền hybrid)
+#   bash scripts/login.sh freepi4      FreePi4 — tài khoản FreePi thứ tư (plugin private, nền hybrid)
+#   bash scripts/login.sh freepi5      FreePi5 — tài khoản FreePi thứ năm (plugin private, nền hybrid)
+#   bash scripts/login.sh freepi6      FreePi6 — tài khoản FreePi thứ sáu (plugin private, nền hybrid)
+#   bash scripts/login.sh freepi7      FreePi7 — tài khoản FreePi thứ bảy (plugin private, nền hybrid)
 #   bash scripts/login.sh qoder        Qoder
 #   bash scripts/login.sh zcode        ZCode
 #   bash scripts/login.sh keys         dán API key (OpenCode Zen, Kilo)
@@ -146,9 +146,9 @@ case "$1" in
     esac
     PROVIDER="$1"
     if [ "$PRIVATE" = 1 ]; then
-      say "$NAME — tài khoản FreePi $NUM, plugin private, kho riêng ~/.$PROVIDER."
+      say "$NAME — tài khoản FreePi $NUM, plugin private nền hybrid, kho riêng ~/.$PROVIDER."
     else
-      say "$NAME — tài khoản FreePi $NUM, plugin npm magpie-freepi-auth."
+      say "$NAME — tài khoản FreePi $NUM, plugin hybrid github:van90bg/magpie-freepi-hybrid."
     fi
     if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
       say ""
@@ -159,7 +159,7 @@ case "$1" in
       else
         say "  2. Settings → Providers → Add provider → $NAME"
       fi
-      say "  3. Chọn “Đăng nhập bằng mã thiết bị GitHub”, mở link GitHub và nhập mã."
+      say "  3. Chọn “Đăng nhập bằng trình duyệt” hoặc “Dán Bearer token”."
       say ""
       say "  (CLI: magpie plugin login $PROVIDER — chỉ khi trình duyệt ở cùng máy.)"
       exit 0

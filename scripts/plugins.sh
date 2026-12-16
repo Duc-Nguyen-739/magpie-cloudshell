@@ -16,7 +16,8 @@ PLUGINS=(
   "@magpie-community/opencode-kiro-auth"        # Kiro
   "@magpie-community/opencode-cline-auth"       # Cline
   "@magpie-community/opencode-agnes-auth"       # Agnes — cài nhưng provider đang tắt
-  "magpie-freepi-auth"                          # FreePi — provider chính + 6 tài khoản private
+  "github:van90bg/magpie-freepi-hybrid"        # FreePi — nền hybrid cho provider chính
+  # FreePi2…FreePi7: plugin private, cùng nền hybrid (xem install_private_plugin)
   # Tuỳ chọn, không cài trên máy tham chiếu (thêm bằng `magpie plugin add`):
   #   @magpie-community/opencode-agy-cli-auth   agy-cli (Antigravity)
   #   @magpie-community/opencode-qoder-auth     Qoder
@@ -30,7 +31,7 @@ installed="$(magpie plugin list 2>/dev/null || true)"
 rc=0
 
 for spec in "${PLUGINS[@]}"; do
-  if printf '%s\n' "$installed" | grep -q -- "$spec"; then
+  if [[ "$installed" == *"$spec"* ]]; then
     say "đã có $spec"
     continue
   fi
@@ -46,14 +47,27 @@ done
 say ""
 say "Đã cài $(magpie plugin list 2>/dev/null | grep -c '  on$' || true) plugin. Xem: magpie plugin list"
 
+# Nếu máy còn plugin cũ magpie-freepi-auth cùng phục vụ freepi, ưu tiên hybrid.
+plugin_now="$(magpie plugin list 2>/dev/null || true)"
+if [[ "$plugin_now" == *"magpie-freepi-auth"* && "$plugin_now" == *"magpie-freepi-hybrid"* ]]; then
+  if magpie plugin use github:van90bg/magpie-freepi-hybrid freepi >/dev/null 2>&1; then
+    say "ưu tiên github:van90bg/magpie-freepi-hybrid cho provider freepi"
+  else
+    warn "không đặt được plugin hybrid phục vụ freepi — chạy tay: magpie plugin use github:van90bg/magpie-freepi-hybrid freepi"
+  fi
+fi
+
 # FreePi2…FreePi7 — plugin trong repo private. Không dùng spec `github:` được: bun
 # tải tarball qua api.github.com mà không gửi token nên GitHub trả 404 với repo
-# private. Cách chạy được: clone bằng gh rồi cài từ thư mục local.
+# private. Cách chạy được: clone bằng gh rồi cài từ thư mục local. Mỗi lần chạy
+# lại sẽ pull bản mới; chỉ `magpie plugin add` lại khi commit đổi (hoặc provider
+# chưa có) để nạp mã mới mà không mất token đăng nhập.
 install_private_plugin() {
   local label="$1" repo="$2" provider="$3" dir="$4"
-  if magpie plugin list 2>/dev/null | grep -q "$provider"; then
-    say "đã có $label"
-    return 0
+  local had_provider=0 before="" after="" current=""
+  current="$(magpie plugin list 2>/dev/null || true)"
+  if [[ "$current" == *"$provider"* ]]; then
+    had_provider=1
   fi
   if [ ! -d "$dir/.git" ]; then
     if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
@@ -66,8 +80,21 @@ install_private_plugin() {
     else
       warn "$label là repo private: cần 'gh auth login' hoặc clone sẵn vào $dir"
     fi
+  else
+    before="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)"
+    say "cập nhật $label (git pull)…"
+    if git -C "$dir" pull --ff-only >/dev/null 2>&1; then
+      after="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)"
+    else
+      warn "không pull được $label — dùng bản đang có ở $dir"
+      after="$before"
+    fi
   fi
   if [ -f "$dir/package.json" ]; then
+    if [ "$had_provider" = 1 ] && [ -n "$before" ] && [ "$before" = "$after" ]; then
+      say "đã có $label (mới nhất)"
+      return 0
+    fi
     say "cài $label từ $dir…"
     if magpie plugin add "$dir" >/dev/null 2>&1; then
       say "  ✓ $label"
