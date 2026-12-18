@@ -7,8 +7,7 @@ người/agent cài lại máy khác biết đích cần đạt tới. Số li�
 > **Model trong group không thuộc phạm vi đồng bộ.** Máy này đã đổi ladder nhiều lần;
 > repo chỉ giữ ladder **mẫu** để tạo group, còn người dùng tự chọn model. Phần cần
 > khớp chính xác là **settings, giá input/output, context/output, FreePi provider,
-> agent, OpenCode/OpenChamber**; `billion-context` là tuỳ chọn, mặc định repo không
-> cài (máy này đã tắt).
+> agent, OpenCode/OpenChamber**.
 
 ## Môi trường
 
@@ -29,7 +28,6 @@ người/agent cài lại máy khác biết đích cần đạt tới. Số li�
 | 3425 | magpie gateway | `127.0.0.1` | mọi agent trỏ vào đây |
 | 3430 | magpie web UI | `0.0.0.0` | cần `?k=<web-key>`; Cloud Shell xem qua `https://3430-$WEB_HOST/` |
 | 3000 | OpenChamber | `127.0.0.1` | UI code; gọi OpenCode service |
-| 18788 | billion-context proxy | `127.0.0.1` | chỉ khi bật billion-context (máy này **tắt**); 0.1.218 tự sinh khi mở phiên, `/__bili/` để xem config |
 
 Tiến trình: một supervisor (`magpie-headless`, vòng lặp bash) chạy `magpie serve
 --web=0.0.0.0:3430`; OpenCode service do OpenChamber/CLI tự bật.
@@ -41,7 +39,6 @@ Tiến trình: một supervisor (`magpie-headless`, vòng lặp bash) chạy `ma
 | magpie | 0.1.6293 | `~/.local/bin/magpie` | bản terminal (`MAGPIE_CLI=1`) |
 | OpenCode | v2.5.1 | `~/.opencode/bin/opencode` | cài bằng script curl; config `opencode.jsonc` |
 | OpenChamber | 2.10.0 | `~/.npm-global/bin/openchamber` | npm global, `@openchamber/web` |
-| billion-context | 0.1.218 | `~/.local/lib/node_modules/billion-context` | package và plugin shim đã gỡ; **tắt**, chỉ cài khi `--billion-context` |
 | bun (cho plugin) | tự tải | `~/.cache/magpie/bun/` | magpie tự tải khi cần plugin |
 
 Lệnh tiện dụng tự viết trong `~/.local/bin`:
@@ -123,7 +120,7 @@ bản FreePi cũ trùng (`magpie-freepi-auth@latest` và
 
 ## Routing group
 
-Máy này có 8 group tự đặt + `group/compress` + `group/free` + group `auto/*`.
+Máy này có 8 group tự đặt + `group/free` + group `auto/*`.
 **Ladder dưới đây là trạng thái hiện tại, không phải yêu cầu cài đặt** — model do
 người dùng chọn.
 
@@ -137,13 +134,11 @@ người dùng chọn.
 | `tester` | `turn` | `low,high,max` | `freepi2/deepseek-v4.1-flash:high` → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free` |
 | `tester-2` | `turn` | `low,high,max` | `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` → `tokenharbor/muse-ember-1.1:free` |
 | `tester-3` | `turn` | `low,high,max` | `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` → `autoclaw/zai_glm-5.3-flash` |
-| `compress` | `off` | `low` | `freepi6/deepseek-v4.1-flash` · `workbuddy-ai/deepseek-v4.1-flash` · `aihubmix/muse-ember-1.1-free` (rotate) |
 | `free` | `off` | `none` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free` (rotate; bậc Kilo đang tắt) |
 
 Tám group tự đặt dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; không group nào có rule. `group/compress` là group riêng
-của billion-context; `group/free` là group cho tác vụ phụ (title, tóm tắt, docs) của
-OpenCode/OpenChamber. Cả hai do người dùng tạo và quản ladder.
+`opencode-zen/jev-1.13-free`; không group nào có rule. `group/free` là group cho tác
+vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber, do người dùng tạo và quản ladder.
 
 ## Agent được magpie quản lý
 
@@ -164,9 +159,8 @@ OpenCode/OpenChamber. Cả hai do người dùng tạo và quản ladder.
   `models`.
 - `model: magpie/group/leader`; small model `magpie/group/free` (`agents.title.model`).
 - `agents.compaction.model = magpie/group/free` — lượt nén dùng group/free;
-  `scripts/setup-agents.sh` thêm khi thiếu (máy chưa có free thì group/compress).
-- `compaction.auto: true` — máy này **không dùng** billion-context nên để OpenCode tự
-  nén. Nếu bật `--billion-context`, `setup-billion-context.sh` đặt lại `false`.
+  `scripts/setup-agents.sh` thêm khi thiếu.
+- `compaction.auto: true` — OpenCode tự nén.
 - Không có khoá `plugins`; plugin một file trong `~/.config/opencode/plugins/` tự nạp.
 - `disabled_providers`: các provider gọi thẳng của chủ máy (`pendraa`, `kenari`,
   `kira`, `tokenharbor`, `tokenhabor`, `openrouter`, `kiro`, `amdradeon`, `dsh`,
@@ -289,7 +283,6 @@ không bị lọc.
 ~/.config/opencode/AGENTS.md            instructions toàn cục
 ~/.config/opencode/agents/              leader.md + 6 subagent (toàn máy; bản riêng repo ở <repo>/.opencode/agents/)
 ~/.config/openchamber/settings.json     OpenChamber (model + UI settings)
-~/.config/billion-context/billion-context.json  config nén
 ~/.npm-global/lib/node_modules/@openchamber/web
 ~/.opencode/bin/opencode
 ```
@@ -309,7 +302,6 @@ không bị lọc.
 | OpenCode/OpenChamber → `group/leader`; small → `group/free` | ✅ | `setup-agents.sh` (lùi `group/main` nếu thiếu) |
 | Instructions toàn cục `AGENTS.md` | ✅ | `config/opencode/AGENTS.md`, `setup-opencode.sh` |
 | Settings giao diện OpenChamber | ✅ | `config/openchamber-settings.json`, `scripts/setup-openchamber.sh` |
-| `billion-context` plugin + config | ➖ | tuỳ chọn: `--billion-context` mới cài; `config/billion-context.json` + `scripts/setup-billion-context.sh`; máy này **tắt** |
 | 7 agent | ✅ | `config/agents/`; mỗi agent có mục `## Skill` |
 | skill thư viện | ➖ | thêm ở trang Library của magpie; agent **không** nạp |
 | OpenChamber + cổng 3000 | ✅ | `install-openchamber.sh` |
@@ -335,7 +327,6 @@ Tester      ─→ group/tester          ─┤
 Tester 2    ─→ group/tester-2        ─┤
 Tester 3    ─→ group/tester-3        ─┤
 OpenCode small / OpenChamber small ─→ group/free
-billion-context (tuỳ chọn) ─→ group/compress
 
 Provider theo group (hiện tại):
   leader      workbuddy-ai
@@ -346,7 +337,6 @@ Provider theo group (hiện tại):
   tester      freepi2, tokenharbor, aihubmix
   tester-2    freepi7, autoclaw, tokenharbor
   tester-3    workbuddy-ai, freepi5, autoclaw
-  compress    freepi6, workbuddy-ai, aihubmix
   free        nvidia, opencode-zen-free, openrouter
 ```
 

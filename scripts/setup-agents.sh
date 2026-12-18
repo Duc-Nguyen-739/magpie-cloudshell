@@ -2,7 +2,7 @@
 # setup-agents.sh — trỏ các agent đang cài vào group đúng: OpenCode và OpenChamber
 # → group/leader (lùi về group/main nếu máy chưa có leader).
 # Small model — tác vụ phụ như title/tóm tắt/docs — trỏ group/free khi máy có
-# group đó (group/compress nếu chưa có free); máy chưa có cả hai thì để mặc định.
+# group đó; máy chưa có thì để mặc định.
 #
 #   bash scripts/setup-agents.sh
 #   bash scripts/setup-agents.sh --dry-run
@@ -49,23 +49,19 @@ if have_agent "OpenCode"; then
   say "OpenCode → $oc_group"
   run magpie opencode "$oc_group" && ok "OpenCode xong"
 
-  # Small model: tác vụ phụ (title, tóm tắt) trỏ group/free (bản sao của
-  # group/compress) — nơi người dùng tự quản ladder model. Máy chưa có free thì
-  # dùng group/compress; chưa có cả hai thì để OpenCode tự chọn.
+  # Small model: tác vụ phụ (title, tóm tắt) trỏ group/free — nơi người dùng tự quản
+  # ladder model. Máy chưa có free thì để OpenCode tự chọn.
   if printf '%s\n' "$groups_now" | grep -q "group/free"; then
     say "OpenCode small → group/free"
     run magpie opencode small magpie/group/free && ok "small model → group/free"
-  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
-    say "OpenCode small → group/compress"
-    run magpie opencode small magpie/group/compress && ok "small model → group/compress"
   elif magpie opencode small 2>/dev/null | grep -q 'magpie/'; then
     say "OpenCode small → mặc định"
     run magpie opencode small default && ok "small model về mặc định"
   fi
 
-  # Compaction model (OpenCode V2): summary khi nén dùng group/free; máy chưa có
-  # free thì group/compress; chưa có cả hai thì để OpenCode tự chọn. Chỉ thêm khi
-  # thiếu — model người dùng đã đặt khác được giữ nguyên và cảnh báo.
+  # Compaction model (OpenCode V2): summary khi nén dùng group/free; chưa có free thì
+  # để OpenCode tự chọn. Chỉ thêm khi thiếu — model người dùng đã đặt khác được giữ
+  # nguyên và cảnh báo.
   oc_cfg=""
   for f in "$HOME/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.json"; do
     [ -f "$f" ] && { oc_cfg="$f"; break; }
@@ -73,8 +69,6 @@ if have_agent "OpenCode"; then
   compaction_model=""
   if printf '%s\n' "$groups_now" | grep -q "group/free"; then
     compaction_model="magpie/group/free"
-  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
-    compaction_model="magpie/group/compress"
   fi
   if [ -n "$compaction_model" ] && [ -n "$oc_cfg" ] && [ -f "$REPO_DIR/scripts/set-opencode-compaction.py" ]; then
     if [ "$DRY" = 1 ]; then
@@ -92,7 +86,7 @@ if have_agent "OpenCode"; then
   elif [ -z "$oc_cfg" ]; then
     say "chưa có opencode.jsonc — bỏ qua compaction model"
   elif [ -z "$compaction_model" ]; then
-    say "chưa có group/free hay group/compress — để OpenCode tự chọn model nén"
+    say "chưa có group/free — để OpenCode tự chọn model nén"
   fi
 else
   warn "không thấy OpenCode (cài bằng bash scripts/install-opencode.sh)"
@@ -114,11 +108,8 @@ if have_agent "OpenChamber"; then
   if printf '%s\n' "$groups_now" | grep -q "group/free"; then
     say "OpenChamber small → group/free"
     run magpie openchamber small magpie/group/free && ok "small model → group/free"
-  elif printf '%s\n' "$groups_now" | grep -q "group/compress"; then
-    say "OpenChamber small → group/compress"
-    run magpie openchamber small magpie/group/compress && ok "small model → group/compress"
   else
-    say "chưa có group/free hay group/compress — để small model như hiện tại"
+    say "chưa có group/free — để small model như hiện tại"
   fi
 
   # Hai khoá này OpenChamber tự lưu trong settings.json, không có lệnh magpie.

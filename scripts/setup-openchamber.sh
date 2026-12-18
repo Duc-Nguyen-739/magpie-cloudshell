@@ -20,11 +20,10 @@ AGENTS="$REPO_DIR/config/opencode/AGENTS.md"
 PORT="${OPENCHAMBER_PORT:-3000}"
 
 # group/free là group tác vụ phụ do người dùng tạo; máy mới có thể chưa có. Chỉ trỏ
-# small model vào đó khi group tồn tại, không thì lùi group/compress hoặc mặc định.
+# small model vào đó khi group tồn tại, không thì để mặc định.
 GROUPS_NOW="$(magpie groups 2>/dev/null || true)"
 have_group() { printf '%s\n' "$GROUPS_NOW" | grep -q "group/$1"; }
 HAVE_FREE=0; have_group free && HAVE_FREE=1
-HAVE_COMPRESS=0; have_group compress && HAVE_COMPRESS=1
 
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
@@ -43,7 +42,7 @@ if curl -fsS -o /dev/null -m 1 "http://127.0.0.1:$PORT/" 2>/dev/null; then
 fi
 
 if [ "$DRY" = 1 ]; then
-  OC_SETTINGS="$OC_SETTINGS" SEED="$SEED" AGENTS="$AGENTS" HAVE_FREE="$HAVE_FREE" HAVE_COMPRESS="$HAVE_COMPRESS" python3 - <<'PY'
+  OC_SETTINGS="$OC_SETTINGS" SEED="$SEED" AGENTS="$AGENTS" HAVE_FREE="$HAVE_FREE" python3 - <<'PY'
 import json, os
 seed = json.load(open(os.environ["SEED"], encoding="utf-8"))
 p = os.environ["OC_SETTINGS"]
@@ -51,15 +50,11 @@ data = {}
 if os.path.exists(p):
     data = json.load(open(p, encoding="utf-8"))
 have_free = os.environ.get("HAVE_FREE") == "1"
-have_compress = os.environ.get("HAVE_COMPRESS") == "1"
 missing = []
 for k, v in seed.items():
     if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
-        if have_compress:
-            v = "magpie/group/compress"
-        else:
-            continue
-    if k == "smallModelUseDefault" and not have_free and not have_compress:
+        continue
+    if k == "smallModelUseDefault" and not have_free:
         if data.get("smallModelOverride"):
             continue
         v = True
@@ -76,7 +71,7 @@ PY
 fi
 
 mkdir -p "$OC_DIR"
-OC_SETTINGS="$OC_SETTINGS" SEED="$SEED" AGENTS="$AGENTS" HAVE_FREE="$HAVE_FREE" HAVE_COMPRESS="$HAVE_COMPRESS" python3 - <<'PY'
+OC_SETTINGS="$OC_SETTINGS" SEED="$SEED" AGENTS="$AGENTS" HAVE_FREE="$HAVE_FREE" python3 - <<'PY'
 import json, os, sys
 seed = json.load(open(os.environ["SEED"], encoding="utf-8"))
 p = os.environ["OC_SETTINGS"]
@@ -89,15 +84,11 @@ if os.path.exists(p):
         print("  ! settings.json hiện tại không đọc được — để nguyên", file=sys.stderr)
         sys.exit(0)
 have_free = os.environ.get("HAVE_FREE") == "1"
-have_compress = os.environ.get("HAVE_COMPRESS") == "1"
 changed = []
 for k, v in seed.items():
     if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
-        if have_compress:
-            v = "magpie/group/compress"
-        else:
-            continue
-    if k == "smallModelUseDefault" and not have_free and not have_compress:
+        continue
+    if k == "smallModelUseDefault" and not have_free:
         if data.get("smallModelOverride"):
             continue
         v = True

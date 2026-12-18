@@ -175,15 +175,13 @@ Chi tiết: [`docs/pi-providers.md`](docs/pi-providers.md).
    của WorkBuddy/Xingchi, context/output/reasoning của FreePi qua
    `scripts/setup-model-settings.sh`; settings giao diện OpenChamber qua
    `scripts/setup-openchamber.sh` (seed `config/openchamber-settings.json`, chỉ thêm
-   khoá thiếu). `billion-context` **mặc định không cài**; muốn dùng thì thêm
-   `--billion-context` (template `config/billion-context.json`, script
-   `scripts/setup-billion-context.sh`).
+   khoá thiếu).
 8. Tạo group còn thiếu + trỏ agent (chưa có model thì đăng nhập xong sẽ tự tạo).
    `finish.sh` không reset ladder đã có — model trong group do bạn chọn.
 9. In việc còn lại: đăng nhập.
 
 Tuỳ chọn: `--from-source`, `--minimal` (chỉ magpie, không OpenCode/OpenChamber),
-`--no-autostart`, `--billion-context` (cài thêm billion-context).
+`--no-autostart`.
 
 **Bước 3 — đăng nhập provider.** Xong, không phải cài gì nữa.
 
@@ -271,13 +269,12 @@ không reset group đã có. Bạn tự chọn model bằng
 | `tester` | chạy test, báo lỗi | `freepi2/deepseek-v4.1-flash:high` → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free` |
 | `tester-2` | tester độc lập | `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` → `tokenharbor/muse-ember-1.1:free` |
 | `tester-3` | tester thứ ba | `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` → `autoclaw/zai_glm-5.3-flash` |
-| `compress` | nén hội thoại cho billion-context, `routing=rotate` | `freepi6/deepseek-v4.1-flash` · `workbuddy-ai/deepseek-v4.1-flash` · `aihubmix/muse-ember-1.1-free` |
 | `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free` |
 
 Tám group mẫu dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`; không group nào có rule. Levels hiện tại: `main`
 `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder`/ba tester
-`low,high,max`. `group/compress` và `group/free` do bạn tự tạo và tự quản ladder.
+`low,high,max`. `group/free` do bạn tự tạo và tự quản ladder.
 Chi tiết: [`docs/groups.md`](docs/groups.md).
 
 Sau khi đăng nhập thêm provider, `finish.sh` chỉ áp lại giá/context/output và tạo group
@@ -412,7 +409,6 @@ scripts/
   setup-settings.sh         settings.json + trạng thái provider (chỉ thêm khoá thiếu)
   setup-openchamber.sh      settings giao diện OpenChamber (chỉ thêm khoá thiếu)
   setup-model-settings.sh   giá input/output/cache, context/output, efforts, API, FreePi
-  setup-billion-context.sh  tuỳ chọn: cài package + plugin shim + config + đăng ký plugins
   autoclaw-link.sh          in link localhost/preview để đăng nhập AutoClaw
   agnes-link.sh             trang local để đăng nhập Agnes (dán API key)
   agnes-login.mjs           server của trang đó
@@ -431,7 +427,6 @@ docs/
   groups.md                 tám group mẫu: model, level, classifier, cách sửa
   zen-free.md               OpenCode Zen Free bật/tắt thế nào; vì sao chỉ giữ jev làm classifier
   opencode.md               OpenCode nối magpie thế nào, subagent, skill
-  billion-context.md        nén hội thoại: budget, target, lỗi target-timeout
   cloudshell.md             headless: cổng, key, preview, PATH, autostart
 ```
 

@@ -663,7 +663,7 @@ magpie provider test kilo
 
 410 model trong catalog; máy này từng expose **2**: `particle-ai/particle-1:free` và
 `reflection/beam-free`. Kilo hiện **tắt** (không còn group nào dùng); bật lại bằng
-`magpie provider on kilo` nếu muốn dùng `particle-1:free` trong `group/free`/`compress`.
+`magpie provider on kilo` nếu muốn dùng `particle-1:free` trong `group/free`.
 Đổi danh sách expose bằng `magpie provider models kilo …`.
 
 ### OpenCode Zen Free — `opencode-zen-free`

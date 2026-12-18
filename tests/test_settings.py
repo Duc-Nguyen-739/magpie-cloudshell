@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -116,11 +115,6 @@ class OpenChamberSettingsTests(unittest.TestCase):
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
         self.assertNotRegex(groups, r"RETIRED_GROUPS=\([^)]*\bfree\b")
 
-    def test_billion_context_registers_plugin(self) -> None:
-        script = (SCRIPTS / "setup-billion-context.sh").read_text(encoding="utf-8")
-        self.assertIn('data.get("plugins")', script)
-        self.assertIn("billion-context vào plugins", script)
-
     def test_one_command_installer_exists(self) -> None:
         self.assertTrue((ROOT / "install.sh").is_file())
 
@@ -133,13 +127,6 @@ class ProviderModelSafetyTests(unittest.TestCase):
         self.assertNotIn("wb_want", script)
         self.assertNotIn('provider models workbuddy-ai "${wb_want[@]}"', script)
         self.assertIn("KHÔNG đặt lại danh sách model", script)
-
-
-class SettingsFileTests(unittest.TestCase):
-    def test_billion_context_has_no_secrets(self) -> None:
-        raw = (ROOT / "config" / "billion-context.json").read_text(encoding="utf-8")
-        for needle in re.findall(r"(?i)(sk-[A-Za-z0-9_-]{8,}|oc_[A-Za-z0-9_-]{8,})", raw):
-            self.fail(f"secret-looking value in config: {needle[:8]}…")
 
 
 if __name__ == "__main__":

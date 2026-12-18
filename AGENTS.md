@@ -8,8 +8,8 @@ WSL, container). Việc của con người chỉ là **đăng nhập provider**;
 ## Phạm vi: settings, không cài model mới
 
 Khi đồng bộ/cập nhật repo, **không** thêm cài đặt model/provider hay ladder model mới.
-Người dùng tự đăng nhập provider và tự thêm model vào group (kể cả `group/compress`).
-Repo chỉ đồng bộ **settings**: config billion-context (tuỳ chọn), agent prompt, OpenCode
+Người dùng tự đăng nhập provider và tự thêm model vào group.
+Repo chỉ đồng bộ **settings**: agent prompt, OpenCode
 config, script cài đặt. Các model/group đã có trong repo chỉ là tham chiếu, không phải
 yêu cầu cài đặt. Ngoại lệ: 7 provider **Pi - Leader … Pi - Tester 3** (FreePi Inference
 API, xác thực API key) được đóng gói trong `providers/` và cài bởi
@@ -34,9 +34,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 ## Bạn đang dựng gì
 
 - magpie bản terminal trong `~/.local/bin` (không desktop, không systemd).
-- Repo chỉ đồng bộ **settings** (magpie, OpenCode, OpenChamber, billion-context tuỳ
-  chọn, agent, plugin, script). Tài khoản provider và model/ladder do người dùng tự
-  đăng nhập/chọn; không đưa vào repo.
+- Repo chỉ đồng bộ **settings** (magpie, OpenCode, OpenChamber, agent, plugin, script).
+  Tài khoản provider và model/ladder do người dùng tự đăng nhập/chọn; không đưa vào repo.
 - **7 provider Pi - *** (`Pi - Leader`, `Pi - Reviewer`, `Pi - Reviewer Plan`, `Pi - Coder`,
   `Pi - Tester`, `Pi - Tester 2`, `Pi - Tester 3`): plugin nằm trong `providers/`, dùng
   `https://inference.freepi.ai/v1` với API key; provider id lần lượt `freepi8`,
@@ -108,15 +107,11 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `group/tester-3`. `setup-groups.sh` chỉ tạo group còn thiếu; `finish.sh` và
   `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người dùng đã sửa.
   Muốn reset: `magpie group rm <id>` rồi chạy lại script.
-- Group dùng cho nén của billion-context là `group/compress` (do người dùng tự tạo,
-  `routing=rotate`, `stays=off`); trên máy này hiện là
-  `freepi6/deepseek-v4.1-flash` · `workbuddy-ai/deepseek-v4.1-flash` ·
-  `aihubmix/muse-ember-1.1-free`. `group/free` là group cho **tác vụ phụ** của
-  OpenCode/OpenChamber (title, tóm tắt, docs), người dùng tự quản; trên máy này:
+- `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
+  docs), người dùng tự quản; trên máy này:
   `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` →
   `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` →
   `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free`.
-  Config nén chỉ trỏ `magpie/group/compress`, không trỏ `group/free`.
 - Ladder dưới đây là **trạng thái máy tham chiếu ngày 2026-12-12**; model trong group
   do người dùng tự chọn, repo không đồng bộ ladder. OpenCode và OpenChamber đều trỏ
   `group/leader`; `group/main` vẫn bật nhưng không agent nào dùng mặc định.
@@ -139,17 +134,16 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - `group/tester-3` (`stays=turn`, levels `low,high,max`):
   `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` →
   `autoclaw/zai_glm-5.3-flash`.
-- Bảy tài khoản FreePi chia cho các group để các lượt chạy song song không giành slot
+- Các tài khoản FreePi chia cho các group để các lượt chạy song song không giành slot
   "one request at a time" của cùng tài khoản. Trên máy tham chiếu: `review` FreePi4,
   `reviewplan` FreePi, `coder` FreePi3, `tester` FreePi2, `tester-2` FreePi7,
-  `tester-3` FreePi5, `group/compress` FreePi6; `main` dùng FreePi chính; `leader`
-  dùng WorkBuddy.
+  `tester-3` FreePi5; `main` dùng FreePi chính; `leader` dùng WorkBuddy.
 - Provider đang tắt: `copilot`, `agnes`, `kilo`, `xingchi`. WorkBuddy expose 4 model:
   `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`, `minimax-m4`, `hy4flash-free`;
   AutoClaw expose `zai_glm-5.3-flash`; `aihubmix`, `tokenharbor`, `cline`,
   `openrouter`, `nvidia`, `opencode-zen`, `opencode-zen-free` **bật**; `agy-cli`
   **không cài**. `aihubmix` chỉ còn 1 model `-free` đang expose và đã dùng được trong
-  `group/tester`/`compress`; model `-free` cũ trả câu từ chối khi tài khoản chưa nạp
+  `group/tester`; model `-free` cũ trả câu từ chối khi tài khoản chưa nạp
   tiền — xem mục lỗi thường gặp.
 - OpenCode thấy **8 `group/*` + các model lẻ** của provider `magpie` (trong đó có
   `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`): OpenCode V2 hỏi
@@ -234,16 +228,6 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   [`docs/opencode.md`](docs/opencode.md) mục MCP server.
 - Supervisor bash giữ gateway + web UI sống; hai lệnh `openchamber` / `openmagpie` in
   link web **đã kèm key**.
-- `billion-context` (plugin OpenCode, không phải magpie) nén hội thoại; **máy tham
-  chiếu đang tắt** — `bootstrap.sh` mặc định bỏ qua, chỉ cài khi thêm
-  `--billion-context`. Config mẫu
-  [`config/billion-context.json`](config/billion-context.json), cài bằng
-  `scripts/setup-billion-context.sh`; config chạy ở
-  `~/.config/billion-context/billion-context.json`, sửa xong phải
-  `curl -X POST 127.0.0.1:18788/__bili/config/reload` (0.1.218 tự sinh proxy trên
-  18788; 18787 chỉ là lane chạy tay của bản cũ); xem
-  [`docs/billion-context.md`](docs/billion-context.md). Target nén là
-  `magpie/group/compress`; group/model do người dùng tự tạo.
 - Đích chính xác của cấu hình: [`docs/inventory.md`](docs/inventory.md).
 
 ## Thứ tự làm
@@ -370,7 +354,7 @@ bash scripts/finish.sh # từ repo
 Kiểm tra:
 
 ```sh
-magpie groups           # 8 group mẫu + group/compress + group/free (người dùng tạo)
+magpie groups           # 8 group mẫu + group/free (người dùng tạo)
 magpie group main       # ladder hiện tại; model do người dùng chọn
 magpie group leader     # ladder hiện tại; OpenCode + OpenChamber dùng
 magpie group review     # classifier jev, levels high/max
@@ -441,7 +425,6 @@ magpie provider test autoclaw zai_auto
 | `the routing group Main is switched off … not served` | group bị tắt (`disabled` trong `providers.json`) | `magpie group on main`, hoặc trỏ agent sang group đang bật |
 | AiHubMix/`aihubmix` trả "Sorry, to prevent abuse of free resources…" | tài khoản chưa nạp tiền; cả 36 model `-free` trả cùng câu này | nạp tiền hoặc `magpie provider off aihubmix` — `magpie provider test` vẫn tick xanh vì chỉ kiểm HTTP 200 |
 | Subagent `coder` lỗi model | thiếu `group/coder` hoặc model chưa expose | `setup-opencode.sh` đã lùi về `group/leader`; hoặc sửa dòng `model:` |
-| OpenCode báo `Compression FAILED … target-timeout` | billion-context hết `targetTimeoutMs` (đang 300 s) | sửa budget rồi reload — [`docs/billion-context.md`](docs/billion-context.md) |
 | Model WorkBuddy tự tắt sau khi chạy script | `magpie provider models <id> a b` **thay** danh sách, không phải thêm | bật lại bằng `magpie provider models workbuddy-ai +<model>`; `setup-settings.sh` đã bỏ đoạn thay thế |
 
 ## Plugin AutoClaw — bản đang chạy (2026-11-25: 0.2.9)

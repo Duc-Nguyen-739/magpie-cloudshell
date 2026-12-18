@@ -133,8 +133,7 @@ ladder `group/main`:
 ```
 
 **Classifier** của tám group `main`, `leader`, `review`, `reviewplan`, `coder`, `tester`,
-`tester-2`, `tester-3` (`group/compress` là plain group, không classifier):
-`opencode-zen/jev-1.13-free` — model phân
+`tester-2`, `tester-3`: `opencode-zen/jev-1.13-free` — model phân
 loại nội bộ của Zen, **không** bị chặn free tier (đo 582–768 ms mỗi lượt), không hiện cho
 agent chọn, và **không** đụng bể IP dùng chung của `opencode-zen-free` (vì sao, xem mục 6).
 

@@ -1,4 +1,4 @@
-# Routing group — tám group mẫu + group/compress + group/free
+# Routing group — tám group mẫu + group/free
 
 Group là nhiều model mà agent chọn như **một**. OpenCode và OpenChamber trỏ vào
 `group/leader`; gateway quyết định model nào trả lời từng lượt, và tự chuyển model kế
@@ -12,10 +12,8 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 Tám group mẫu. Tất cả dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`, **không group nào có rule**. Levels hiện tại trên máy
 tham chiếu: `main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và
-ba tester `low,high,max`. `group/compress` là group riêng của billion-context, do
-người dùng tạo: plain, `routing=rotate`, `stays=off`, chỉ để việc nén gọi một phát.
-`group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
-docs), thường là bản sao ladder của `group/compress`.
+ba tester `low,high,max`. `group/free` là group cho **tác vụ phụ** của
+OpenCode/OpenChamber (title, tóm tắt, docs).
 
 ### `group/main` — chat thường ngày (ví dụ)
 
@@ -126,28 +124,11 @@ magpie group add "Tester 3" \
 magpie group set tester-3 levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
-### `group/compress` — chỉ cho việc nén của billion-context
-
-Do **người dùng tự tạo**, không có trong `setup-groups.sh`. Không classifier, `stays=off`:
-mỗi lần nén là một request độc lập, chọn model nhanh nhất còn sống. Trên máy tham chiếu
-hiện tại:
-
-```sh
-magpie group add "compress" \
-  models=workbuddy-ai/deepseek-v4.1-flash,freepi7/deepseek-v4.1-flash \
-  routing=rotate stays=off
-```
-
-`levels` của group này do magpie tự suy từ các model, không phải tay đặt — đừng cố ghim
-levels cho nó. Config billion-context chỉ trỏ `magpie/group/compress`; xem
-[`billion-context.md`](billion-context.md).
-
 ### `group/free` — group cho tác vụ phụ
 
-Cũng do **người dùng tự tạo**. Thường tạo bằng `magpie group copy compress Free`: cùng
-ladder, `routing=rotate`, `stays=off`. OpenCode và OpenChamber trỏ **small model**
-(title, tóm tắt, docs) vào `magpie/group/free`, nên sửa ladder ở đây không ảnh hưởng
-việc nén. Trên máy tham chiếu hiện tại: `nvidia/...super-vl...` →
+Cũng do **người dùng tự tạo**. Thường dùng `routing=rotate`, `stays=off`. OpenCode và
+OpenChamber trỏ **small model** (title, tóm tắt, docs) vào `magpie/group/free`. Trên
+máy tham chiếu hiện tại: `nvidia/...super-vl...` →
 `nvidia/...lightning...` → `kiro/claude-haiku-4.5` → `openrouter/openrouter/free`.
 
 ### Provider đang tắt
@@ -155,7 +136,7 @@ việc nén. Trên máy tham chiếu hiện tại: `nvidia/...super-vl...` →
 Đang tắt: `aihubmix`, `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`.
 `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `qoder`/`antigravity`
 chỉ còn record trong `providers.json` và không hiện vì thiếu plugin. `openrouter` và
-`nvidia` bật vì `group/free`/`group/compress` cần; `kiro` bật; `agy-cli` **không cài**
+`nvidia` bật vì `group/free` cần; `kiro` bật; `agy-cli` **không cài**
 trên máy tham chiếu (repo vẫn cài như tuỳ chọn). `aihubmix` nếu bật thì 36 model
 `-free` chỉ trả câu từ chối (tài khoản chưa nạp tiền) — đừng đưa vào group nào.
 `opencode-zen` vẫn bật nhưng **chỉ** giữ `jev-1.13-free` làm classifier, không phải
@@ -191,7 +172,7 @@ ba tester chạy song song mà không tranh nhau một ladder.
 
 **Chia tài khoản FreePi.** Trên máy tham chiếu: `main`/`reviewplan` dùng FreePi chính
 (15k credit/ngày), `review` FreePi4, `coder` FreePi3, `tester` FreePi2, `tester-2`
-FreePi7, `tester-3` FreePi5, `compress` FreePi6. Nhờ vậy ba tester và
+FreePi7, `tester-3` FreePi5. Nhờ vậy ba tester và
 review/reviewplan chạy song song không giành một slot "one request at a time" của cùng
 tài khoản.
 
@@ -212,8 +193,8 @@ vẫn sâu cho việc khó. Classifier chỉ là model *phụ*: nó không nằm
 hiện ra cho agent chọn.
 
 **Không rule.** Ảnh và nén hội thoại đã có đường riêng: ảnh do agent gửi thẳng model đọc
-được ảnh, còn nén hội thoại do `billion-context` lo (xem
-[`billion-context.md`](billion-context.md)) chứ không dựa vào rule `compact` của gateway.
+được ảnh, còn nén hội thoại do OpenCode tự làm (`agents.compaction.model` trỏ
+`group/free`) chứ không dựa vào rule `compact` của gateway.
 
 ## Sửa group
 

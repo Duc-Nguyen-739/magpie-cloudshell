@@ -340,7 +340,6 @@ Chín group, mỗi vai một group (định nghĩa chuẩn trong `scripts/setup-
 | `group/tester-2` | Tester 2 | FreePi7 `:high` → GLM AutoClaw → TokenHarbor Muse Ember | `order`, `turn`, levels `low,high,max` |
 | `group/tester-3` | Tester 3 | WorkBuddy DeepSeek → FreePi5 `:max` → GLM AutoClaw | `order`, `turn`, levels `low,high,max` |
 | `group/main` | chat thường ngày (ví dụ) | FreePi → GLM AutoClaw | `order`, `session`, levels `low,high,max` |
-| `group/compress` | nén của billion-context | FreePi6 → WorkBuddy DeepSeek → AiHubMix Muse Ember | `rotate`, `off`, không classifier |
 
 Bảng trên là **trạng thái máy tham chiếu** (2026-12-12), không phải yêu cầu cài đặt:
 model trong group do người dùng tự chọn. `group/main` hiện **bật** nhưng không agent
@@ -386,8 +385,8 @@ Khi thêm bậc, nên đặt một model khác family ở cuối ladder để fa
   retry không cứu được.
 - **`stays=turn`** cho pipeline để mỗi bước có thể đổi model; `stays=session` cho
   main để prompt cache còn giá trị.
-- **Không rule**: ảnh do agent gửi thẳng model đọc ảnh; nén hội thoại do
-  billion-context lo ([`billion-context.md`](billion-context.md)).
+- **Không rule**: ảnh do agent gửi thẳng model đọc ảnh; nén hội thoại do OpenCode tự
+  làm (`agents.compaction.model` trỏ `group/free`).
 
 ## Dựng lại
 

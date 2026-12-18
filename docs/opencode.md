@@ -43,7 +43,7 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
   `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ (hoặc file do
   OpenChamber sinh) có thể kèm map `models` tĩnh; cả hai cách đều chạy, chỉ đừng sửa tay.
 - Mỗi group có `variants` đúng bằng levels của group: `max` với `leader`,
-  `low`/`high`/`max` với phần lớn group còn lại, `low` với `compress`; gọi
+  `low`/`high`/`max` với phần lớn group còn lại; gọi
   `magpie/group/leader#max` là chọn mức đó.
 - **Đừng sửa tay khối `providers.magpie`**: lần sau magpie ghi đè. Muốn đổi thì đổi ở
   magpie (`magpie provider …`, `magpie group …`, `magpie model name …`) rồi chạy lại
@@ -64,9 +64,8 @@ OpenCode V2 tự viết summary khi nén hội thoại. Đặt model viết summ
 ```
 
 `scripts/setup-agents.sh` (chạy trong `bootstrap.sh` và `finish.sh`) tự thêm khoá này
-khi máy có `group/free`; máy chưa có free thì dùng `group/compress`; chưa có cả hai
-thì để OpenCode tự chọn (model của session). Script chỉ thêm khi thiếu — nếu bạn đã
-đặt model khác, nó giữ nguyên và cảnh báo.
+khi máy có `group/free`; chưa có thì để OpenCode tự chọn (model của session). Script
+chỉ thêm khi thiếu — nếu bạn đã đặt model khác, nó giữ nguyên và cảnh báo.
 
 - `group/free` là free-tier: request nén dài có thể chậm hoặc rate-limit; nếu fail,
   OpenCode chỉ fallback về model session khi **không resolve được** model, không phải
@@ -85,12 +84,9 @@ chặn hầu hết các entry đó. Đây là relay/key riêng, repo không kèm
 
 ## Plugin và instructions toàn cục
 
-- Máy này **không dùng** billion-context, nên `opencode.jsonc` không có khoá
-  `plugins` và `compaction.auto` là `true`. Nếu chạy `--billion-context`,
-  `scripts/setup-billion-context.sh` thêm đường dẫn
-  `~/.config/opencode/plugins/billion-context` vào `plugins` và đặt
-  `compaction.auto=false`. Các plugin một file trong `~/.config/opencode/plugins/`
-  (`sanitize-inline-data.js`, `jev-builtin.js`) tự nạp, không cần khai báo.
+- `opencode.jsonc` không có khoá `plugins` và `compaction.auto` là `true`. Các plugin
+  một file trong `~/.config/opencode/plugins/` (`sanitize-inline-data.js`,
+  `jev-builtin.js`) tự nạp, không cần khai báo.
   `leader-gate.js` không nằm ở đây: nó đi kèm repo dự án
   (`<repo>/.opencode/plugins/leader-gate.js` + `<repo>/.opencode/leader-gate.json`).
 - `~/.config/opencode/AGENTS.md` là instructions toàn cục (tiếng Việt + phong cách).

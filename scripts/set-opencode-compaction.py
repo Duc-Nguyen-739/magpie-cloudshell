@@ -2,8 +2,8 @@
 """Đặt `agents.compaction.model` trong opencode.jsonc (OpenCode V2).
 
 OpenCode V2 tự viết summary khi nén hội thoại. `agents.compaction.model` chọn
-model viết summary; repo trỏ về `group/free` (hoặc `group/compress` khi máy chưa
-có free) để lượt nén không dùng model của group chính.
+model viết summary; repo trỏ về `group/free` để lượt nén không dùng model của group
+chính.
 
 Chỉ thêm khi thiếu. Nếu người dùng đã đặt model khác, giữ nguyên và báo
 `different:<model>` — không tự ghi đè lựa chọn của họ. JSONC được chấp nhận: bỏ

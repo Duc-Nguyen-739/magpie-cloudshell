@@ -230,24 +230,6 @@ else
   warn "chưa có $OC_SETTINGS (mở OpenChamber một lần rồi chạy setup-openchamber.sh)"
 fi
 
-if [ -n "$OC_CFG" ] && [ -d "$HOME/.config/opencode/plugins/billion-context" ] && command -v python3 >/dev/null 2>&1; then
-  if python3 - "$OC_CFG" "$HOME/.config/opencode/plugins/billion-context" <<'PY'
-import json, re, sys
-try:
-    text = open(sys.argv[1], encoding="utf-8").read()
-    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
-    data = json.loads(text)
-except Exception:
-    raise SystemExit(1)
-raise SystemExit(0 if sys.argv[2] in (data.get("plugins") or []) else 1)
-PY
-  then
-    ok "billion-context có trong plugins của OpenCode"
-  else
-    warn "billion-context chưa đăng ký trong plugins (bash scripts/setup-billion-context.sh)"
-  fi
-fi
-
 if command -v python3 >/dev/null 2>&1 && [ -f "$REPO_DIR/scripts/check-agents.py" ] && [ -d "$REPO_DIR/config/agents" ]; then
   if python3 "$REPO_DIR/scripts/check-agents.py" --source "$REPO_DIR/config/agents" >/dev/null 2>&1; then
     ok "7 agent profiles hợp lệ (contract/permissions)"
