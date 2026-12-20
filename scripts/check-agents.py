@@ -199,9 +199,20 @@ def require_rules(role: str, rules: list[dict], problems: list[str], leader_exec
             ("skill", "*", "deny"),
         ],
     }[role]
-    for action, resource, effect in required:
+    # RTK chỉ được đọc lại output bị nén bằng `rtk recall`; mọi lệnh rtk khác
+    # (bypass/run/err/test/…) có thể chạy lệnh bị deny nên phải chặn ở mọi vai.
+    common = [
+        ("shell", "rtk*", "deny"),
+        ("shell", "rtk recall*", "allow"),
+    ]
+    for action, resource, effect in common + required:
         if not has_rule(rules, action, resource, effect):
             problems.append(f"{role}: missing rule {action} {resource!r} -> {effect}")
+    ordered = base_rules() + rules
+    if decide(ordered, "shell", "rtk bypass git push origin main") != "deny":
+        problems.append(f"{role}: rtk passthrough must stay denied")
+    if decide(ordered, "shell", "rtk recall deadbeef --full") != "allow":
+        problems.append(f"{role}: rtk recall must stay allowed (after rtk* deny)")
 
 
 def require_skill_exclusions(role: str, rules: list[dict], problems: list[str]) -> None:
@@ -213,7 +224,7 @@ def require_skill_exclusions(role: str, rules: list[dict], problems: list[str]) 
 
 
 def require_text(role: str, body: str, problems: list[str]) -> None:
-    common = {
+    role_needles = {
         "leader": ["CONSULT", "PLAN", "CHANGE", "RELEASE", "PASS", "FAIL", "BLOCKED", "N/A", "baseline", "snapshot", "giữ plan"],
         "review": ["STANDARD", "STRICT", "PENDING", "APPLIED", "PARTIAL", "snapshot"],
         "reviewplan": ["PENDING", "APPLIED", "PARTIAL", "BLOCKED", "minor", "major", "snapshot"],
@@ -222,7 +233,7 @@ def require_text(role: str, body: str, problems: list[str]) -> None:
         "tester2": ["không mở browser", "snapshot", "ownership"],
         "tester3": ["browser", "snapshot", "BLOCKED"],
     }[role]
-    for needle in common:
+    for needle in role_needles + ["rtk recall", "rtk recall*"]:
         if needle not in body:
             problems.append(f"{role}: body must mention {needle!r}")
 

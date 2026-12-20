@@ -291,6 +291,43 @@ assert.match(remoteProtectedMain.message, /Jev main gate/)
 const remoteProtectedStaging = await gate("git push origin staging/p95-async", { cwd: remoteProtectedRepo })
 assert.equal(remoteProtectedStaging.effect, "allow")
 
+// RTK rewrites `git push …` to `rtk git push …`; wrapper/phương án khác không được né cổng.
+const rtkProtectedMain = await gate("rtk git push origin main", { cwd: protectedRepo })
+assert.equal(rtkProtectedMain.effect, "deny")
+assert.match(rtkProtectedMain.message, /Jev main gate/)
+
+const rtkProtectedStaging = await gate("rtk git push origin staging/p95-async", { cwd: protectedRepo })
+assert.equal(rtkProtectedStaging.effect, "allow")
+assert.match(rtkProtectedStaging.message, /allowed by policy/i)
+
+const rtkOtherMain = await gate("rtk git push origin main", { cwd: otherRepo })
+assert.equal(rtkOtherMain.effect, "allow")
+assert.match(rtkOtherMain.message, /not main-protected/i)
+
+const rtkProtectedForce = await gate("rtk git push --force origin main", { cwd: protectedRepo })
+assert.equal(rtkProtectedForce.effect, "deny")
+assert.match(rtkProtectedForce.message, /force\/delete/i)
+
+const rtkProtectedAll = await gate("rtk git push --all origin", { cwd: protectedRepo })
+assert.equal(rtkProtectedAll.effect, "deny")
+assert.match(rtkProtectedAll.message, /main/i)
+
+const rtkProtectedPr = await gate("rtk gh pr merge 123", { cwd: protectedRepo })
+assert.equal(rtkProtectedPr.effect, "deny")
+assert.match(rtkProtectedPr.message, /blocked/i)
+
+const rtkBypass = await gate("rtk bypass git push origin main", { cwd: protectedRepo })
+assert.equal(rtkBypass.effect, "deny")
+assert.match(rtkBypass.message, /Jev main gate/)
+
+const rtkRun = await gate("rtk run -c 'git push origin main'", { cwd: protectedRepo })
+assert.equal(rtkRun.effect, "deny")
+assert.match(rtkRun.message, /Jev main gate/)
+
+const rtkErr = await gate("rtk err git push origin main", { cwd: protectedRepo })
+assert.equal(rtkErr.effect, "deny")
+assert.match(rtkErr.message, /Jev main gate/)
+
 const denied = await gate("git push origin main", { effect: "deny" })
 assert.equal(denied.effect, "deny")
 

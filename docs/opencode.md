@@ -93,7 +93,10 @@ chặn hầu hết các entry đó. Đây là relay/key riêng, repo không kèm
   `scripts/setup-opencode.sh` cài khi thiếu; `--sync` mới ghi đè (có backup). Nội dung
   này cũng được `setup-openchamber.sh` dùng làm `globalBehaviorPrompt`.
 - Plugin OpenCode khác: `sanitize-inline-data` (chặn data URI base64 bị cắt);
-  `magpie-models.js` do magpie tự sinh; `rtk.ts` thuộc RTK, không thuộc repo này.
+  `magpie-models.js` do magpie tự sinh; `rtk.ts` thuộc RTK, không thuộc repo này
+  (máy này đã đồng bộ theo [`docs/rtk.md`](rtk.md): plugin bản mới, 7 agent chỉ cho
+  `rtk recall*`, `~/.config/rtk/config.toml` không rewrite lệnh git/gh ghi, Jev hiểu
+  tiền tố `rtk`).
 
 ## Agent tự viết (leader + 6 subagent)
 

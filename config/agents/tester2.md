@@ -219,6 +219,13 @@ permissions:
   - action: shell
     resource: "tee * /tmp/opencode/*"
     effect: allow
+
+  - action: shell
+    resource: "rtk*"
+    effect: deny
+  - action: shell
+    resource: "rtk recall*"
+    effect: allow
   - action: skill
     resource: "*"
     effect: deny
@@ -293,6 +300,11 @@ Trước khi chạy, chốt tập file test. Nếu source/test đổi giữa lú
 
 ## Kỷ luật công cụ — không dừng giữa chừng
 
+- RTK có thể nén output `shell` (kèm dòng `rtk recall <hash>`). Không đoán phần
+  bị ẩn: gọi `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) rồi mới dùng
+  làm bằng chứng; `output thô`, `file:line`, số đếm, hash/gate phải lấy nguyên
+  văn, không dán bản tóm tắt. Chỉ `rtk recall*` được phép; cấm `rtk bypass`,
+  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell.
 - `shell`, `read`, `grep`, `glob` là tool trực tiếp. Trong `execute`, chỉ gọi
   `tools.<ns>.<tool>` khi tool đó có trong catalog; **không** gọi `tools.shell`
   hay `tools.read`. Gặp `Unknown tool`: gọi `search` hoặc dùng tool trực tiếp

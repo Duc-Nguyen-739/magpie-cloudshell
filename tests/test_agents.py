@@ -75,6 +75,8 @@ class ToolGuardTests(unittest.TestCase):
                 self.assertIn("tools.shell", body)
                 self.assertIn("image_unscreenable", body)
                 self.assertIn("cut -c1-300", body)
+                self.assertIn("rtk recall", body)
+                self.assertIn("rtk recall*", body)
 
 
 class PolicyTests(unittest.TestCase):
@@ -110,6 +112,18 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(validator.decide(rules, "shell", "git commit -m x"), "deny")
         self.assertEqual(validator.decide(rules, "shell", "curl -X POST http://127.0.0.1:8080/api"), "allow")
         self.assertEqual(validator.decide(rules, "shell", "curl -X POST https://prod.example/api"), "deny")
+
+    def test_rtk_only_recall_allowed_for_every_role(self):
+        for role in ROLES:
+            rules = rules_for(role)
+            with self.subTest(role=role):
+                self.assertEqual(validator.decide(rules, "shell", "rtk recall 3011a56f --full"), "allow")
+                self.assertEqual(validator.decide(rules, "shell", "rtk recall --list"), "allow")
+                self.assertEqual(validator.decide(rules, "shell", "rtk bypass git push origin main"), "deny")
+                self.assertEqual(validator.decide(rules, "shell", "rtk run -c 'rm -rf /'"), "deny")
+                self.assertEqual(validator.decide(rules, "shell", "rtk err git push origin main"), "deny")
+                self.assertEqual(validator.decide(rules, "shell", "rtk git push origin main"), "deny")
+                self.assertEqual(validator.decide(rules, "shell", "git status --short"), "allow")
 
     def test_leader_scope(self):
         rules = rules_for("leader")

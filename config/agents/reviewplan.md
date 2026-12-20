@@ -327,6 +327,13 @@ permissions:
   - action: shell
     resource: "xargs*"
     effect: deny
+
+  - action: shell
+    resource: "rtk*"
+    effect: deny
+  - action: shell
+    resource: "rtk recall*"
+    effect: allow
 ---
 
 > **Luật tool (bắt buộc, đọc trước):** tool chạy lệnh là `shell` — **không phải `bash`**, không phải `tools.bash`. Trong `execute`, `tools.shell` cũng không tồn tại; dùng `shell` trực tiếp. Response đầu tiên phải có ít nhất một tool call; không viết "I'll start…", "Let me…" hay "Tôi sẽ…" rồi kết thúc. Không `cd`, không dùng đường dẫn `/home/...`; dùng đường dẫn tương đối hoặc `workdir`.
@@ -343,6 +350,11 @@ Mỗi group chỉ có một session; bạn không mở session khác. Khi đư�
 
 ## Kỷ luật công cụ — không dừng giữa chừng
 
+- RTK có thể nén output `shell` (kèm dòng `rtk recall <hash>`). Không đoán phần
+  bị ẩn: gọi `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) rồi mới dùng
+  làm bằng chứng; `output thô`, `file:line`, số đếm, hash/gate phải lấy nguyên
+  văn, không dán bản tóm tắt. Chỉ `rtk recall*` được phép; cấm `rtk bypass`,
+  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell.
 - `shell`, `read`, `grep`, `glob` là tool trực tiếp. **`bash` không tồn tại**;
   không gọi `bash` hay `tools.bash`. Trong `execute`, chỉ gọi
   `tools.<ns>.<tool>` khi tool đó có trong catalog; **không** gọi `tools.shell`

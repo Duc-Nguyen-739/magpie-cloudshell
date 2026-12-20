@@ -204,11 +204,42 @@ function pickCwd(ctx, event) {
   return typeof directory === "string" ? directory : ""
 }
 
+// RTK (plugin rtk.ts) có thể đổi lệnh thành `rtk git push …` trước khi OpenCode
+// chấm permission; hoặc người dùng gọi `rtk bypass/run/err/test …`. Bỏ lớp bọc
+// RTK trước khi so policy để các cổng Jev không bị né.
+function unwrapRtk(segment) {
+  let text = String(segment ?? "").trim()
+  for (let i = 0; i < 5; i++) {
+    const direct = text.match(/^rtk\s+(git\b.*|gh\b.*)$/)
+    if (direct) {
+      text = direct[1].trim()
+      continue
+    }
+    const bypass = text.match(/^rtk\s+(?:bypass|proxy)\s+(?:--\s+)?(.*)$/)
+    if (bypass) {
+      text = bypass[1].trim()
+      continue
+    }
+    const runner = text.match(/^rtk\s+(?:run|err|test|summary|smart)\s+(.*)$/)
+    if (runner) {
+      let rest = runner[1].trim()
+      const wrapped = rest.match(/^(?:-c|--command|--shell\s+\S+)\s+(.*)$/)
+      if (wrapped) rest = wrapped[1].trim()
+      rest = rest.replace(/^--\s+/, "")
+      if (/^(['"]).*\1$/.test(rest)) rest = rest.slice(1, -1)
+      text = rest
+      continue
+    }
+    break
+  }
+  return text
+}
+
 function parseGitCommand(command, branch) {
   // The override marker is a shell comment; strip it before parsing targets.
   const text = String(command ?? "").replace(/#\s*jev-allow-main\b/g, "")
   for (const segment of text.split(/\s*(?:&&|\|\||;|\n)\s*/)) {
-    const part = segment.trim()
+    const part = unwrapRtk(segment)
     if (/^git\s+.*\bpush\b/.test(part)) return parsePush(part, branch)
     if (/^git\s+.*\bmerge\b/.test(part)) return parseMerge(part, branch)
     if (/^gh\s+pr\s+merge\b/.test(part)) {
