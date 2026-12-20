@@ -38,6 +38,16 @@ class ModelSettingsTests(unittest.TestCase):
         self.assertIn(" 32 0", self.script)
         self.assertIn("account-concurrency", self.script)
 
+    def test_account_ids_may_contain_spaces(self) -> None:
+        # freepi hybrid dùng account id "Signed in" (có dấu cách): không được
+        # word-split danh sách account khi đặt account-concurrency.
+        self.assertNotIn("$(freepi_accounts", self.script)
+        self.assertIn("while IFS= read -r account", self.script)
+
+    def test_opencode_zen_free_flash_spec(self) -> None:
+        self.assertIn("opencode-zen-free/deepseek-v4.1-flash-free", self.script)
+        self.assertIn("--context 1048576 --output 32768", self.script)
+
     def test_no_secret_material(self) -> None:
         for needle in ("sk-", "oc_", "nvapi-", "eyJ"):
             self.assertNotIn(needle, self.script, needle)
@@ -59,6 +69,15 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn('  "magpie-freepi-auth"', plugins)
         self.assertIn('git -C "$dir" pull --ff-only', plugins)
         self.assertNotIn("mã thiết bị GitHub", login)
+
+    def test_freepi_hybrid_gets_image_sanitize_patch(self) -> None:
+        script = SCRIPTS / "patch-freepi-hybrid.mjs"
+        self.assertTrue(script.is_file())
+        self.assertIn("sanitizeChatText", script.read_text(encoding="utf-8"))
+        plugins = (SCRIPTS / "plugins.sh").read_text(encoding="utf-8")
+        doctor = (SCRIPTS / "doctor.sh").read_text(encoding="utf-8")
+        self.assertIn("patch-freepi-hybrid.mjs", plugins)
+        self.assertIn("sanitizeChatText", doctor)
 
     def test_finish_does_not_reset_user_groups(self) -> None:
         finish = (SCRIPTS / "finish.sh").read_text(encoding="utf-8")
@@ -110,6 +129,12 @@ class OpenChamberSettingsTests(unittest.TestCase):
         self.assertTrue(path.is_file())
         text = path.read_text(encoding="utf-8")
         self.assertIn("LUÔN LUÔN trả lời bằng tiếng Việt", text)
+
+    def test_group_classifier_and_context(self) -> None:
+        groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
+        self.assertIn("CLASSIFIER=opencode-zen/jev-1.13-free", groups)
+        self.assertIn("apply_agent_rules leader 200k", groups)
+        self.assertIn("apply_agent_rules \"$id\" 197k", groups)
 
     def test_group_free_is_not_retired(self) -> None:
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")

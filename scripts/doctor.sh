@@ -181,6 +181,14 @@ else
   warn "thiếu sanitize-inline-data plugin (bash scripts/setup-opencode.sh --no-mcp)"
 fi
 
+if [ -f "$HOME/.config/magpie/plugins/node_modules/magpie-freepi-hybrid/lib/relay.mjs" ]; then
+  if grep -q "sanitizeChatText" "$HOME/.config/magpie/plugins/node_modules/magpie-freepi-hybrid/lib/relay.mjs"; then
+    ok "magpie-freepi-hybrid đã vá sanitize ảnh inline"
+  else
+    warn "magpie-freepi-hybrid chưa vá sanitize ảnh inline (node scripts/patch-freepi-hybrid.mjs)"
+  fi
+fi
+
 if [ -f "$HOME/.config/opencode/plugins/jev-builtin.js" ]; then
   ok "jev-builtin plugin (jev.decide + staging/main gate + screen)"
 else

@@ -47,6 +47,17 @@ done
 say ""
 say "Đã cài $(magpie plugin list 2>/dev/null | grep -c '  on$' || true) plugin. Xem: magpie plugin list"
 
+# Fix lỗi ảnh cho FreePi chính (hybrid cài từ GitHub): vá bản đã cài bằng script
+# idempotent, chạy lại mỗi lần cài/cập nhật để không mất fix.
+if [ -f "$REPO_DIR/scripts/patch-freepi-hybrid.mjs" ] && command -v node >/dev/null 2>&1; then
+  if node "$REPO_DIR/scripts/patch-freepi-hybrid.mjs" >/dev/null 2>&1; then
+    say "  ✓ magpie-freepi-hybrid: sanitize ảnh inline"
+  else
+    warn "không vá được sanitize ảnh cho magpie-freepi-hybrid — chạy tay: node scripts/patch-freepi-hybrid.mjs"
+    rc=1
+  fi
+fi
+
 # Nếu máy còn plugin cũ magpie-freepi-auth cùng phục vụ freepi, ưu tiên hybrid.
 plugin_now="$(magpie plugin list 2>/dev/null || true)"
 if [[ "$plugin_now" == *"magpie-freepi-auth"* && "$plugin_now" == *"magpie-freepi-hybrid"* ]]; then

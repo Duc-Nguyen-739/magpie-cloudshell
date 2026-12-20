@@ -267,6 +267,27 @@ say "group/main — chat thường ngày, stays=session"
 make_group "Main" main session "$LEVELS_FULL" "${MAIN_MODELS[@]}"
 
 say ""
+# Variant + context cho 7 group agent (giữ nguyên ladder người dùng đã chọn):
+# classifier jev tự chọn low/high/max mỗi turn; context 197k, riêng leader 200k.
+# Áp cả group đã có để máy cũ nhận cài đặt mới mà không reset model.
+apply_agent_rules() { # <id> <context>
+  local id=$1 ctx=$2
+  if magpie group "$id" >/dev/null 2>&1; then
+    if [ "$DRY" = 1 ]; then
+      run magpie group set "$id" "classifier=$CLASSIFIER" effort=auto "context=$ctx"
+    elif magpie group set "$id" "classifier=$CLASSIFIER" effort=auto "context=$ctx" >/dev/null 2>&1; then
+      ok "group/$id: classifier=$CLASSIFIER · effort=auto · context=$ctx"
+    else
+      warn "group/$id: không đặt được classifier/effort/context"
+    fi
+  fi
+}
+apply_agent_rules leader 200k
+for id in review reviewplan coder tester tester-2 tester-3; do
+  apply_agent_rules "$id" 197k
+done
+
+say ""
 if [ "$DRY" = 1 ]; then
   say "dry-run: không thay đổi gì."
 else

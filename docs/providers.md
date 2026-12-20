@@ -193,6 +193,12 @@ cùng nền, giữ tên, icon riêng và kho trạng thái riêng. FreePi2…7 c
 sau mỗi reply và retry 429 `concurrent` backoff tối đa 5 lần; `freepi` (hybrid công
 khai) dùng queue của magpie + retry ngắn theo `Retry-After`.
 
+Cả bảy bản (từ 0.2.1) đều strip promo banner ở response (`stripBanner`, mặc định bật)
+và có fix sanitize ảnh inline trước khi gửi upstream: FreePi2…7 giữ trong repo riêng
+(`lib/relay.mjs`), còn `freepi` chính (plugin cài từ GitHub) được vá bản đã cài bằng
+`node scripts/patch-freepi-hybrid.mjs` — `scripts/plugins.sh` tự chạy lại sau mỗi lần
+cài/cập nhật, `doctor.sh` kiểm tra.
+
 **Giới hạn output (2026-11-20).** `deepseek-v4.1-flash` trên `api.freepi.ai` chỉ trả tối đa
 **32.768 token output**/response, dù catalog cũ ghi 131.072. Request lớn hơn cap sẽ
 `stop=length` và có thể thành “empty reply” — không phải lỗi reasoning hay context

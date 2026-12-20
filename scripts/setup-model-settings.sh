@@ -82,13 +82,14 @@ FREEPI_EFFORTS=low,high,max
 # Provider FreePi: một request một lúc mỗi tài khoản, queue 32, không giới hạn RPM.
 # Mỗi FreePi có thể có nhiều entry tài khoản trong providers.json nên đặt theo từng account id;
 # provider mới đăng nhập có thể chưa có entry → đọc account id từ `magpie accounts`.
-freepi_accounts() { # <provider-id> — chỉ tài khoản đang đăng nhập
+freepi_accounts() { # <provider-id> — mỗi tài khoản đang đăng nhập một dòng
   # Dòng `magpie accounts`: "● freepi7 <tên hiển thị> · <account-id> · <quota>".
   # providers.json có thể còn entry cũ đã đăng xuất; đặt concurrency cho entry đó
-  # sẽ lỗi, nên lấy danh sách từ `magpie accounts`.
+  # sẽ lỗi, nên lấy danh sách từ `magpie accounts`. Account id có thể chứa dấu
+  # cách (freepi hybrid: "Signed in") nên in mỗi id một dòng, không gộp bằng space.
   magpie accounts 2>/dev/null \
     | awk -v id="$1" '$2 == id { n = split($0, a, "·"); if (n >= 2) { gsub(/^[ \t]+|[ \t]+$/, "", a[2]); print a[2] } }' \
-    | sort -u | tr '\n' ' '
+    | sort -u
 }
 
 # freepi (tài khoản chính): drain một tài khoản hết budget rồi mới sang tài
@@ -98,11 +99,12 @@ if has_provider "$FREEPI_MAIN"; then
   run magpie provider set "$FREEPI_MAIN" routing=drain >/dev/null 2>&1 \
     && ok "$FREEPI_MAIN: routing=drain" \
     || warn "$FREEPI_MAIN: không đặt được routing=drain"
-  for account in $(freepi_accounts "$FREEPI_MAIN"); do
+  while IFS= read -r account; do
+    [ -n "$account" ] || continue
     run magpie provider account-concurrency "$FREEPI_MAIN" "$account" 1 >/dev/null 2>&1 \
       && ok "$FREEPI_MAIN/$account: 1 request cùng lúc" \
       || warn "$FREEPI_MAIN/$account: không đặt được account-concurrency"
-  done
+  done < <(freepi_accounts "$FREEPI_MAIN")
 else
   say "$FREEPI_MAIN chưa đăng nhập — bỏ qua cấu hình provider"
 fi
@@ -121,11 +123,12 @@ for id in "${FREEPI_IDS[@]}"; do
   run magpie provider rpm "$id" off >/dev/null 2>&1 \
     && ok "$id: rpm không giới hạn" \
     || warn "$id: không đặt được rpm"
-  for account in $(freepi_accounts "$id"); do
+  while IFS= read -r account; do
+    [ -n "$account" ] || continue
     run magpie provider account-concurrency "$id" "$account" 1 >/dev/null 2>&1 \
       && ok "$id/$account: 1 request cùng lúc" \
       || warn "$id/$account: không đặt được account-concurrency"
-  done
+  done < <(freepi_accounts "$id")
 done
 
 # Đọc lại danh sách model sau khi expose, rồi mới ghim context/output/vision/efforts.
@@ -165,6 +168,16 @@ for extra in "${FREEPI_EXTRA_MODELS[@]}"; do
     fi
   done
 done
+
+# --------------------------------------------------------------- OpenCode Zen Free
+# Model duy nhất provider này expose. Catalog báo context 258.624 nhưng
+# DeepSeek V4.1 Flash Free có context thật 1.048.576, output 32.768.
+if has_model opencode-zen-free/deepseek-v4.1-flash-free; then
+  run magpie model spec opencode-zen-free/deepseek-v4.1-flash-free \
+      --context 1048576 --output 32768 >/dev/null 2>&1 \
+    && ok "opencode-zen-free/deepseek-v4.1-flash-free: input 1048576 · output 32768" \
+    || warn "opencode-zen-free/deepseek-v4.1-flash-free: không đặt được context/output"
+fi
 
 # --------------------------------------------------------------- API model
 # Xingchi chỉ sống trên Responses API; các model còn lại dùng chat mặc định.
