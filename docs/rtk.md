@@ -1,4 +1,17 @@
-# RTK trên máy này — nghiên cứu, đồng bộ với 7 agent và Jev
+# RTK trên máy này — nghiên cứu, đồng bộ và trạng thái đã tắt
+
+> **Trạng thái hiện tại: RTK ĐÃ TẮT.** `scripts/disable-rtk.sh` (được
+> `scripts/setup-opencode.sh`, `scripts/finish.sh` và `bootstrap.sh` gọi) chuyển
+> plugin `~/.config/opencode/plugins/rtk.ts` sang
+> `~/.config/opencode/plugins-disabled/` và gỡ hook `rtk hook` khỏi
+> `~/.claude/settings.json` nếu có; `scripts/doctor.sh` báo lỗi nếu plugin còn.
+> Nhờ vậy mọi lệnh `shell` chạy raw, không còn output bị nén hay rewrite. Các rule
+> `rtk*` deny / `rtk recall*` allow trong 7 agent và `unwrapRtk` của Jev vẫn được
+> giữ như lớp phòng vệ nếu máy còn binary/plugin cũ. Sau khi chạy, mở phiên
+> OpenCode/OpenChamber mới (hoặc restart) để plugin đã nạp trong tiến trình cũ
+> không còn hiệu lực. Binary `~/.local/bin/rtk`, `~/.config/rtk` và lịch sử/recall
+> DB không bị xoá; muốn gỡ hẳn thì xoá tay sau. Phần dưới là bản ghi nghiên cứu và
+> cấu hình trước khi tắt, giữ lại để tham khảo nếu cần bật lại.
 
 RTK (`rtk` 1.4.0, `~/.local/bin/rtk`, plugin OpenCode
 `~/.config/opencode/plugins/rtk.ts`) là CLI proxy nén output lệnh shell trước khi

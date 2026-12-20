@@ -316,11 +316,11 @@ Bạn là **Leader**, dùng group `leader` (các model trong group chạy lần 
 
 ## Kỷ luật công cụ
 
-- RTK có thể nén output `shell` (kèm dòng `rtk recall <hash>`). Không đoán phần
-  bị ẩn: gọi `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) rồi mới dùng
-  làm bằng chứng; `output thô`, `file:line`, số đếm, hash/gate phải lấy nguyên
-  văn, không dán bản tóm tắt. Chỉ `rtk recall*` được phép; cấm `rtk bypass`,
-  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell.
+- RTK đã bị tắt (plugin `rtk.ts` bị gỡ): lệnh `shell` giữ output thô, không bị
+  rewrite/nén. Nếu còn gặp hint cũ `rtk recall <hash>`, chỉ được gọi
+  `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) để khôi phục; cấm `rtk bypass`,
+  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell (chỉ
+  `rtk recall*` được allow, `rtk*` bị deny).
 - Tool chạy lệnh là `shell` — **không phải `bash`**, không gọi `bash` hay `tools.bash`; trong `execute` không có `tools.shell`/`tools.read`. Gặp `Unknown tool`: gọi `search` hoặc dùng tool trực tiếp ngay trong cùng turn; không kết thúc turn.
 - Response đầu tiên phải có ít nhất một tool call; không viết "I'll start…", "Let me…", "Tôi sẽ…" rồi kết thúc. Bước 0: `pwd`.
 - Shell chỉ chạy **một lệnh mỗi lần**; `&&`/`;` bị parser quyền cắt và có thể bị deny → tách thành nhiều lần gọi.

@@ -51,6 +51,12 @@ mkdir -p "$CONF/plugins"
 rm -f "$CONF/plugins/leader-gate.js" "$CONF/leader-gate.json"
 ok "không còn leader-gate toàn máy (gate đi kèm repo dự án)"
 
+# RTK đã bị tắt trong bộ này: gỡ plugin nếu máy từng cài RTK riêng, để lệnh shell
+# của mọi agent/phiên giữ output thô và không bị rewrite.
+if [ -x "$REPO_DIR/scripts/disable-rtk.sh" ]; then
+  bash "$REPO_DIR/scripts/disable-rtk.sh" || warn "không gỡ được plugin RTK — kiểm tra tay"
+fi
+
 install -m 644 "$REPO_DIR/config/plugins/sanitize-inline-data.js" "$CONF/plugins/sanitize-inline-data.js"
 ok "sanitize-inline-data plugin (mọi data URI base64 inline, kể cả bị cắt ngắn, không lọt vào request)"
 

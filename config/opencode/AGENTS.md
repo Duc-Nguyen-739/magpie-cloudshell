@@ -20,19 +20,14 @@ Không chuyển sang ngôn ngữ khác trừ khi người dùng明确要求 bằ
 - Sử dụng thuật ngữ tiếng Anh trong ngoặc đơn khi cần thiết (ví dụ: code, library, framework)
 - Cung cấp ví dụ cụ thể khi phù hợp
 
-## RTK — output shell có thể được nén
+## RTK đã tắt
 
-RTK (`rtk`, plugin `rtk.ts`) có thể tự đổi một số lệnh `shell` thành dạng `rtk …` để
-tiết kiệm token; nó chỉ tác động tool `shell`, không đụng `read`/`grep`/`glob`.
-Coi output đã nén là kết quả hợp lệ, nhưng khi output ghi `rtk recall <hash>` hoặc
-trông thiếu/không khớp exit code thì **không đoán**: gọi
-`rtk recall <hash> --full` (hoặc `--grep`/`--lines`) để lấy phần bị ẩn, hoặc
-`rtk bypass <lệnh>` nếu quyền cho phép và output hỏng/không dùng được. Với bằng
-chứng gate/test/diff/plan (`output thô`, `file:line`, số đếm, hash), phải lấy nguyên
-văn từ nguồn/recall chứ không dán bản tóm tắt. Tuyệt đối không dùng `rtk bypass`,
+Bộ này đã tắt RTK: `scripts/disable-rtk.sh` (do `setup-opencode.sh`, `finish.sh` và
+`bootstrap.sh` gọi) gỡ plugin `rtk.ts` khỏi OpenCode/OpenChamber, nên mọi lệnh `shell`
+giữ output thô, không bị rewrite/nén. Không bật lại RTK, không dùng `rtk bypass`,
 `rtk run`, `rtk err`, `rtk test`, `rtk summary` hay bất kỳ lệnh `rtk` nào để lách
-quyền/deny-list của agent: 7 agent pipeline chỉ được phép `rtk recall*` (các lệnh
-`rtk` khác bị deny); các phiên khác chỉ dùng `rtk` đúng phạm vi quyền được cấp.
+quyền/deny-list của agent. Riêng `rtk recall*` vẫn được allow (chỉ đọc lại output cũ
+nếu còn gặp hint `rtk recall <hash>` từ trước); 7 agent pipeline bị deny `rtk*`.
 
 ## Lớp trọng tài Jev (khi ra quyết định)
 

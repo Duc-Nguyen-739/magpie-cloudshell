@@ -25,6 +25,9 @@ bash "$REPO_DIR/scripts/setup-groups.sh"
 
 printf '\n\033[1m4/6 · agent\033[0m\n'
 bash "$REPO_DIR/scripts/setup-agents.sh"
+if [ -x "$REPO_DIR/scripts/disable-rtk.sh" ]; then
+  bash "$REPO_DIR/scripts/disable-rtk.sh" || true
+fi
 
 printf '\n\033[1m5/6 · settings giao diện OpenChamber\033[0m\n'
 bash "$REPO_DIR/scripts/setup-openchamber.sh"

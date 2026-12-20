@@ -175,9 +175,10 @@ vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber, do người dù
   `reviewplan.md`, `coder.md`, `tester.md`, `tester2.md`, `tester3.md`.
 - Plugin OpenCode: `sanitize-inline-data`, `jev-builtin`; `leader-gate` đi kèm
   repo dự án (`<repo>/.opencode/plugins/`), không cài toàn máy; `magpie-models.js`
-  do magpie tự sinh; `rtk.ts` của RTK (không thuộc repo này; đã đồng bộ theo
-  [`docs/rtk.md`](rtk.md): plugin mới, 7 agent deny `rtk*` chỉ allow `rtk recall*`,
-  config RTK exclude lệnh git/gh ghi, Jev nhận diện tiền tố `rtk`).
+  do magpie tự sinh. RTK **đã tắt**: `scripts/disable-rtk.sh` (gọi từ
+  `setup-opencode.sh`/`finish.sh`) gỡ `rtk.ts` khỏi `~/.config/opencode/plugins/`;
+  7 agent vẫn giữ rule deny `rtk*` + allow `rtk recall*`, Jev vẫn nhận diện tiền tố
+  `rtk` như lớp phòng vệ; chi tiết ở [`docs/rtk.md`](rtk.md).
 - Skill: agent chỉ nạp skill của repo đang làm + `opencode`, `report`; cấm skill thư
   viện magpie (hai ngoại lệ `magpie-sessions`, `magpie-quota`).
 
@@ -318,7 +319,7 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`, `xingchi`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
 | MCP `appscript` | ❌ | local-only (`local: true`), Google Workspace MCP cài riêng |
 | Gemini CLI / Antigravity CLI | ➖ | tuỳ chọn, repo không cài |
-| RTK (`rtk.ts`, `rtk` binary) | ❌ | công cụ riêng, không thuộc magpie/OpenChamber; máy này đã tinh chỉnh đồng bộ theo [`docs/rtk.md`](rtk.md) (plugin mới, block `rtk*`/allow `rtk recall*`, exclude git/gh ghi, Jev hiểu `rtk …`) |
+| RTK (`rtk.ts`, `rtk` binary) | ❌ | công cụ riêng, không thuộc magpie/OpenChamber; **đã tắt** bằng `scripts/disable-rtk.sh` (gỡ plugin khỏi OpenCode, gỡ hook Claude nếu có; agent giữ rule chặn `rtk*`/allow `rtk recall*`; Jev hiểu `rtk …`) — xem [`docs/rtk.md`](rtk.md) |
 
 ## Bản đồ kết nối
 

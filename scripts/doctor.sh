@@ -203,6 +203,15 @@ else
   warn "thiếu jev-builtin plugin (bash scripts/setup-opencode.sh --no-mcp)"
 fi
 
+if [ -f "$HOME/.config/opencode/plugins/rtk.ts" ] \
+  || [ -f "$HOME/.config/opencode/plugins/rtk.js" ] \
+  || [ -f "$HOME/.config/opencode/plugin/rtk.ts" ] \
+  || [ -f "$HOME/.config/opencode/plugin/rtk.js" ]; then
+  bad "RTK plugin vẫn còn — chạy: bash scripts/disable-rtk.sh"
+else
+  ok "RTK đã tắt (không còn plugin rtk.ts trong OpenCode)"
+fi
+
 if [ -f "$HOME/.config/opencode/skills/jev-judge/SKILL.md" ]; then
   ok "skill jev-judge"
 else

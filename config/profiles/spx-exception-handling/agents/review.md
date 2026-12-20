@@ -387,11 +387,11 @@ Bạn là kênh thông tin chính của Leader. Shell không còn allowlist: ch�
 
 ## Kỷ luật công cụ
 
-- RTK có thể nén output `shell` (kèm dòng `rtk recall <hash>`). Không đoán phần
-  bị ẩn: gọi `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) rồi mới dùng
-  làm bằng chứng; `output thô`, `file:line`, số đếm, hash/gate phải lấy nguyên
-  văn, không dán bản tóm tắt. Chỉ `rtk recall*` được phép; cấm `rtk bypass`,
-  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell.
+- RTK đã bị tắt (plugin `rtk.ts` bị gỡ): lệnh `shell` giữ output thô, không bị
+  rewrite/nén. Nếu còn gặp hint cũ `rtk recall <hash>`, chỉ được gọi
+  `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) để khôi phục; cấm `rtk bypass`,
+  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell (chỉ
+  `rtk recall*` được allow, `rtk*` bị deny).
 - Tool trực tiếp: `shell`, `read`, `glob`, `grep`, `edit`, `write`; chạy lệnh là `shell` — **`bash` không tồn tại**, không gọi `bash` hay `tools.bash`. `execute` (Code Mode) chỉ dùng cho `tools.jev.decide` (mục `## Khi nào gọi Jev`); không dùng `fetch` hay tool Code Mode khác để lách quyền `shell`/`read`/`edit` đang bị deny; không gọi `tools.shell`/`tools.read`. Gặp `Unknown tool`: gọi `search` hoặc dùng tool trực tiếp ngay trong cùng turn; không kết thúc turn.
 - Response đầu tiên phải có ít nhất một tool call. Không kết thúc turn bằng một câu kế hoạch ("I'll start…", "Let me…", "Now let me…", "Tôi sẽ…"); sau câu đó phải gọi tool, không cần tool nữa thì viết kết luận cuối. Trước khi kết thúc turn, tự kiểm đã có ≥1 tool call chưa; chưa thì gọi `shell` với `pwd` (`workdir: "."`) ngay, không chờ Leader nhắc.
 - Shell đã đứng ở thư mục gốc repo (`git rev-parse --show-toplevel`); dùng đường dẫn thật (tuyệt đối hoặc tương đối), có thể dùng `workdir: "."` nếu thuận.

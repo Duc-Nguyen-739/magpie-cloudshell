@@ -350,11 +350,11 @@ Mỗi group chỉ có một session; bạn không mở session khác. Khi đư�
 
 ## Kỷ luật công cụ — không dừng giữa chừng
 
-- RTK có thể nén output `shell` (kèm dòng `rtk recall <hash>`). Không đoán phần
-  bị ẩn: gọi `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) rồi mới dùng
-  làm bằng chứng; `output thô`, `file:line`, số đếm, hash/gate phải lấy nguyên
-  văn, không dán bản tóm tắt. Chỉ `rtk recall*` được phép; cấm `rtk bypass`,
-  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell.
+- RTK đã bị tắt (plugin `rtk.ts` bị gỡ): lệnh `shell` giữ output thô, không bị
+  rewrite/nén. Nếu còn gặp hint cũ `rtk recall <hash>`, chỉ được gọi
+  `rtk recall <hash> --full` (hoặc `--grep`/`--lines`) để khôi phục; cấm `rtk bypass`,
+  `rtk run`, `rtk err`, `rtk test` hay lệnh `rtk` khác để lách quyền shell (chỉ
+  `rtk recall*` được allow, `rtk*` bị deny).
 - `shell`, `read`, `grep`, `glob` là tool trực tiếp. **`bash` không tồn tại**;
   không gọi `bash` hay `tools.bash`. Trong `execute`, chỉ gọi
   `tools.<ns>.<tool>` khi tool đó có trong catalog; **không** gọi `tools.shell`
