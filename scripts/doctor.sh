@@ -189,6 +189,14 @@ if [ -f "$HOME/.config/magpie/plugins/node_modules/magpie-freepi-hybrid/lib/rela
   fi
 fi
 
+if [ -f "$REPO_DIR/scripts/patch-freepi-models.mjs" ] && command -v node >/dev/null 2>&1; then
+  if node "$REPO_DIR/scripts/patch-freepi-models.mjs" --check >/dev/null 2>&1; then
+    ok "FreePi..FreePi7 đã vá alias 1214 / Fetch models / tốc độ"
+  else
+    warn "FreePi..FreePi7 chưa vá đủ (node scripts/patch-freepi-models.mjs)"
+  fi
+fi
+
 if [ -f "$HOME/.config/opencode/plugins/jev-builtin.js" ]; then
   ok "jev-builtin plugin (jev.decide + staging/main gate + screen)"
 else

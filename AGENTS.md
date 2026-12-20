@@ -94,11 +94,19 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - Giá model (**input/output/cache**) và context/output/reasoning nằm ở
   `scripts/setup-model-settings.sh`: `*/deepseek-v4.1-flash` = `1,4,0.1,1.25`,
   `*/jev-1.13-free` = `0,0,0,0`, hai model WorkBuddy đang expose = `1,4,0.1,1.25`; FreePi
-  (cả bảy tài khoản) = context `1048576`, output `32768`, efforts
-  `low,high,max` (override `low,medium,high,max` để giữ `max`). Script cũng đặt
-  queue 32, account-concurrency 1, RPM off cho FreePi2–7 và
-  `routing=drain` + 1 slot/tài khoản cho `freepi` chính (giữ nguyên danh sách model
-  người dùng đã chọn). Chạy lại sau mỗi lần đăng nhập (`finish.sh` gọi).
+  (cả bảy tài khoản) cho `deepseek-v4.1-flash` + alias `deepseek-v4.1-flash-1214` =
+  context `1048576`, output `943718` (FreePi công bố cho bản 1214), vision on,
+  efforts `low,high,max` (override `low,medium,high,max` để giữ `max`), giá
+  `0,0,0,0` (Free Unlimited); model phụ `glm-5.3-flash`/`particle` giữ output
+  `32768`. Script cũng expose alias 1214 cho FreePi2–7, thêm alias kiểu `+model`
+  cho `freepi` chính (giữ nguyên danh sách model người dùng đã chọn), đặt queue 32,
+  account-concurrency 1, RPM off cho FreePi2–7 và `routing=drain` + 1 slot/tài
+  khoản cho `freepi`. Chạy lại sau mỗi lần đăng nhập (`finish.sh` gọi).
+- `scripts/patch-freepi-models.mjs` vá đồng bộ 7 plugin FreePi (hybrid + FreePiLogin2..7):
+  thêm alias `deepseek-v4.1-flash-1214` → gửi upstream id free `deepseek-v4.1-flash`,
+  `provider.models()` luôn `loadCatalog(..., { force: true })` để **Fetch models**
+  lấy danh sách/tên mới, báo ad `/ads/next` không chặn chat quá 250ms và timeout
+  catalog 2s. `plugins.sh` tự chạy lại; `doctor.sh` kiểm tra.
 - Các routing group **mẫu** (model trong group do người dùng tự chọn; repo không
   đồng bộ ladder từ máy tham chiếu): `group/main` (chat thường ngày, `stays=session`),
   `group/leader` (OpenChamber + OpenCode: quyết định + điều phối), `group/review`

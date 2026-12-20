@@ -123,6 +123,17 @@ install_private_plugin "FreePi5" "FreePiLogin5" "freepi5" "${FREEPI5_DIR:-$HOME/
 install_private_plugin "FreePi6" "FreePiLogin6" "freepi6" "${FREEPI6_DIR:-$HOME/.local/src/FreePiLogin6}"
 install_private_plugin "FreePi7" "FreePiLogin7" "freepi7" "${FREEPI7_DIR:-$HOME/.local/src/FreePiLogin7}"
 
+# Đồng bộ bản vá model 1214 / Fetch models / tốc độ cho cả 7 plugin FreePi
+# (hybrid cài từ GitHub + FreePiLogin2..7). Idempotent; chạy lại sau mỗi lần cập nhật.
+if [ -f "$REPO_DIR/scripts/patch-freepi-models.mjs" ] && command -v node >/dev/null 2>&1; then
+  if node "$REPO_DIR/scripts/patch-freepi-models.mjs" >/dev/null 2>&1; then
+    say "  ✓ FreePi..FreePi7: alias 1214, Fetch models tươi, báo ad không chặn chat"
+  else
+    warn "không vá được FreePi..FreePi7 — chạy tay: node scripts/patch-freepi-models.mjs"
+    rc=1
+  fi
+fi
+
 # 7 provider Pi - * (Inference API chính thức, API key). Plugin nằm ngay trong
 # repo tại providers/; key không nằm trong repo, người dùng tự dán sau.
 bash "$REPO_DIR/scripts/setup-pi-providers.sh" || rc=1

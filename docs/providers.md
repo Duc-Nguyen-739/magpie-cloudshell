@@ -182,10 +182,11 @@ magpie provider rpm <id> off
 ```
 
 `scripts/setup-model-settings.sh` tự làm bốn việc này cho mọi provider FreePi đang
-đăng nhập, cộng `magpie provider models <id> deepseek-v4.1-flash`,
-`magpie model spec <id>/deepseek-v4.1-flash --reasoning-override low,medium,high,max`
-và `magpie model spec <id>/deepseek-v4.1-flash --context 1048576 --output 32768
---vision on --reasoning low,high,max`.
+đăng nhập, cộng expose `deepseek-v4.1-flash` + alias `deepseek-v4.1-flash-1214`
+(FreePi2…7; `freepi` chính thêm alias theo kiểu `+model`) và đặt
+`magpie model spec` cho cả hai id: `--context 1048576 --output 943718 --vision on
+--reasoning low,high,max` (FreePi công bố cho bản 1214), kèm giá `0,0,0,0` vì
+FreePi là Free Unlimited.
 
 Từ 2026-12-16 cả bảy provider dùng nền `magpie-freepi-hybrid`: `freepi` là plugin
 công khai `github:van90bg/magpie-freepi-hybrid`; FreePi2…FreePi7 là sáu plugin private
@@ -194,17 +195,21 @@ sau mỗi reply và retry 429 `concurrent` backoff tối đa 5 lần; `freepi` (
 khai) dùng queue của magpie + retry ngắn theo `Retry-After`.
 
 Cả bảy bản (từ 0.2.1) đều strip promo banner ở response (`stripBanner`, mặc định bật)
-và có fix sanitize ảnh inline trước khi gửi upstream: FreePi2…7 giữ trong repo riêng
-(`lib/relay.mjs`), còn `freepi` chính (plugin cài từ GitHub) được vá bản đã cài bằng
-`node scripts/patch-freepi-hybrid.mjs` — `scripts/plugins.sh` tự chạy lại sau mỗi lần
-cài/cập nhật, `doctor.sh` kiểm tra.
+và có fix sanitize ảnh inline trước khi gửi upstream. Ngoài ra
+`scripts/patch-freepi-models.mjs` vá đồng bộ cả 7 plugin (hybrid cài từ GitHub +
+FreePiLogin2…7) các thay đổi: alias `deepseek-v4.1-flash-1214` → gửi upstream id
+free `deepseek-v4.1-flash`; báo cáo quảng cáo `/ads/next` không còn chặn chat
+(tối đa 250ms, chạy nền) và timeout refresh catalog 2s; `provider.models()` luôn
+`loadCatalog(..., { force: true })` để **Fetch models** trả danh sách/tên mới.
+`scripts/plugins.sh` tự chạy lại sau mỗi lần cài/cập nhật; `doctor.sh` kiểm tra.
+Fix sanitize ảnh của `freepi` chính vẫn do `scripts/patch-freepi-hybrid.mjs` vá.
 
-**Giới hạn output (2026-11-20).** `deepseek-v4.1-flash` trên `api.freepi.ai` chỉ trả tối đa
-**32.768 token output**/response, dù catalog cũ ghi 131.072. Request lớn hơn cap sẽ
-`stop=length` và có thể thành “empty reply” — không phải lỗi reasoning hay context
-(prompt window 1.048.576). Agent phải viết plan/báo cáo theo chunk (`write` khung →
-`edit` bổ sung), không emit cả plan trong một tool call. Đã đặt `output: 32768` trong
-plugin (`OUTPUT_TOKENS` của nền hybrid) và `setup-model-settings.sh` đặt lại trên magpie.
+**Giới hạn output.** Trang model FreePi (`https://freepi.ai/models/deepseek-v4.1-flash`)
+công bố cho DeepSeek V4.1 Flash 1214: context/input **1.048.576 token**, max output
+**943.718 token**. `setup-model-settings.sh` đặt đúng hai con số này cho
+`deepseek-v4.1-flash-1214` và id cũ `deepseek-v4.1-flash` trên cả 7 provider
+(plugin vẫn có fallback `OUTPUT_TOKENS=32.768` nếu chưa chạy script). Với prompt lớn,
+agent vẫn nên viết plan/báo cáo theo chunk để tránh chạm trần output của upstream.
 
 **Tách rời nhau ở đâu.** Các provider chỉ dùng chung domain; phần đăng nhập, session,
 budget và slot là riêng từng cái (bảng dưới là hai provider gốc; FreePi2…FreePi7 có

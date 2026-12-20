@@ -20,7 +20,10 @@ class ModelSettingsTests(unittest.TestCase):
 
     def test_input_output_and_efforts_are_pinned(self) -> None:
         self.assertIn("FREEPI_CONTEXT=1048576", self.script)
-        self.assertIn("FREEPI_OUTPUT=32768", self.script)
+        self.assertIn("FREEPI_OUTPUT=943718", self.script)
+        self.assertIn("FREEPI_EXTRA_OUTPUT=32768", self.script)
+        self.assertIn("FREEPI_ALIAS=deepseek-v4.1-flash-1214", self.script)
+        self.assertIn("FREEPI_DEEPSEEK_MODELS=(deepseek-v4.1-flash deepseek-v4.1-flash-1214)", self.script)
         self.assertIn("FREEPI_EFFORTS=low,high,max", self.script)
         self.assertIn("FREEPI_EFFORT_OVERRIDE=low,medium,high,max", self.script)
         self.assertIn("--reasoning-override", self.script)
@@ -32,6 +35,10 @@ class ModelSettingsTests(unittest.TestCase):
         self.assertIn("*/deepseek-v4.1-flash", self.script)
         self.assertIn("1,4,0.1,1.25", self.script)
         self.assertIn("*/jev-1.13-free", self.script)
+        # FreePi là Free Unlimited: giá 0 tường minh cho cả id cũ và alias 1214.
+        self.assertIn("set_price \"$id/$model\" 0,0,0,0", self.script)
+        self.assertIn("FREEPI_ALL=(freepi freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)", self.script)
+        self.assertIn("+$FREEPI_ALIAS", self.script)
 
     def test_queue_and_one_slot_per_account(self) -> None:
         self.assertIn("provider queue", self.script)
@@ -78,6 +85,19 @@ class InstallerTests(unittest.TestCase):
         doctor = (SCRIPTS / "doctor.sh").read_text(encoding="utf-8")
         self.assertIn("patch-freepi-hybrid.mjs", plugins)
         self.assertIn("sanitizeChatText", doctor)
+
+    def test_freepi_models_patch_covers_all_seven(self) -> None:
+        script = SCRIPTS / "patch-freepi-models.mjs"
+        self.assertTrue(script.is_file())
+        text = script.read_text(encoding="utf-8")
+        self.assertIn("MODEL_ALIASES", text)
+        self.assertIn("deepseek-v4.1-flash-1214", text)
+        self.assertIn("AD_WAIT_MS = 250", text)
+        self.assertIn("loadCatalog(doFetch, origin, { force: true })", text)
+        plugins = (SCRIPTS / "plugins.sh").read_text(encoding="utf-8")
+        doctor = (SCRIPTS / "doctor.sh").read_text(encoding="utf-8")
+        self.assertIn("patch-freepi-models.mjs", plugins)
+        self.assertIn("patch-freepi-models.mjs", doctor)
 
     def test_finish_does_not_reset_user_groups(self) -> None:
         finish = (SCRIPTS / "finish.sh").read_text(encoding="utf-8")

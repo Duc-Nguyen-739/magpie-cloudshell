@@ -71,7 +71,7 @@ token của `freepi` / `freepi2` / `freepi3` / `freepi4` / `freepi5` / `freepi6`
 
 ```sh
 magpie provider test freepi7 deepseek-v4.1-flash
-magpie provider models freepi7
+magpie provider models freepi7 deepseek-v4.1-flash deepseek-v4.1-flash-1214
 magpie group set main models+=freepi7/deepseek-v4.1-flash
 ```
 
@@ -83,16 +83,18 @@ Model hiện ra dưới dạng `freepi7/<model-id>`, ví dụ
 Cùng kiểu sáu provider kia:
 
 ```sh
-magpie provider models freepi7 deepseek-v4.1-flash      # thay vì deepseek-v4-flash lúc đầu
-magpie model spec freepi7/deepseek-v4.1-flash --reasoning-override low,medium,high,max
-magpie model spec freepi7/deepseek-v4.1-flash --reasoning low,high,max
+magpie provider models freepi7 deepseek-v4.1-flash deepseek-v4.1-flash-1214
+magpie model spec freepi7/deepseek-v4.1-flash-1214 --reasoning-override low,medium,high,max
+magpie model spec freepi7/deepseek-v4.1-flash-1214 --context 1048576 --output 943718 --vision on --reasoning low,high,max
 magpie provider account-concurrency freepi7 thuylinh-coder 1
 magpie provider queue freepi7 32
 ```
 
-Gateway trả `freepi7/deepseek-v4.1-flash` với `1048576` input / `32768` output và
-cùng ba mức reasoning `low,high,max` như `freepi`…`freepi6`. Đã test
-`magpie provider test` ✓.
+Gateway trả `freepi7/deepseek-v4.1-flash-1214` (alias model mới; id cũ
+`deepseek-v4.1-flash` vẫn dùng được và cùng trỏ bản 1214) với `1048576` input /
+`943718` output theo trang model FreePi và cùng ba mức reasoning `low,high,max`.
+Alias 1214 do `scripts/patch-freepi-models.mjs` thêm; khi bấm **Fetch models**
+plugin luôn gọi lại catalog mới (`force: true`). Đã test `magpie provider test` ✓.
 Máy tham chiếu đang dùng FreePi7 ở `group/tester-2`; `setup-model-settings.sh`
 đặt lại context/output/efforts và queue/slot mỗi lần chạy `finish.sh`.
 

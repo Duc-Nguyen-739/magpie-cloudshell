@@ -71,7 +71,7 @@ token của `freepi` / `freepi2` / `freepi3` / `freepi4`.
 
 ```sh
 magpie provider test freepi6 deepseek-v4.1-flash
-magpie provider models freepi6
+magpie provider models freepi6 deepseek-v4.1-flash deepseek-v4.1-flash-1214
 magpie group set main models+=freepi6/deepseek-v4.1-flash
 ```
 

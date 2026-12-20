@@ -234,9 +234,9 @@ file thực tế OpenChamber đọc/ghi là `settings.json`.
 | `sessionReads` | `{asked: true, all: true}` | đã cho phép đọc lại phiên |
 | `pluginCheckins` | `{autoclaw: true, qoder: true}` | điểm danh hằng ngày |
 | `usageOrder` | `freepi, workbuddy-ai, freepi2…7, opencode-zen-free, openrouter, xingchi, opencode-zen, autoclaw` | thứ tự provider trong bảng usage |
-| `modelEfforts` | FreePi 1–7: `low,high,max` (cả `particle`, `savant-1.4`) | override `low,medium,high,max` giữ `max` |
-| `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash`, `particle`, `savant-1.4`: `32768` | output cap do người dùng đặt |
-| `modelImages` | `particle`, `savant-1.4`: `false`; các model khác mặc định nhận ảnh | model nhận ảnh (vision input) |
+| `modelEfforts` | FreePi 1–7: `low,high,max` (cả `particle`, `glm-5.3-flash`) | override `low,medium,high,max` giữ `max` |
+| `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash` + `deepseek-v4.1-flash-1214`: `943718`; `particle`, `glm-5.3-flash`: `32768` | output theo FreePi công bố / cap model phụ |
+| `modelImages` | `particle`: `false`; `deepseek-v4.1-flash*`, `glm-5.3-flash` nhận ảnh | model nhận ảnh (vision input) |
 | `modelPrices` | xem dưới | giá input/output/cache |
 | `modelAPIs` | `xingchi/gpt-6.1-sol`: `responses` | API của model |
 
@@ -245,20 +245,24 @@ Giá model đang đặt (`magpie model prices`):
 | Model | input | output | cache read | cache write |
 |---|---|---|---|---|
 | `*/deepseek-v4.1-flash` | 1 | 4 | 0.1 | 1.25 |
+| `freepi*/deepseek-v4.1-flash` + `-1214` (cả 7 FreePi) | 0 | 0 | 0 | 0 |
 | `*/jev-1.13-free` | 0 | 0 | 0 | 0 |
 | `workbuddy-ai/deepseek-v4.1-flash-sg` | 1 | 4 | 0.1 | 1.25 |
 | `workbuddy-ai/glm-5.3-flash` | 1 | 4 | 0.1 | 1.25 |
 
-Context/output của FreePi (`magpie model spec`): `1048576` input / `32768` output,
-reasoning `low,high,max` cho cả bảy provider. Catalog FreePi chỉ khai
-`low,medium,high`, nên `max` cần `--reasoning-override low,medium,high,max` mới
-không bị lọc.
+Context/output của FreePi (`magpie model spec`): `1048576` input / `943718` output
+(FreePi công bố cho DeepSeek V4.1 Flash 1214), vision on, reasoning `low,high,max`
+cho cả bảy provider, áp cho cả `deepseek-v4.1-flash` và alias
+`deepseek-v4.1-flash-1214`. Catalog FreePi chỉ khai `low,medium,high`, nên `max`
+cần `--reasoning-override low,medium,high,max` mới không bị lọc. Model phụ
+`glm-5.3-flash`/`particle` giữ output `32768`.
 
 `scripts/setup-settings.sh` chỉ **thêm khoá còn thiếu**, không ghi đè giá trị đã có và
 **không đặt lại danh sách model WorkBuddy** (model do người dùng tự chọn);
 `scripts/setup-model-settings.sh` áp giá/context/output/efforts và cấu hình FreePi
-(queue 32, account-concurrency 1, RPM off cho FreePi2–7; `freepi` chính chỉ
-`routing=drain` + 1 slot/tài khoản, giữ danh sách model người dùng đã chọn).
+(queue 32, account-concurrency 1, RPM off cho FreePi2–7; `freepi` chính
+`routing=drain` + 1 slot/tài khoản và thêm alias `deepseek-v4.1-flash-1214` theo
+kiểu `+model`, giữ danh sách model người dùng đã chọn).
 
 ## Thư viện magpie
 

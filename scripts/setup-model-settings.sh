@@ -59,20 +59,32 @@ set_price 'workbuddy-ai/glm-5.3-flash'       1,4,0.1,1.25
 set_price 'workbuddy-ai/hy3'                 0,0,0,0
 set_price 'workbuddy-ai/hy4free'             0,0,0,0
 
+# FreePi là Free Unlimited → đặt giá 0 tường minh cho model 1214 (alias mới và
+# id cũ) ở cả bảy tài khoản, thay cho giá chung */deepseek-v4.1-flash.
+FREEPI_ALL=(freepi freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
+FREEPI_DEEPSEEK_MODELS=(deepseek-v4.1-flash deepseek-v4.1-flash-1214)
+for id in "${FREEPI_ALL[@]}"; do
+  for model in "${FREEPI_DEEPSEEK_MODELS[@]}"; do
+    has_model "$id/$model" && set_price "$id/$model" 0,0,0,0
+  done
+done
+
 # -------------------------------------------------------- context / output
-# Giới hạn của model FreePi: 1.048.576 token input, 32.768 token output. Catalog
-# plugin cũng khai đúng, nhưng đặt tường minh để máy khác không phụ thuộc bản
-# plugin đang cài. Model nào chưa có thì bỏ qua.
+# FreePi công bố cho DeepSeek V4.1 Flash 1214 (trang /models/deepseek-v4.1-flash):
+# context/input 1.048.576 token, max output 943.718 token. Áp cho cả alias
+# `deepseek-v4.1-flash-1214` lẫn id cũ `deepseek-v4.1-flash` ở cả 7 provider.
 FREEPI_IDS=(freepi2 freepi3 freepi4 freepi5 freepi6 freepi7)
-FREEPI_MODEL=deepseek-v4.1-flash
+FREEPI_ALIAS=deepseek-v4.1-flash-1214
 # freepi (tài khoản chính) đứng riêng: chỉ đặt routing=drain + 1 slot/tài khoản,
-# không thay danh sách model (người dùng tự chọn, máy tham chiếu giữ 1 model).
+# thêm alias 1214 theo kiểu cộng dồn (+model), không thay danh sách model người
+# dùng đã chọn.
 FREEPI_MAIN=freepi
-# Giữ nguyên 4 model đang expose; đừng để provider models chỉ còn deepseek.
-FREEPI_MODELS=(deepseek-v4.1-flash glm-5.3-flash particle savant-1.4)
-FREEPI_EXTRA_MODELS=(particle savant-1.4)
+# Giữ các model đang expose; đừng để provider models chỉ còn deepseek.
+FREEPI_MODELS=(deepseek-v4.1-flash deepseek-v4.1-flash-1214 glm-5.3-flash particle)
+FREEPI_EXTRA_MODELS=(glm-5.3-flash particle)
 FREEPI_CONTEXT=1048576
-FREEPI_OUTPUT=32768
+FREEPI_OUTPUT=943718
+FREEPI_EXTRA_OUTPUT=32768
 # Catalog FreePi chỉ khai low/medium/high, nên `max` bị lọc mất nếu chỉ đặt
 # `--reasoning`. `--reasoning-override` khai lại danh sách model hỗ trợ để giữ
 # `max`; sau đó `--reasoning` mới thu hẹp được còn low/high/max.
@@ -105,6 +117,10 @@ if has_provider "$FREEPI_MAIN"; then
       && ok "$FREEPI_MAIN/$account: 1 request cùng lúc" \
       || warn "$FREEPI_MAIN/$account: không đặt được account-concurrency"
   done < <(freepi_accounts "$FREEPI_MAIN")
+  # Thêm alias 1214 theo kiểu cộng dồn để không mất các model người dùng đã chọn.
+  run magpie provider models "$FREEPI_MAIN" "+$FREEPI_ALIAS" >/dev/null 2>&1 \
+    && ok "$FREEPI_MAIN: thêm model $FREEPI_ALIAS" \
+    || warn "$FREEPI_MAIN: không thêm được model $FREEPI_ALIAS"
 else
   say "$FREEPI_MAIN chưa đăng nhập — bỏ qua cấu hình provider"
 fi
@@ -135,34 +151,38 @@ done
 say ""
 say "FreePi — input/output, vision, reasoning"
 models="$(magpie models 2>/dev/null | awk '{print $1}')"
-for id in "${FREEPI_IDS[@]}"; do
-  m="$id/$FREEPI_MODEL"
-  if ! has_model "$m"; then
-    warn "bỏ qua $m — provider chưa đăng nhập hoặc chưa expose model"
-    continue
-  fi
-  if run magpie model spec "$m" --reasoning-override "$FREEPI_EFFORT_OVERRIDE" >/dev/null 2>&1 \
-     && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
-          --vision on --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
-    ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision on · efforts $FREEPI_EFFORTS"
-  else
-    warn "$m: không đặt được context/output/efforts"
-  fi
+for id in "${FREEPI_ALL[@]}"; do
+  for model in "${FREEPI_DEEPSEEK_MODELS[@]}"; do
+    m="$id/$model"
+    if ! has_model "$m"; then
+      warn "bỏ qua $m — provider chưa đăng nhập hoặc chưa expose model"
+      continue
+    fi
+    if run magpie model spec "$m" --reasoning-override "$FREEPI_EFFORT_OVERRIDE" >/dev/null 2>&1 \
+       && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
+            --vision on --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
+      ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision on · efforts $FREEPI_EFFORTS"
+    else
+      warn "$m: không đặt được context/output/efforts"
+    fi
+  done
 done
 
-# Particle-1 và Savant 1.4 là model text-only, context thật 1.048.576 theo
-# docs FreePi (Savant) / spec Particle-1. Giữ output 32.768 như các FreePi khác.
+# GLM-5.3-Flash (vision) và Particle-1 (text-only) giữ context 1.048.576 và
+# output 32.768 như trước; Particle-1 tắt vision.
 for extra in "${FREEPI_EXTRA_MODELS[@]}"; do
-  for id in "${FREEPI_IDS[@]}"; do
+  vision=on
+  [ "$extra" = particle ] && vision=off
+  for id in "${FREEPI_ALL[@]}"; do
     m="$id/$extra"
     if ! has_model "$m"; then
       warn "bỏ qua $m — chưa expose"
       continue
     fi
     if run magpie model spec "$m" --reasoning-override "$FREEPI_EFFORT_OVERRIDE" >/dev/null 2>&1 \
-       && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_OUTPUT" \
-            --vision off --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
-      ok "$m: input $FREEPI_CONTEXT · output $FREEPI_OUTPUT · vision off · efforts $FREEPI_EFFORTS"
+       && run magpie model spec "$m" --context "$FREEPI_CONTEXT" --output "$FREEPI_EXTRA_OUTPUT" \
+            --vision "$vision" --reasoning "$FREEPI_EFFORTS" >/dev/null 2>&1; then
+      ok "$m: input $FREEPI_CONTEXT · output $FREEPI_EXTRA_OUTPUT · vision $vision · efforts $FREEPI_EFFORTS"
     else
       warn "$m: không đặt được context/output/efforts"
     fi

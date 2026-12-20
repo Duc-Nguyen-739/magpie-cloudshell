@@ -337,21 +337,28 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
 
 - **Giá**: `*/deepseek-v4.1-flash` = `1,4,0.1,1.25` (input/output/cache read/cache
   write, USD mỗi 1M token), `*/jev-1.13-free` = `0,0,0,0`, hai model WorkBuddy
-  đang expose = `1,4,0.1,1.25`.
-- **FreePi input/output**: cả bảy `freepi*/deepseek-v4.1-flash` đặt
-  `--context 1048576 --output 32768 --vision on --reasoning low,high,max`;
+  đang expose = `1,4,0.1,1.25`; riêng **cả 7 FreePi** đặt giá `0,0,0,0` cho
+  `deepseek-v4.1-flash` và alias `deepseek-v4.1-flash-1214` (Free Unlimited).
+- **FreePi input/output**: cả bảy provider đặt cho `deepseek-v4.1-flash` +
+  `deepseek-v4.1-flash-1214`: `--context 1048576 --output 943718 --vision on
+  --reasoning low,high,max` (đúng thông số FreePi công bố cho bản 1214);
   `--reasoning-override low,medium,high,max` giữ mức `max` mà catalog FreePi không khai.
-- **FreePi provider**: FreePi2–7 expose 4 model (`deepseek-v4.1-flash`,
-  `glm-5.3-flash`, `particle`, `savant-1.4`), queue 32, account-concurrency 1, RPM
-  off; `freepi` chính giữ danh sách model người dùng đã chọn, chỉ đặt
-  `routing=drain` + 1 slot/tài khoản.
+  `glm-5.3-flash` và `particle` giữ output `32768`.
+- **FreePi provider**: FreePi2–7 expose `deepseek-v4.1-flash`,
+  `deepseek-v4.1-flash-1214`, `glm-5.3-flash`, `particle`; queue 32,
+  account-concurrency 1, RPM off. `freepi` chính đặt `routing=drain` + 1 slot/tài
+  khoản, thêm alias `deepseek-v4.1-flash-1214` kiểu `+model` và giữ danh sách model
+  người dùng đã chọn.
+- **Plugin FreePi**: `scripts/patch-freepi-models.mjs` vá đồng bộ cả 7 plugin
+  (alias 1214 → id free `deepseek-v4.1-flash`, Fetch models luôn `force: true`,
+  báo ad `/ads/next` không chặn chat quá 250ms, timeout catalog 2s).
 - **Xingchi**: model đang có dùng Responses API.
 
 Kiểm tra:
 
 ```sh
 magpie model prices
-magpie model spec freepi7/deepseek-v4.1-flash
+magpie model spec freepi7/deepseek-v4.1-flash-1214
 magpie provider queue freepi7
 magpie provider account-concurrency freepi7
 ```
