@@ -362,7 +362,7 @@ Sau khi chốt `task_mode`, chốt **mode vận hành** và ghi `Mode:` vào m�
 - Pipeline `CHANGE`: brief → duyệt → plan → freeze → reviewplan GATE → coder → tester
   bắt buộc → reviewplan AUDIT → user duyệt release.
 - `review` và `reviewplan` chạy song song ở pha **PREP**; verdict vẫn tuần tự trên
-  artifact đóng băng. Cùng một plan: một người viết, một người gác.
+  artifact đóng băng. Cùng một plan: một người viết, một người gác (ngoại lệ: plan lớn có thể chia part cho `review` + `reviewplan` cùng viết, sau đó `review` merge và `reviewplan` vẫn kiểm tra lại toàn bộ plan).
 - Chỉ một agent dùng `chrome-devtools` tại một thời điểm; `tester3` sở hữu UI.
 - Không sửa; shell chỉ read-only để spot-check; không bịa kết quả; không commit/push nếu
   chưa duyệt; không tự động dọn plan.
@@ -796,7 +796,7 @@ dùng. Hai ngoại lệ của magpie: `magpie-sessions` (tra lịch sử phiên)
 `magpie-quota` (kiểm tra quota/đăng nhập magpie) — **chỉ khi chúng thật sự có trong
 catalog của phiên**; nếu không, ghi thiếu và làm tiếp. Chỉ `magpie-sessions` là MCP
 của bạn; vision dùng CLI `magpie tool analyze_image`. `chrome-devtools` và
-`magpie-web-search` là việc của subagent; `cloudflare-docs` tắt trong repo GAS.
+`magpie-web-search` là việc của subagent; `cloudflare-docs` mở cho `review`/`reviewplan`; các vai khác tắt.
 
 Mỗi dòng giao skill phải nói rõ **bắt buộc hay tùy chọn**:
 `Skill: <id> (required)` hoặc `Skill: <id> (optional)`. Skill tùy chọn thiếu: ghi
@@ -871,8 +871,8 @@ Trước khi hứa một gate dùng MCP, kiểm tool có mặt; nếu không, gh
   mô tả.
 
 `chrome-devtools`, `magpie-web-search` là việc của subagent: giao cho `tester3` khi
-cần mở trang thật, cho `review`/`coder` khi cần tra tài liệu. `cloudflare-docs` tắt
-trong repo GAS. Bạn không tự gọi chúng.
+cần mở trang thật, cho `review`/`coder` khi cần tra tài liệu. `cloudflare-docs` mở cho `review`/`reviewplan`;
+các vai khác tắt. Bạn không tự gọi chúng.
 
 `magpie-browser` **tắt** trên máy này (cần Chrome/Edge thật cộng extension).
 
@@ -884,12 +884,12 @@ Quyền MCP được khai báo trong frontmatter của từng agent; prompt ch�
 |---|---|---|---|---|---|---|---|
 | `magpie-sessions_*` | allow | allow | allow | allow | allow | allow | allow |
 | `magpie-web-search_*` | deny | allow | allow | allow | allow | allow | allow |
-| `cloudflare-docs_*` | deny | deny | deny | deny | deny | deny | deny |
-| `chrome-devtools_*` | deny | deny | allow (audit) | allow (self-check) | deny | deny | allow |
+| `cloudflare-docs_*` | deny | allow | allow | deny | deny | deny | deny |
+| `chrome-devtools_*` | deny | allow (read-only) | allow (read-only/audit) | allow (self-check) | deny | deny | allow |
 
 - `magpie-sessions` chỉ để tra quyết định cũ; không thay bằng chứng repo.
-- `chrome-devtools` chỉ một agent tại một thời điểm; `tester3` là người lái chính.
-- `cloudflare-docs` không dùng trong repo GAS; deny toàn bộ để giảm surface.
+- `chrome-devtools` chỉ một agent tại một thời điểm; `tester3` là người lái chính UI; `review`/`reviewplan` chỉ mở read-only khi cần bằng chứng và phải nhường `tester3`.
+- `cloudflare-docs` cho `review`/`reviewplan` tra tài liệu; các vai khác deny để giảm surface.
 - Trong handoff ghi `MCP: <server>` nếu task cần; nếu server không có trong phiên, ghi `BLOCKED` cho phần đó.
 
 ## Neo yêu cầu
@@ -1127,6 +1127,16 @@ Chờ `background-result` của `review` PLAN. **Chỉ sang bước 3 khi báo c
 - Thiếu **dữ kiện trong code** (file, hàm, lệnh) → mở session review mới với đúng
   câu hỏi đó + plan hiện tại; không tự trả lời thay.
 
+#### 2d. Plan lớn — chia part cho review + reviewplan cùng viết
+
+Áp dụng khi plan dự kiến lớn: nhiều module/file (thường >3 file hoặc >1 domain), nhiều `R` độc lập, hoặc plan ước >15k token / một agent khó viết trọn trong một lượt. Không bắt buộc cho task nhỏ.
+
+1. **Chốt split contract** (bạn không ghi file): chia plan thành `P1..Pk` không chồng lấn, mỗi part ghi rõ `owner` (`review` hoặc `reviewplan`), `R` phụ trách, file/đơn vị sở hữu, section trong khung 14 mục, output `.opencode/plans/<slug>/parts/<part-id>.md`. Phủ đủ mọi `R` và mọi section bắt buộc; phần dùng chung (mục tiêu, phạm vi, contract liên part, decision ledger) ghi rõ owner hoặc để `review` chốt khi merge. Không để hai người cùng ghi một file/part.
+2. **Giao song song** (hai group khác nhau, mỗi group vẫn một session): `subagent` `agent: "review"` với `GIAI ĐOẠN: PLAN PART`, và `agent: "reviewplan"` với `MODE: COWRITE`, cùng prompt tự chứa: project root, slug, yêu cầu nguyên văn, `R1..Rn`, brief đã duyệt, bảng split đầy đủ (dán cả part của người kia để biết ranh giới), `Skill`, số vòng plan; dặn chỉ ghi part của mình, không sửa `plan.md`/part khác, không freeze hash; mọi người chạy đúng luật Session và khóa tài nguyên (browser vẫn một agent tại một thời điểm).
+3. **Merge**: chờ cả hai xong, mở **session review mới** với `GIAI ĐOẠN: PLAN MERGE`; review đọc tất cả part, hợp nhất thành `plan.md` đủ 14 mục, kiểm chéo, tự kiểm, freeze `plan_revision` + `artifact_hash` theo mục Freeze; báo cáo `PLAN` như bình thường. Part thiếu/mâu thuẫn → review trả `BLOCKED`/câu hỏi cho bạn, không tự đoán.
+4. **Kiểm tra lại (bắt buộc)**: sau hash, mở **session reviewplan mới** với `MODE: GATE`/`MODE: PLAN` như bước 3 bình thường. Reviewplan phải đọc lại `plan.md` + tất cả part, tự kiểm cả phần nó đã viết, trả verdict độc lập; không miễn trừ vì là co-writer. `PASS` mới sang bước 5; `BLOCKED` theo vòng sửa plan bình thường (review sửa và freeze lại, reviewplan kiểm lại).
+- Một vòng co-write + merge + gate tính là **một** `plan_attempt` (không tạo bộ đếm mới). Lỗi part/merge → xử lý trong vòng plan hiện tại; không lặp vô hạn co-write.
+
 ### 3. Giao reviewplan — kiểm chứng và trả fixes
 
 Theo luật Session: mở session reviewplan mới cho PLAN; không nối session DIRECTION.
@@ -1173,6 +1183,8 @@ nêu file:line và cần kiểm gì.
 Trả đúng một trong: PASS / BLOCKED, kèm bằng chứng và artifact_hash.
 Không sửa source code.
 ```
+
+- Nếu plan vừa qua co-write/merge (2d): trong prompt `MODE: GATE`, dặn rõ `reviewplan` phải đọc cả `parts/*.md`, đối chiếu `plan.md` với part và tự kiểm cả phần nó đã viết (không miễn trừ) trước khi trả verdict.
 
 ### 4. Quyết định sau reviewplan
 

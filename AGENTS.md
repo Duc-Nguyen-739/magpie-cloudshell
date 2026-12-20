@@ -187,6 +187,17 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   **do người dùng chọn** trong dòng `model:` của từng file; script chỉ lùi về
   `magpie/group/leader` khi máy thiếu group/model đã ghi. Không cần biết trước repo
   tên gì — chạy trong bất kỳ repo nào. Đừng commit `.opencode/agents-backups/`.
+  Ba repo dùng pipeline 7 agent có profile riêng trong `config/profiles/`:
+  `spx-exception-handling`, `gas-project-spx-trips`, `gas-project-spx-trips2` — cài
+  bằng `--profile <tên> --sync`. Hai repo còn lại (`gas-project-spx-attendance`,
+  `spx-diem-danh`) **không dùng 7 agent**: tắt bằng
+  `"agents": { "<tên>": { "disabled": true } }` trong `opencode.json` của repo đó.
+  Review/Reviewplan là kênh thu thập thông tin tối đa cho Leader (đọc rộng, web/MCP,
+  browser read-only, Code Mode tool đọc; vẫn chỉ ghi plan/artifact, không sửa
+  source). Plan lớn được Leader chia part rời cho Review (`GIAI ĐOẠN: PLAN PART`) và
+  Reviewplan (`MODE: COWRITE`) cùng viết song song; Review merge + freeze
+  `artifact_hash`; Reviewplan **vẫn bắt buộc** kiểm tra lại toàn bộ plan ở session
+  `MODE: GATE`/`MODE: PLAN` mới (kể cả phần chính mình đã viết).
 - Skill: agent **chỉ** nạp skill của repo đang làm (các thư mục trong `skills/` khai
   báo ở `opencode.json`) cộng hai skill môi trường `opencode`, `report`. **Cấm** nạp
   skill từ thư viện magpie (`magpie-skills`, `banner-design`, `brand`, `design`,

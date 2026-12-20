@@ -303,8 +303,9 @@ bash /đường/dẫn/magpie-cloudshell/scripts/setup-project-agents.sh .
 
 ## Profile agent riêng cho một repo
 
-Ngoài bộ agent toàn máy ở `config/agents/`, repo giữ **profile theo project** cho những
-repo có quy ước riêng. Hiện có một profile:
+Ngoài bộ agent toàn máy ở `config/agents/`, repo giữ **profile theo project** cho ba
+repo dùng pipeline 7 agent. Các repo còn lại (`attendance`, `spx-diem-danh`) **không
+dùng 7 agent** (đã tắt trong `opencode.json` của repo đó, xem bên dưới).
 
 > Bộ toàn máy ở `config/agents/` đang viết theo quy ước repo GAS (gate `npm test`, `test:py`,
 > `check:drift`, `build:local`, `test:chrome`, `test:app`; `clasp push`; luật hai kho;
@@ -314,12 +315,29 @@ repo có quy ước riêng. Hiện có một profile:
 | Profile | Dùng cho | Gồm |
 |---|---|---|
 | `spx-exception-handling` | repo `spx-exception-handling` | 7 agent cấp project (leader, review, reviewplan, coder, tester, tester2, tester3) với luật GAS/hai kho, `PROMOTE` phát hành `staging` → `main`, MCP và gate của repo đó |
+| `gas-project-spx-trips` | repo `gas-project-spx-trips` | 7 agent cấp project theo `AGENTS.md`/`skills/` của trips, shell/shebang read-only và quyền probe của Leader trips |
+| `gas-project-spx-trips2` | repo `gas-project-spx-trips2` | 7 agent cấp project theo `AGENTS.md`/`skills/` của trips2, leader đọc/probe/deploy Worker theo scope repo |
+
+Ba profile đều có **Review** và **Reviewplan** là kênh thu thập thông tin tối đa cho
+Leader: đọc repo + repo lân cận, chạy test/lint/build/probe, `webfetch`/`websearch`,
+MCP `magpie-web-search`/`magpie-sessions`/`cloudflare-docs`, `chrome-devtools`
+**read-only** (một browser tại một thời điểm, nhường `tester3`), Code Mode cho tool
+đọc; vẫn chỉ ghi `.opencode/plans/**` (và artifact Spec Kit được phép), không sửa
+source/test. Với **plan lớn**, Leader chia plan thành các part rời trong
+`.opencode/plans/<slug>/parts/`, giao `review` (`GIAI ĐOẠN: PLAN PART`) và
+`reviewplan` (`MODE: COWRITE`) cùng viết song song; `review` merge thành `plan.md`
++ freeze `artifact_hash`; sau đó `reviewplan` **vẫn bắt buộc** kiểm tra lại toàn bộ
+plan ở session `MODE: GATE`/`MODE: PLAN` mới (không miễn trừ phần nó đã viết).
 
 Cài vào một bản clone:
 
 ```sh
 bash scripts/setup-project-agents.sh ~/spx-exception-handling \
      --profile spx-exception-handling --sync
+bash scripts/setup-project-agents.sh ~/gas-project-spx-trips \
+     --profile gas-project-spx-trips --sync
+bash scripts/setup-project-agents.sh ~/gas-project-spx-trips2 \
+     --profile gas-project-spx-trips2 --sync
 bash scripts/setup-project-agents.sh ~/spx-exception-handling \
      --profile spx-exception-handling --dry-run   # chỉ xem
 ```

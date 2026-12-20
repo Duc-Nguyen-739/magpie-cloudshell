@@ -6,14 +6,27 @@ toàn bộ:
 
 ```
 Leader → Review (brief hướng) → Leader duyệt → [task lớn: Reviewplan DIRECTION]
-       → Review (plan STANDARD/STRICT) → Reviewplan (PLAN) → Coder
+       → [plan lớn: Review + Reviewplan co-write part rời → Review merge + freeze]
+         │ (task thường: Review viết plan STANDARD/STRICT → freeze)
+       → Reviewplan (PLAN/GATE — vẫn kiểm lại toàn bộ plan sau co-write) → Coder
        → các cổng bắt buộc: Tester ∥ Tester 2 ∥ Tester 3
        → Reviewplan (AUDIT) → Leader → User duyệt → Coder commit/push
        → dọn plan chỉ khi user duyệt riêng
 ```
 
+Review và Reviewplan là hai **kênh thu thập thông tin tối đa** cho Leader (đọc repo +
+repo lân cận, test/lint/build/probe, web/MCP, browser read-only, Code Mode tool đọc;
+vẫn chỉ ghi `.opencode/plans/**` và artifact Spec Kit được phép). Plan lớn được Leader
+chia thành các part rời `.opencode/plans/<slug>/parts/<part-id>.md`; `review`
+(`GIAI ĐOẠN: PLAN PART`) và `reviewplan` (`MODE: COWRITE`) viết song song, không ai
+sửa `plan.md`/part của người kia; sau đó `review` merge thành `plan.md` + freeze
+`artifact_hash`, và `reviewplan` **bắt buộc** mở session mới `MODE: GATE`/`MODE: PLAN`
+kiểm tra lại toàn bộ plan (kể cả phần chính nó viết). Một vòng co-write + merge +
+gate tính là một `plan_attempt`.
+
 `scripts/setup-groups.sh` là nguồn định nghĩa group; `config/agents/*.md` là nguồn
-định nghĩa agent. Máy nào lệch thì chạy lại hai script đó — đừng sửa tay
+định nghĩa agent (ba repo dùng profile riêng: `spx-exception-handling`,
+`gas-project-spx-trips`, `gas-project-spx-trips2`). Máy nào lệch thì chạy lại hai script đó — đừng sửa tay
 `~/.config/magpie`. Trạng thái thật luôn xem bằng `magpie groups` và
 `grep '^model:' ~/.config/opencode/agents/*.md`. Bảng model trong tài liệu này là
 **cấu hình chuẩn của repo**; máy đang chạy có thể đã được chỉnh khác, nên đối chiếu
@@ -66,21 +79,25 @@ nguyên. Không giảm số cổng bắt buộc vì group bận/hết quota; thi
   mang về. Leader chốt `task_mode` (`CONSULT`/`PLAN`/`CHANGE`/`RELEASE`), tách yêu
   cầu thành `R1..Rn`, dán vào mọi prompt, kiểm lại ở brief/plan/audit; mỗi prompt
   có `Skill: <id> (required|optional)`, `Skill: tự chọn` hoặc `Skill: không`.
-- **Review** là người duy nhất viết plan. Nó khảo sát codebase, ghi bằng chứng
-  `file:line`, trả **brief hướng** (~20 dòng) rồi dừng; `CONSULT` chỉ trả báo cáo,
-  không tạo plan. Leader duyệt brief (task lớn thì Reviewplan gác bằng `MODE:
-  DIRECTION`), sau đó Review viết plan **STANDARD** hoặc **STRICT** trong **phiên
-  PLAN mới**, nhận brief đã duyệt qua handoff, tự chạy cổng chất lượng rồi báo
-  Leader. Plan có `snapshot_id`, `plan_revision`, trạng thái từng bước.
-- **Reviewplan** có ba mode. `DIRECTION` (chỉ task lớn): gác brief hướng, kiểm
-  `file:line` có thật, hướng giải quyết từng `R`, lý do loại phương án khác, phạm
-  vi; trả `GO` / `STEER` / `CẦN ĐIỀU TRA`, **chỉ nêu vấn đề, không viết hướng
-  thay Review**. `PLAN`: kiểm chứng độc lập plan; **minor repair** (đường dẫn, tham
-  chiếu, lệnh, lỗi cục bộ có bằng chứng) được tự sửa trong file plan; **major
-  change** (hướng/AC/phạm vi/API/schema/dependency) phải trả về Review/Leader.
-  `AUDIT`: sau khi mọi cổng bắt buộc `PASS`, đối chiếu `git diff`/`git diff
-  --cached` với plan, soi phạm vi, secret, log, debug, test rỗng, chạy lại lệnh test
-  chính; trả `PASS` / `FAIL` / `BLOCKED`.
+- **Review** là người viết plan chính (trừ ngoại lệ co-write plan lớn ở trên). Nó
+  khảo sát codebase, ghi bằng chứng `file:line`, trả **brief hướng** (~20 dòng) rồi
+  dừng; `CONSULT` chỉ trả báo cáo, không tạo plan. Leader duyệt brief (task lớn thì
+  Reviewplan gác bằng `MODE: DIRECTION`), sau đó Review viết plan **STANDARD** hoặc
+  **STRICT** trong **phiên PLAN mới**, nhận brief đã duyệt qua handoff, tự chạy cổng
+  chất lượng rồi báo Leader; với plan lớn, Review nhận `GIAI ĐOẠN: PLAN PART` (chỉ
+  ghi part được giao) rồi `GIAI ĐOẠN: PLAN MERGE` (ghép part, freeze hash). Plan có
+  `snapshot_id`, `plan_revision`, trạng thái từng bước.
+- **Reviewplan** có các mode `COWRITE`, `DIRECTION`, `PLAN`, `GATE`, `PREP`, `AUDIT`.
+  `COWRITE` (chỉ plan lớn): viết đúng part được Leader giao song song với Review,
+  không sửa `plan.md`/part người khác, không ra verdict. `DIRECTION` (chỉ task lớn):
+  gác brief hướng, kiểm `file:line` có thật, hướng giải quyết từng `R`, lý do loại
+  phương án khác, phạm vi; trả `GO` / `STEER` / `CẦN ĐIỀU TRA`, **chỉ nêu vấn đề,
+  không viết hướng thay Review**. `PLAN`/`GATE`: kiểm chứng độc lập plan (sau co-write
+  phải đọc cả `parts/*.md` + `plan.md`, tự kiểm cả phần chính nó viết, không miễn
+  trừ); **minor repair** tùy policy repo, **major change** (hướng/AC/phạm vi/API/
+  schema/dependency) phải trả về Review/Leader. `AUDIT`: sau khi mọi cổng bắt buộc
+  `PASS`, đối chiếu `git diff`/`git diff --cached` với plan, soi phạm vi, secret,
+  log, debug, test rỗng, chạy lại lệnh test chính; trả `PASS` / `FAIL` / `BLOCKED`.
 - **Coder** chỉ đọc đúng file plan được giao, làm đúng thứ tự, chạy lệnh kiểm tra
   từng bước. Plan sai thì dừng, báo `file:dòng`, không tự chế. `CHANGE` triển khai;
   `RELEASE` chỉ commit/push/dọn plan theo đúng phạm vi đã duyệt.
@@ -174,8 +191,8 @@ Leader OpenCode cùng lúc nếu cả hai dùng `group/leader`.
 | Agent | File | Mode | Model | Quyền |
 |---|---|---|---|---|
 | Leader | `~/.config/opencode/agents/leader.md` | `primary` | `magpie/group/leader#max` | `question` + 6 subagent + MCP đọc; **deny** read/glob/grep/edit/shell/webfetch/websearch/skill/execute |
-| Review | `~/.config/opencode/agents/review.md` | `subagent` | `magpie/group/review` | Shell allowlist chỉ đọc; **chỉ ghi** `.opencode/plans/**`; deny chrome |
-| Reviewplan | `~/.config/opencode/agents/reviewplan.md` | `subagent` | `magpie/group/reviewplan` | Shell deny-list lệnh phá huỷ; **chỉ ghi** `.opencode/plans/**` |
+| Review | `~/.config/opencode/agents/review.md` | `subagent` | `magpie/group/review` | Shell deny-list lệnh phá huỷ; **chỉ ghi** `.opencode/plans/**` + artifact Spec Kit; web/MCP + browser read-only + Code Mode đọc |
+| Reviewplan | `~/.config/opencode/agents/reviewplan.md` | `subagent` | `magpie/group/reviewplan` | Shell deny-list lệnh phá huỷ; **chỉ ghi** `.opencode/plans/**` + artifact Spec Kit; web/MCP + browser read-only + Code Mode đọc |
 | Coder | `~/.config/opencode/agents/coder.md` | `subagent` | `magpie/group/coder` | Sửa source theo plan; deny sửa plan/force-push; không gọi subagent, không hỏi |
 | Tester | `~/.config/opencode/agents/tester.md` | `subagent` | `magpie/group/tester` | Chỉ ghi test ownership `tester1`; deny chrome; không sửa source |
 | Tester 2 | `~/.config/opencode/agents/tester2.md` | `subagent` | `magpie/group/tester-2` | Chỉ ghi test ownership `tester2`; deny chrome; không sửa source |

@@ -136,19 +136,21 @@ def profile_name(source: Path) -> str | None:
     return None
 
 
-def require_rules(role: str, rules: list[dict], problems: list[str], leader_execute: str = "deny") -> None:
+def require_rules(role: str, rules: list[dict], problems: list[str], leader_overrides: dict | None = None) -> None:
+    leader_overrides = leader_overrides or {}
+    leader_effect = lambda action: leader_overrides.get(action, "deny")
     required = {
         "leader": [
             ("subagent", "*", "deny"),
-            ("read", "*", "deny"),
-            ("glob", "*", "deny"),
-            ("grep", "*", "deny"),
+            ("read", "*", leader_effect("read")),
+            ("glob", "*", leader_effect("glob")),
+            ("grep", "*", leader_effect("grep")),
             ("edit", "*", "deny"),
             ("shell", "*", "deny"),
-            ("webfetch", "*", "deny"),
-            ("websearch", "*", "deny"),
-            ("skill", "*", "deny"),
-            ("execute", "*", leader_execute),
+            ("webfetch", "*", leader_effect("webfetch")),
+            ("websearch", "*", leader_effect("websearch")),
+            ("skill", "*", leader_effect("skill")),
+            ("execute", "*", leader_effect("execute")),
         ],
         "review": [
             ("subagent", "*", "deny"),
@@ -156,7 +158,10 @@ def require_rules(role: str, rules: list[dict], problems: list[str], leader_exec
             ("edit", "*", "deny"),
             ("shell", "rm *", "deny"),
             ("shell", "bash -c*", "deny"),
-            ("chrome-devtools_*", "*", "deny"),
+            ("webfetch", "*", "allow"),
+            ("websearch", "*", "allow"),
+            ("chrome-devtools_*", "*", "allow"),
+            ("cloudflare-docs_*", "*", "allow"),
         ],
         "reviewplan": [
             ("subagent", "*", "deny"),
@@ -165,6 +170,9 @@ def require_rules(role: str, rules: list[dict], problems: list[str], leader_exec
             ("shell", "git push*", "deny"),
             ("shell", "git commit*", "deny"),
             ("shell", "rm *", "deny"),
+            ("webfetch", "*", "allow"),
+            ("websearch", "*", "allow"),
+            ("cloudflare-docs_*", "*", "allow"),
             ("chrome-devtools_*", "*", "allow"),
         ],
         "coder": [
@@ -295,12 +303,12 @@ def validate(source: Path, contract_path: Path) -> list[str]:
             if rule["effect"] not in EFFECTS:
                 problems.append(f"{role}: permission {index} bad effect {rule['effect']!r}")
 
-        # Profile dự án được khai báo trong contract.profiles.<tên>.leader.execute;
-        # nguồn toàn máy luôn phải deny execute.
-        leader_execute = "deny"
+        # Profile dự án được khai báo trong contract.profiles.<tên>.leader;
+        # nguồn toàn máy luôn giữ mặc định deny (leader không đọc/gọi execute).
+        leader_overrides = {}
         if role == "leader" and profile:
-            leader_execute = contract.get("profiles", {}).get(profile, {}).get("leader", {}).get("execute", "deny")
-        require_rules(role, rules, problems, leader_execute)
+            leader_overrides = contract.get("profiles", {}).get(profile, {}).get("leader", {})
+        require_rules(role, rules, problems, leader_overrides)
         require_skill_exclusions(role, rules, problems)
         require_text(role, body, problems)
         require_no_text(role, body, problems)

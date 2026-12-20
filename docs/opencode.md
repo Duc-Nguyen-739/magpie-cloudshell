@@ -113,9 +113,9 @@ Mỗi file có frontmatter chọn model:
 
 | File | Vai trò | Model |
 |---|---|---|
-| `leader.md` | primary; chốt task mode, điều phối, quyết định qua cổng. Không sửa gì; shell read-only (allowlist) | `magpie/group/leader#max` |
-| `review.md` | khảo sát, brief hướng hoặc báo cáo CONSULT; viết plan STANDARD/STRICT khi được giao; chỉ ghi trong `.opencode/plans/` | `magpie/group/review` |
-| `reviewplan.md` | gác hướng (`DIRECTION`), kiểm chứng/sửa minor repair, audit cuối; chỉ ghi trong `.opencode/plans/` | `magpie/group/reviewplan` |
+| `leader.md` | primary; chốt task mode, điều phối, quyết định qua cổng. Không sửa gì; shell read-only (allowlist). Plan lớn: chia part rời cho review + reviewplan co-write rồi giao review merge và reviewplan kiểm lại | `magpie/group/leader#max` |
+| `review.md` | khảo sát, brief hướng hoặc báo cáo CONSULT; viết plan STANDARD/STRICT hoặc part (`GIAI ĐOẠN: PLAN PART`), merge part (`GIAI ĐOẠN: PLAN MERGE`); chỉ ghi trong `.opencode/plans/` | `magpie/group/review` |
+| `reviewplan.md` | gác hướng (`DIRECTION`), đồng viết part plan lớn (`MODE: COWRITE`), kiểm chứng plan merge (`GATE`/`PLAN`), audit cuối; chỉ ghi trong `.opencode/plans/` | `magpie/group/reviewplan` |
 | `coder.md` | triển khai/sửa code theo plan; không tự lên plan, không tự duyệt | `magpie/group/coder` |
 | `tester.md` | coverage `functional`: AC tự động + regression chính; không sửa source, không browser | `magpie/group/tester` |
 | `tester2.md` | coverage `adversarial`: biên, lỗi đầu vào, quyền, idempotency, chất lượng assertion | `magpie/group/tester-2` |
@@ -137,14 +137,21 @@ các subagent đặt `permissions: subagent resource:"*" effect: deny` — khôn
 agent khác. Leader còn bị deny `read`, `glob`, `grep`, `edit`, `shell`, `webfetch`,
 `websearch`, `skill`, `execute`; chỉ giữ `question`, sáu subagent và MCP đọc.
 
-Đó là bộ toàn máy. Profile theo project (`config/profiles/<tên>/agents/`) có thể nới `execute`
-cho leader/coder để gọi `tools.jev.decide`, và leader profile có thêm `openchamber_secret`;
-ngoại lệ khai báo ở `config/agent-contract.json` (`profiles.<tên>.leader.execute`).
+Đó là bộ toàn máy. Profile theo project (`config/profiles/<tên>/agents/`) nới quyền
+theo từng repo (leader trips2 được `read`/`glob`/`grep`/`webfetch`/`websearch`/`skill`/
+`execute`; leader handling/trips2 có `execute` cho `tools.jev.decide`; các ngoại lệ khai
+báo ở `config/agent-contract.json` mục `profiles.<tên>.leader`). Ba profile đang dùng:
+`spx-exception-handling`, `gas-project-spx-trips`, `gas-project-spx-trips2`; repo khác
+không dùng 7 agent thì tắt trong `opencode.json` của repo đó.
 
-Review có shell allowlist chỉ đọc; Reviewplan/Coder/tester có deny-list best-effort cho
-lệnh phá huỷ. Tester chỉ được ghi file test thuộc ownership `testerN`; `tester`/
-`tester2` bị deny `chrome-devtools`, `tester3` giữ quyền lái browser. Đây là giới hạn
-best-effort, **không phải sandbox**: shell vẫn chạy bằng quyền user host.
+Review/Reviewplan (mọi profile + bộ toàn máy) là kênh thông tin của Leader: shell
+deny-list best-effort cho lệnh phá huỷ, được `webfetch`/`websearch`, MCP
+`magpie-web-search`/`magpie-sessions`/`cloudflare-docs`, `chrome-devtools` **read-only**
+(một browser tại một thời điểm, nhường `tester3`), `execute` cho tool đọc; chỉ ghi
+`.opencode/plans/**` + artifact Spec Kit được phép, không sửa source/test. Tester chỉ
+được ghi file test thuộc ownership `testerN`; `tester`/`tester2` bị deny
+`chrome-devtools`, `tester3` giữ quyền lái browser. Đây là giới hạn best-effort,
+**không phải sandbox**: shell vẫn chạy bằng quyền user host.
 
 Mỗi agent có mục `## Skill`: Leader gửi `Skill: <id> (required|optional)` (hoặc
 `Skill: tự chọn`, `Skill: không`) trong prompt, agent tự gọi tool `skill` trước khi

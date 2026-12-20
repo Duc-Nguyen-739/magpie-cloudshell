@@ -92,13 +92,18 @@ class PolicyTests(unittest.TestCase):
         rules = rules_for("review")
         self.assertEqual(validator.decide(rules, "edit", "src/app.ts"), "deny")
         self.assertEqual(validator.decide(rules, "edit", ".opencode/plans/x/plan.md"), "allow")
-        self.assertEqual(validator.decide(rules, "chrome-devtools_navigate_page", "*"), "deny")
-        self.assertNotEqual(validator.decide(rules, "chrome_devtools_navigate_page", "*"), "deny")
+        # Review được phép thu thập bằng chứng: browser read-only, web và docs.
+        self.assertEqual(validator.decide(rules, "chrome-devtools_navigate_page", "*"), "allow")
+        self.assertEqual(validator.decide(rules, "webfetch", "*"), "allow")
+        self.assertEqual(validator.decide(rules, "websearch", "*"), "allow")
+        self.assertEqual(validator.decide(rules, "cloudflare-docs_search", "*"), "allow")
 
     def test_reviewplan_browser_scope(self):
         rules = rules_for("reviewplan")
         self.assertEqual(validator.decide(rules, "chrome-devtools_navigate_page", "*"), "allow")
-        self.assertNotEqual(validator.decide(rules, "chrome_devtools_navigate_page", "*"), "deny")
+        self.assertEqual(validator.decide(rules, "webfetch", "*"), "allow")
+        self.assertEqual(validator.decide(rules, "websearch", "*"), "allow")
+        self.assertEqual(validator.decide(rules, "cloudflare-docs_search", "*"), "allow")
 
     def test_tester_edit_scope(self):
         rules = rules_for("tester")

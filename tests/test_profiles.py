@@ -60,17 +60,27 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_check_agents_passes_on_profile_source(self) -> None:
-        result = subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "scripts" / "check-agents.py"),
-                "--source",
-                str(PROFILES / "spx-exception-handling" / "agents"),
-            ],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name in ("spx-exception-handling", "gas-project-spx-trips", "gas-project-spx-trips2"):
+            with self.subTest(profile=name):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts" / "check-agents.py"),
+                        "--source",
+                        str(PROFILES / name / "agents"),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_all_target_profiles_have_seven_agents(self) -> None:
+        for name in ("spx-exception-handling", "gas-project-spx-trips", "gas-project-spx-trips2"):
+            with self.subTest(profile=name):
+                agents = PROFILES / name / "agents"
+                self.assertTrue(agents.is_dir(), f"missing config/profiles/{name}/agents")
+                names = sorted(p.stem for p in agents.glob("*.md"))
+                self.assertEqual(names, sorted(ROLES))
 
 
 if __name__ == "__main__":

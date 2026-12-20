@@ -42,6 +42,22 @@
       "leader": {
         "execute": "allow"
       }
+    },
+    "gas-project-spx-trips": {
+      "leader": {
+        "execute": "deny"
+      }
+    },
+    "gas-project-spx-trips2": {
+      "leader": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "skill": "allow",
+        "execute": "allow"
+      }
     }
   },
   "task_modes": ["CONSULT", "PLAN", "CHANGE", "RELEASE"],
