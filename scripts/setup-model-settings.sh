@@ -189,6 +189,22 @@ for extra in "${FREEPI_EXTRA_MODELS[@]}"; do
   done
 done
 
+# --------------------------------------------------------------- Sybil
+# Hai model DeepSeek V4.1 Flash của provider sybil; preview miễn phí đến 1/1/2027.
+SYBIL_MODELS=(
+  "sybil/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+  "sybil/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+)
+for m in "${SYBIL_MODELS[@]}"; do
+  set_price "$m" 0,0,0,0
+  if has_model "$m"; then
+    run magpie model spec "$m" --context 262144 --output 32768 \
+        --vision off --reasoning low,medium,high >/dev/null 2>&1 \
+      && ok "$m: input 262144 · output 32768 · vision off · efforts low,medium,high" \
+      || warn "$m: không đặt được context/output/efforts"
+  fi
+done
+
 # --------------------------------------------------------------- OpenCode Zen Free
 # Model duy nhất provider này expose. Catalog báo context 258.624 nhưng
 # DeepSeek V4.1 Flash Free có context thật 1.048.576, output 32.768.

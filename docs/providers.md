@@ -32,6 +32,7 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `antigravity` | Antigravity | OAuth (plugin) | tài khoản Google | record còn, **không hiện** (thiếu plugin) |
 | `copilot` | Copilot | OAuth GitHub | tài khoản GitHub Copilot | **tắt** |
 | `opencode-zen-free` | OpenCode Zen Free | plugin (key công khai) | không | **bật** — free tier hoạt động lại 2026-11-25 |
+| `sybil` | Sybil | API key (plugin `providers/sybil`) | key từ sybil.com/keys | `magpie provider test sybil deepseek-ai/DeepSeek-V4.1-Flash-1214` — xem [`sybil-provider.md`](sybil-provider.md) |
 
 ### `aihubmix` (AiHubMix) — bẫy "xanh giả"
 

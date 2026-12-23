@@ -138,4 +138,7 @@ fi
 # repo tại providers/; key không nằm trong repo, người dùng tự dán sau.
 bash "$REPO_DIR/scripts/setup-pi-providers.sh" || rc=1
 
+# Provider Sybil (API key, sybil.com). Plugin nằm trong providers/sybil/.
+bash "$REPO_DIR/scripts/setup-sybil-provider.sh" || rc=1
+
 exit "$rc"

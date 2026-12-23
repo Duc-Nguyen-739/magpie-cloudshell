@@ -14,6 +14,7 @@
 #   bash scripts/login.sh freepi7      FreePi7 — tài khoản FreePi thứ bảy (plugin private, nền hybrid)
 #   bash scripts/login.sh qoder        Qoder
 #   bash scripts/login.sh zcode        ZCode
+#   bash scripts/login.sh sybil        Sybil (dán API key từ sybil.com/keys)
 #   bash scripts/login.sh keys         dán API key (OpenCode Zen, Kilo)
 #
 #   thêm --no-finish để không tự chạy finish.sh sau khi đăng nhập
@@ -63,7 +64,7 @@ status() {
   say "Plugin:"
   magpie plugin list 2>/dev/null | sed 's/^/  /'
   say ""
-  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|keys"
+  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|keys"
 }
 
 # Server callback của AutoClaw chỉ nghe 127.0.0.1, nên trình duyệt phải ở cùng máy.
@@ -185,6 +186,13 @@ case "$1" in
     finish_after
     ;;
 
+  sybil)
+    say "Sybil — dán API key tạo tại https://sybil.com/keys"
+    say "  (hoặc web UI: openmagpie → Settings → Providers → Add provider → From plugins → Sybil)"
+    magpie plugin login sybil || exit $?
+    finish_after
+    ;;
+
   keys)
     say "API key (không cần trình duyệt). Enter để bỏ qua cái nào không có."
     say ""
@@ -208,6 +216,6 @@ case "$1" in
     ;;
 
   *)
-    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, keys, status)"
+    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, keys, status)"
     ;;
 esac

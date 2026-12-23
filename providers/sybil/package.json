@@ -1,0 +1,43 @@
+{
+  "name": "magpie-sybil-auth",
+  "version": "0.1.0",
+  "description": "Provider Sybil cho magpie — API OpenAI-compatible tại api.hub.sybil.com/v1, xác thực bằng API key tạo tại sybil.com/keys, model deepseek-ai/DeepSeek-V4.1-Flash-1214 (miễn phí).",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "sybil",
+    "api-key",
+    "provider",
+    "vietnamese"
+  ],
+  "license": "Apache-2.0",
+  "author": "Duc-Nguyen-739",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Duc-Nguyen-739/magpie-cloudshell.git",
+    "directory": "providers/sybil"
+  },
+  "homepage": "https://github.com/Duc-Nguyen-739/magpie-cloudshell#readme",
+  "bugs": {
+    "url": "https://github.com/Duc-Nguyen-739/magpie-cloudshell/issues"
+  },
+  "magpie": {
+    "name": "Sybil",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlN5YmlsIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzMTJlODEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjN2MzYWVkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2YjZkNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIzMCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik02NCAyOCBDMzggMjggMjIgNDggMTYgNjQgQzIyIDgwIDM4IDEwMCA2NCAxMDAgQzkwIDEwMCAxMDYgODAgMTEyIDY0IEMxMDYgNDggOTAgMjggNjQgMjggWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIxNyIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMzMTJlODEiLz4KPC9zdmc+Cg==",
+    "summary": {
+      "vi": "Provider Sybil — API OpenAI-compatible (api.hub.sybil.com/v1), API key từ sybil.com/keys, model deepseek-ai/DeepSeek-V4.1-Flash-1214 miễn phí."
+    },
+    "maxConcurrency": 4
+  }
+}
