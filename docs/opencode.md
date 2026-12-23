@@ -39,9 +39,10 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
 - `apiKey: "magpie"` là chuỗi giả — gateway local không kiểm tra key. Đừng đổi thành key thật.
 - Trên máy này (OpenCode V2) khối `providers.magpie` **không có `models`**: OpenCode
   tự hỏi gateway `GET /v1/models` rồi dựng danh sách, nên nó luôn khớp cái magpie đang
-  phục vụ — hiện **8 `group/*` + các model lẻ** (`freepi/…` … `freepi7/…`,
-  `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ (hoặc file do
-  OpenChamber sinh) có thể kèm map `models` tĩnh; cả hai cách đều chạy, chỉ đừng sửa tay.
+  phục vụ — hiện **9 `group/*`** (gồm `group/compress`) + các model lẻ
+  (`freepi/…` … `freepi7/…`, `nvidia/…`, `opencode-zen-free/…`). Bản OpenCode cũ
+  (hoặc file do OpenChamber sinh) có thể kèm map `models` tĩnh; cả hai cách đều chạy,
+  chỉ đừng sửa tay.
 - Mỗi group có `variants` đúng bằng levels của group: `max` với `leader`,
   `low`/`high`/`max` với phần lớn group còn lại; gọi
   `magpie/group/leader#max` là chọn mức đó.
@@ -52,28 +53,42 @@ Khi bạn chạy `magpie opencode group/leader`, magpie sửa
 OpenCode V2 tự nạp lại cấu hình khi file đổi; agent đang chạy vẫn giữ model của phiên
 hiện tại — mở phiên mới.
 
-## Nén hội thoại dùng group/free
+## Nén hội thoại dùng group/compress
 
-OpenCode V2 tự viết summary khi nén hội thoại. Đặt model viết summary trong
-`~/.config/opencode/opencode.jsonc`:
+OpenCode V2 tự viết summary khi nén hội thoại. Cấu hình trong
+`~/.config/opencode/opencode.jsonc` (máy tham chiếu):
 
 ```jsonc
 "agents": {
-  "compaction": { "model": "magpie/group/free" }
+  "compaction": { "model": "magpie/group/compress" }
+},
+"compaction": {
+  "auto": true,
+  "background": true,
+  "buffer": "25%",
+  "keep": { "tokens": 30000 }
 }
 ```
 
-`scripts/setup-agents.sh` (chạy trong `bootstrap.sh` và `finish.sh`) tự thêm khoá này
-khi máy có `group/free`; chưa có thì để OpenCode tự chọn (model của session). Script
-chỉ thêm khi thiếu — nếu bạn đã đặt model khác, nó giữ nguyên và cảnh báo.
+`scripts/setup-agents.sh` (chạy trong `bootstrap.sh` và `finish.sh`) gọi
+`scripts/set-opencode-compaction.py` để thêm các khoá trên khi thiếu: model ưu tiên
+`magpie/group/compress`, lùi `magpie/group/free` khi máy chưa có compress; chưa có cả
+hai thì để OpenCode tự chọn (model của session). Script **chỉ thêm khi thiếu** — nếu
+bạn đã đặt model/khoá khác, nó giữ nguyên và cảnh báo (`different:…`).
 
-- `group/free` là free-tier: request nén dài có thể chậm hoặc rate-limit; nếu fail,
-  OpenCode chỉ fallback về model session khi **không resolve được** model, không phải
-  khi request lỗi. Theo dõi lượt nén đầu tiên.
-- Ngưỡng nén do `compaction.buffer` (mặc định 15% context) quyết định, không phải
-  `context=200k` của group.
-- Kiểm tra: `opencode api get /api/agent/compaction` → model `group/free`.
-- Revert: xoá `agents.compaction` hoặc đặt `"model"` về model của group chính.
+- `group/compress` do `scripts/setup-groups.sh` tạo khi thiếu: `routing=rotate`,
+  `levels=none`, không classifier/effort; mỗi lượt nén là một request độc lập, chọn
+  model còn sống. Sửa ladder bằng `magpie group set compress models=…` (script không
+  reset ladder đã sửa, trừ `--force`).
+- `compaction.background: true` cho phép OpenCode nén ở nền; `compaction.buffer: "25%"`
+  là ngưỡng kích hoạt nén (mặc định 15% context) — không phải `context` của group.
+- `compaction.keep.tokens: 30000` giữ lại 30k token gần nhất khi nén.
+- Nếu lượt nén lỗi (model free chậm/rate-limit), OpenCode chỉ fallback về model session
+  khi **không resolve được** model, không phải khi request lỗi. Theo dõi lượt nén đầu.
+- Kiểm tra: `magpie group compress`; `opencode api get /api/agent/compaction` → model
+  `group/compress`; `bash scripts/doctor.sh` kiểm tra đủ `buffer`/`keep`/`background`.
+- Revert: xoá `agents.compaction` hoặc đặt `"model"` về model của group chính; xoá
+  `compaction.buffer`/`compaction.keep` nếu muốn về mặc định OpenCode.
 
 ## Provider khác trong cùng file
 
@@ -84,7 +99,8 @@ chặn hầu hết các entry đó. Đây là relay/key riêng, repo không kèm
 
 ## Plugin và instructions toàn cục
 
-- `opencode.jsonc` không có khoá `plugins` và `compaction.auto` là `true`. Các plugin
+- `opencode.jsonc` không có khoá `plugins`; `compaction.auto`, `compaction.background`
+  là `true`, `compaction.buffer` `"25%"`, `compaction.keep.tokens` `30000`. Các plugin
   một file trong `~/.config/opencode/plugins/` (`sanitize-inline-data.js`,
   `jev-builtin.js`) tự nạp, không cần khai báo.
   `leader-gate.js` không nằm ở đây: nó đi kèm repo dự án

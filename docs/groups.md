@@ -1,4 +1,4 @@
-# Routing group — tám group mẫu + group/free
+# Routing group — chín group mẫu + group/free
 
 Group là nhiều model mà agent chọn như **một**. OpenCode và OpenChamber trỏ vào
 `group/leader`; gateway quyết định model nào trả lời từng lượt, và tự chuyển model kế
@@ -9,11 +9,12 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 
 ## Định nghĩa
 
-Tám group mẫu. Tất cả dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`, **không group nào có rule**. Levels hiện tại trên máy
-tham chiếu: `main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và
-ba tester `low,high,max`. `group/free` là group cho **tác vụ phụ** của
-OpenCode/OpenChamber (title, tóm tắt, docs).
+Chín group mẫu: tám group vai dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; `group/compress` dùng `routing=rotate`, `levels=none`,
+không classifier; **không group nào có rule**. Levels hiện tại trên máy tham chiếu:
+`main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và ba tester
+`low,high,max`. `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber
+(title, tóm tắt, docs), người dùng tự quản ladder.
 
 ### `group/main` — chat thường ngày (ví dụ)
 
@@ -124,12 +125,30 @@ magpie group add "Tester 3" \
 magpie group set tester-3 levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
 ```
 
+### `group/compress` — nén hội thoại của OpenCode V2
+
+`scripts/setup-groups.sh` tạo group này khi thiếu (giữ nguyên ladder nếu đã có, trừ
+`--force`). OpenCode trỏ `agents.compaction.model` vào `magpie/group/compress`. Group
+dùng `routing=rotate`, `levels=none`, không classifier/effort: mỗi lượt nén là một
+request độc lập, chọn model nhanh/nhàn còn sống. Trên máy tham chiếu hiện tại:
+
+```sh
+magpie group add "compress" \
+  models=workbuddy-ai/deepseek-v4.1-flash,autoclaw/zai_glm-5.3-flash,opencode-zen-free/deepseek-v4.1-flash-free,tokenharbor/deepseek-v4.1-flash:free,freepi8/deepseek-v4.1-flash \
+  routing=rotate
+magpie group set compress levels=none
+```
+
+Cấu hình nén (`compaction.auto/background`, `buffer: "25%"`, `keep.tokens: 30000`) do
+`scripts/setup-agents.sh` + `scripts/set-opencode-compaction.py` đặt khi thiếu — xem
+[`opencode.md`](opencode.md).
+
 ### `group/free` — group cho tác vụ phụ
 
-Cũng do **người dùng tự tạo**. Thường dùng `routing=rotate`, `stays=off`. OpenCode và
-OpenChamber trỏ **small model** (title, tóm tắt, docs) vào `magpie/group/free`. Trên
-máy tham chiếu hiện tại: `nvidia/...super-vl...` →
-`nvidia/...lightning...` → `kiro/claude-haiku-4.5` → `openrouter/openrouter/free`.
+Do **người dùng tự tạo** (không có trong `setup-groups.sh`). Thường dùng
+`routing=rotate`, `stays=auto`. OpenCode và OpenChamber trỏ **small model** (title, tóm
+tắt, docs) vào `magpie/group/free`. Trên máy tham chiếu hiện tại:
+`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5`.
 
 ### Provider đang tắt
 
@@ -194,7 +213,8 @@ hiện ra cho agent chọn.
 
 **Không rule.** Ảnh và nén hội thoại đã có đường riêng: ảnh do agent gửi thẳng model đọc
 được ảnh, còn nén hội thoại do OpenCode tự làm (`agents.compaction.model` trỏ
-`group/free`) chứ không dựa vào rule `compact` của gateway.
+`group/compress`, `compaction.buffer: "25%"`, `keep.tokens: 30000`) chứ không dựa vào
+rule `compact` của gateway.
 
 ## Sửa group
 
@@ -219,8 +239,8 @@ magpie group rm coder                     # xoá group
 Lưu ý: `magpie group add <tên đã dùng>` **thay** group đó. `scripts/setup-groups.sh`
 chỉ thay khi có `--force`; `finish.sh` và `bootstrap.sh` gọi **không** `--force` để
 không reset ladder người dùng đã sửa. Ngoại lệ: `review`/`reviewplan` chỉ được tạo
-khi thiếu, `--force` cũng không reset. Reset một group bằng `magpie group rm <id>`
-rồi chạy lại script.
+khi thiếu, `--force` cũng không reset; `group/compress` giữ ladder nếu đã có (chỉ thay
+khi `--force`). Reset một group bằng `magpie group rm <id>` rồi chạy lại script.
 
 ## Kiểm tra
 

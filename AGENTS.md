@@ -12,9 +12,12 @@ Người dùng tự đăng nhập provider và tự thêm model vào group.
 Repo chỉ đồng bộ **settings**: agent prompt, OpenCode
 config, script cài đặt. Các model/group đã có trong repo chỉ là tham chiếu, không phải
 yêu cầu cài đặt. Ngoại lệ: 7 provider **Pi - Leader … Pi - Tester 3** (FreePi Inference
-API, xác thực API key) được đóng gói trong `providers/` và cài bởi
-`scripts/setup-pi-providers.sh` (gọi từ `scripts/plugins.sh`); repo không chứa API key,
-người dùng tự dán key trong web UI sau khi cài. Chi tiết: `docs/pi-providers.md`.
+API, xác thực API key) và provider **Sybil** (`sybil`, API key, hai model
+`deepseek-ai/DeepSeek-V4.1-Flash-1214` và `deepseek-ai/DeepSeek-V4.1-Flash-1017`)
+được đóng gói trong `providers/` và cài bởi
+`scripts/setup-pi-providers.sh` / `scripts/setup-sybil-provider.sh` (gọi từ
+`scripts/plugins.sh`); repo không chứa API key, người dùng tự dán key trong web UI sau
+khi cài. Chi tiết: `docs/pi-providers.md`, `docs/sybil-provider.md`.
 
 ## Nguồn chính thức — khi cần tra thêm
 
@@ -41,6 +44,12 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `https://inference.freepi.ai/v1` với API key; provider id lần lượt `freepi8`,
   `pi-reviewer`, `pi-reviewer-plan`, `pi-coder`, `pi-tester`, `pi-tester2`, `pi-tester3`.
   `scripts/plugins.sh` gọi `scripts/setup-pi-providers.sh`; key không nằm trong repo.
+- **Provider Sybil** (`sybil`): plugin trong `providers/sybil/`, API OpenAI-compatible
+  `https://api.hub.sybil.com/v1` với API key tạo tại sybil.com/keys, hai model
+  `deepseek-ai/DeepSeek-V4.1-Flash-1214` và `deepseek-ai/DeepSeek-V4.1-Flash-1017`
+  (miễn phí đến 1/1/2027). `scripts/plugins.sh`
+  gọi `scripts/setup-sybil-provider.sh`; key không nằm trong repo. Chi tiết:
+  `docs/sybil-provider.md`.
 - **Jev 1.13**: plugin `jev-builtin` + skill `jev-judge` + section Jev trong global
   `AGENTS.md`. Tool `jev.decide` dùng `opencode/jev-1.13-free` (không key riêng); hook
   staging/main/screen chạy cho mọi git repo. Main chỉ bị chặn ở repo
@@ -112,36 +121,43 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `group/leader` (OpenChamber + OpenCode: quyết định + điều phối), `group/review`
   (khảo sát + brief hướng + viết plan), `group/reviewplan` (gác hướng + kiểm chứng/
   sửa plan + audit cuối), `group/coder`, `group/tester`, `group/tester-2`,
-  `group/tester-3`. `setup-groups.sh` chỉ tạo group còn thiếu; `finish.sh` và
-  `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người dùng đã sửa.
-  Muốn reset: `magpie group rm <id>` rồi chạy lại script.
+  `group/tester-3`, `group/compress` (nén hội thoại OpenCode V2: `routing=rotate`,
+  `levels=none`, không classifier). `setup-groups.sh` chỉ tạo group còn thiếu;
+  `finish.sh` và `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người
+  dùng đã sửa. Muốn reset: `magpie group rm <id>` rồi chạy lại script.
 - `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
   docs), người dùng tự quản; trên máy này:
-  `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` →
-  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` →
-  `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free`.
-- Ladder dưới đây là **trạng thái máy tham chiếu ngày 2026-12-12**; model trong group
+  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5`.
+- Ladder dưới đây là **trạng thái máy tham chiếu ngày 2026-12-23**; model trong group
   do người dùng tự chọn, repo không đồng bộ ladder. OpenCode và OpenChamber đều trỏ
   `group/leader`; `group/main` vẫn bật nhưng không agent nào dùng mặc định.
 - `group/main` (`stays=session`): `freepi/deepseek-v4.1-flash` →
-  `autoclaw/zai_glm-5.3-flash` (hai bậc `agy-cli` và `glm-5.3-flash` đang thiếu/không
-  expose).
+  `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash`.
 - `group/leader` (`stays=turn`, levels `max`): `workbuddy-ai/minimax-m4:max` →
   `workbuddy-ai/deepseek-v4.1-flash:max`.
-- `group/review` (`stays=turn`, levels `low,high,max`): `workbuddy-ai/deepseek-v4.1-flash`
-  → `freepi4/deepseek-v4.1-flash:max`.
+- `group/review` (`stays=turn`, levels `low,high,max`):
+  `freepi3/deepseek-v4.1-flash-1214` → `freepi7/deepseek-v4.1-flash-1214` →
+  `pi-reviewer/deepseek-v4.1-flash` → `freepi8/deepseek-v4.1-flash` →
+  `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash`.
 - `group/reviewplan` (`stays=turn`, levels `low,high,max`):
-  `freepi/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash`.
-- `group/coder` (`stays=turn`, levels `low,high,max`): `freepi3/deepseek-v4.1-flash:max`
-  → `workbuddy-ai/deepseek-v4.1-flash`.
-- `group/tester` (`stays=turn`, levels `low,high,max`): `freepi2/deepseek-v4.1-flash:high`
-  → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free`.
+  `freepi2/deepseek-v4.1-flash-1214` → `pi-reviewer-plan/deepseek-v4.1-flash` →
+  `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash`.
+- `group/coder` (`stays=turn`, levels `low,high,max`):
+  `freepi4/deepseek-v4.1-flash-1214` → `pi-coder/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash`.
+- `group/tester` (`stays=turn`, levels `low,high,max`):
+  `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash`.
 - `group/tester-2` (`stays=turn`, levels `low,high,max`):
-  `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` →
-  `tokenharbor/muse-ember-1.1:free`.
+  `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash`.
 - `group/tester-3` (`stays=turn`, levels `low,high,max`):
-  `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` →
-  `autoclaw/zai_glm-5.3-flash`.
+  `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash`.
+- `group/compress` (`routing=rotate`, `levels=none`, không classifier):
+  `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` →
+  `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free`
+  → `freepi8/deepseek-v4.1-flash`.
 - Các tài khoản FreePi chia cho các group để các lượt chạy song song không giành slot
   "one request at a time" của cùng tài khoản. Trên máy tham chiếu: `review` FreePi4,
   `reviewplan` FreePi, `coder` FreePi3, `tester` FreePi2, `tester-2` FreePi7,
@@ -153,12 +169,14 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   **không cài**. `aihubmix` chỉ còn 1 model `-free` đang expose và đã dùng được trong
   `group/tester`; model `-free` cũ trả câu từ chối khi tài khoản chưa nạp
   tiền — xem mục lỗi thường gặp.
-- OpenCode thấy **8 `group/*` + các model lẻ** của provider `magpie` (trong đó có
+- OpenCode thấy **9 `group/*` + các model lẻ** của provider `magpie` (trong đó có
   `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`): OpenCode V2 hỏi
   thẳng `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
   `opencode.jsonc`. `model: magpie/group/leader`, small model trỏ
   `magpie/group/free` (tác vụ phụ: title, tóm tắt, docs — người dùng tự quản ladder ở
-  đó), compaction model cũng trỏ `magpie/group/free` (nén hội thoại). OpenChamber đặt
+  đó), compaction model trỏ `magpie/group/compress` (nén hội thoại), kèm
+  `compaction.auto/background: true`, `buffer: "25%"`, `keep.tokens: 30000` do
+  `setup-agents.sh` + `set-opencode-compaction.py` đặt khi thiếu. OpenChamber đặt
   `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`,
   `smallModelOverride: magpie/group/free` trong `~/.config/openchamber/settings.json`;
   settings giao diện khác lấy từ `config/openchamber-settings.json`; agent `leader` +
@@ -373,11 +391,12 @@ bash scripts/finish.sh # từ repo
 Kiểm tra:
 
 ```sh
-magpie groups           # 8 group mẫu + group/free (người dùng tạo)
+magpie groups           # 9 group mẫu + group/free (người dùng tạo)
 magpie group main       # ladder hiện tại; model do người dùng chọn
 magpie group leader     # ladder hiện tại; OpenCode + OpenChamber dùng
 magpie group review     # classifier jev, levels high/max
 magpie group reviewplan # classifier jev, levels high/max
+magpie group compress   # nén hội thoại: rotate, levels none
 magpie opencode         # model: magpie/group/leader · small magpie/group/free
 magpie openchamber      # model: magpie/group/leader · small group/free · variant max
 ```

@@ -117,6 +117,17 @@ for pair in "FreePi2:freepi2" "FreePi3:freepi3" "FreePi4:freepi4" "FreePi5:freep
   fi
 done
 
+if [[ "$freepi_plugins" == *"Sybil"* || "$freepi_plugins" == *"magpie-sybil-auth"* ]]; then
+  ok "Sybil: plugin đã cài"
+  if printf '%s\n' "$freepi_providers" | awk -v id="sybil" '$2 == id { found = 1 } END { exit !found }'; then
+    ok "Sybil đã đăng nhập"
+  else
+    warn "Sybil chưa đăng nhập — web UI → Add provider → Sybil (hoặc magpie plugin login sybil)"
+  fi
+else
+  warn "chưa cài provider Sybil — chạy: bash scripts/setup-sybil-provider.sh"
+fi
+
 head_ "Model settings (giá, context/output)"
 prices="$(magpie model prices 2>/dev/null || true)"
 if printf '%s\n' "$prices" | grep -q 'deepseek-v4.1-flash'; then
@@ -142,7 +153,7 @@ signed="$(magpie accounts 2>/dev/null | grep -c '^●' || true)"
 
 head_ "Routing group"
 groups_now="$(magpie groups 2>/dev/null || true)"
-for g in main leader review reviewplan coder tester tester-2 tester-3; do
+for g in main leader review reviewplan coder tester tester-2 tester-3 compress; do
   if printf '%s\n' "$groups_now" | grep -q "group/$g"; then
     n="$(magpie group "$g" 2>/dev/null | awk '
       /^  models / {inm = 1; c = 1; next}
@@ -174,6 +185,48 @@ for a in leader review reviewplan coder tester tester2 tester3; do
   f="$HOME/.config/opencode/agents/$a.md"
   [ -f "$f" ] && ok "agent $a" || warn "thiếu $f (bash scripts/setup-opencode.sh)"
 done
+
+if [ -n "$OC_CFG" ] && command -v python3 >/dev/null 2>&1; then
+  oc_compaction="$(python3 - "$OC_CFG" <<'PY' 2>/dev/null
+import json, re, sys
+try:
+    text = open(sys.argv[1], encoding="utf-8").read()
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    text = re.sub(r",(\s*[}\]])", r"\1", text)
+    cfg = json.loads(text)
+except Exception:
+    print("không đọc được config")
+    raise SystemExit(0)
+agents = cfg.get("agents") or {}
+agent_comp = agents.get("compaction") or {}
+model = agent_comp.get("model") if isinstance(agent_comp, dict) else None
+if isinstance(model, dict):
+    model = model.get("model")
+comp = cfg.get("compaction") or {}
+if not isinstance(comp, dict):
+    comp = {}
+keep = comp.get("keep") or {}
+if not isinstance(keep, dict):
+    keep = {}
+issues = []
+if model != "magpie/group/compress":
+    issues.append(f"agents.compaction.model={model!r} (nên là 'magpie/group/compress')")
+if comp.get("auto") is not True:
+    issues.append(f"compaction.auto={comp.get('auto')!r} (nên true)")
+if comp.get("background") is not True:
+    issues.append(f"compaction.background={comp.get('background')!r} (nên true)")
+if comp.get("buffer") != "25%":
+    issues.append(f"compaction.buffer={comp.get('buffer')!r} (nên '25%')")
+if keep.get("tokens") != 30000:
+    issues.append(f"compaction.keep.tokens={keep.get('tokens')!r} (nên 30000)")
+print("ok" if not issues else "; ".join(issues))
+PY
+)"
+  case "$oc_compaction" in
+    ok) ok "OpenCode compaction: group/compress · buffer 25% · keep 30000 · background" ;;
+    *)  warn "OpenCode compaction lệch mẫu: $oc_compaction — chạy bash scripts/setup-agents.sh" ;;
+  esac
+fi
 
 if [ -f "$HOME/.config/opencode/plugins/sanitize-inline-data.js" ]; then
   ok "sanitize-inline-data plugin"

@@ -156,6 +156,14 @@ API key) nằm sẵn trong `providers/` của repo; `scripts/plugins.sh` tự g�
 dán key trong web UI (`openmagpie` → Settings → Providers → Add provider → From plugins).
 Chi tiết: [`docs/pi-providers.md`](docs/pi-providers.md).
 
+Provider **Sybil** (`sybil`) dùng API OpenAI-compatible của Sybil
+(`https://api.hub.sybil.com/v1`, API key tạo tại sybil.com/keys), model
+`deepseek-ai/DeepSeek-V4.1-Flash-1214` và `deepseek-ai/DeepSeek-V4.1-Flash-1017`
+(miễn phí trong preview). Plugin nằm trong
+`providers/sybil/`; `scripts/plugins.sh` gọi `scripts/setup-sybil-provider.sh` để cài.
+Sau khi cài, dán API key trong web UI → Add provider → From plugins → **Sybil**.
+Chi tiết: [`docs/sybil-provider.md`](docs/sybil-provider.md).
+
 `bootstrap.sh` chạy 9 bước, **chạy lại nhiều lần vẫn an toàn**:
 
 1. Cài magpie — bỏ qua nếu đã có (dùng `--from-source` để build từ repo chính chủ).
@@ -244,6 +252,7 @@ Nếu bạn đăng nhập **trong web UI** (cách dùng trên Cloud Shell), lầ
 | Pi - Tester | API key — FreePi Inference API, `providers/pi-tester` (`pi-tester`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
 | Pi - Tester 2 | API key — FreePi Inference API, `providers/pi-tester2` (`pi-tester2`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
 | Pi - Tester 3 | API key — FreePi Inference API, `providers/pi-tester3` (`pi-tester3`); dán key qua web UI | [`docs/pi-providers.md`](docs/pi-providers.md) |
+| Sybil | API key — `providers/sybil` (`sybil`), models `deepseek-ai/DeepSeek-V4.1-Flash-1214`, `deepseek-ai/DeepSeek-V4.1-Flash-1017`; dán key qua web UI | [`docs/sybil-provider.md`](docs/sybil-provider.md) |
 
 ## Group + agent (tự động sau khi đăng nhập)
 
@@ -259,23 +268,30 @@ trong group là **ví dụ**; repo không đồng bộ ladder từ máy tham chi
 không reset group đã có. Bạn tự chọn model bằng
 `magpie group set <id> models=…` / `models+=…` / `models-=…`:
 
-| Group | Dùng cho | Model hiện tại (2026-12-12) |
+| Group | Dùng cho | Model hiện tại (2026-12-23) |
 |---|---|---|
-| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` |
+| `main` | chat thường ngày, `stays=session` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` |
 | `leader` | OpenCode + OpenChamber: quyết định + điều phối, `stays=turn` | `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
-| `review` | khảo sát + brief hướng + viết plan | `workbuddy-ai/deepseek-v4.1-flash` → `freepi4/deepseek-v4.1-flash:max` |
-| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `coder` | viết code theo plan | `freepi3/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `tester` | chạy test, báo lỗi | `freepi2/deepseek-v4.1-flash:high` → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free` |
-| `tester-2` | tester độc lập | `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` → `tokenharbor/muse-ember-1.1:free` |
-| `tester-3` | tester thứ ba | `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` → `autoclaw/zai_glm-5.3-flash` |
-| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free` |
+| `review` | khảo sát + brief hướng + viết plan | `freepi3/deepseek-v4.1-flash-1214` → `freepi7/deepseek-v4.1-flash-1214` → `pi-reviewer/deepseek-v4.1-flash` → `freepi8/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `reviewplan` | gác hướng + kiểm chứng/sửa plan + audit cuối | `freepi2/deepseek-v4.1-flash-1214` → `pi-reviewer-plan/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `coder` | viết code theo plan | `freepi4/deepseek-v4.1-flash-1214` → `pi-coder/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester` | chạy test, báo lỗi | `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester-2` | tester độc lập | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester-3` | tester thứ ba | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `compress` | nén hội thoại OpenCode V2, `routing=rotate`, `levels=none` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` |
+| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` |
 
-Tám group mẫu dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; không group nào có rule. Levels hiện tại: `main`
-`low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder`/ba tester
-`low,high,max`. `group/free` do bạn tự tạo và tự quản ladder.
-Chi tiết: [`docs/groups.md`](docs/groups.md).
+Chín group mẫu: tám group vai dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; `group/compress` dùng `routing=rotate`, `levels=none`,
+không classifier; không group nào có rule. Levels hiện tại: `main` `low,high,max`;
+`leader` `max`; `review`/`reviewplan`/`coder`/ba tester `low,high,max`.
+`group/free` do bạn tự tạo và tự quản ladder.
+
+OpenCode V2 nén hội thoại bằng `agents.compaction.model = magpie/group/compress` kèm
+`compaction.auto/background: true`, `buffer: "25%"`, `keep.tokens: 30000`;
+`scripts/setup-agents.sh` + `scripts/set-opencode-compaction.py` đặt các khoá này khi
+thiếu (chỉ thêm, không ghi đè lựa chọn khác). Chi tiết:
+[`docs/opencode.md`](docs/opencode.md) và [`docs/groups.md`](docs/groups.md).
 
 Sau khi đăng nhập thêm provider, `finish.sh` chỉ áp lại giá/context/output và tạo group
 còn thiếu; muốn thêm model vào group đã có thì chạy
@@ -413,13 +429,14 @@ config/agent-contract.json  contract cho validator/test của 7 agent
 config/opencode/AGENTS.md   instructions toàn cục (ngôn ngữ, phong cách) cho OpenCode
 config/openchamber-settings.json  seed settings giao diện OpenChamber
 config/plugins/sanitize-inline-data.js  chặn data URI base64 bị cắt → FreePi image_unscreenable
-providers/                  7 plugin provider Pi - * (Inference API, API key; không chứa key)
+providers/                  8 plugin provider: 7 Pi - * + Sybil (API key; không chứa key)
 tests/                      regression offline cho profile + installer
 scripts/
   install.sh                magpie CLI từ installer chính thức (MAGPIE_CLI=1)
   install-from-source.sh    clone repo chính chủ + make cli (cần Go)
   plugins.sh                14 plugin provider (FreePi hybrid + clone/cập nhật FreePi2…7)
   setup-pi-providers.sh     cài 7 provider Pi - * (FreePi Inference API, API key) từ providers/
+  setup-sybil-provider.sh   cài provider Sybil (API key, sybil.com) từ providers/sybil/
   patch-free-pi.mjs         vá free-pi: client version lấy từ /client-version, không ghim
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)
@@ -438,8 +455,8 @@ scripts/
   agnes-link.sh             trang local để đăng nhập Agnes (dán API key)
   agnes-login.mjs           server của trang đó
   login.sh                  trạng thái + đăng nhập từng provider
-  setup-groups.sh           tám group mẫu: main, leader, review, reviewplan, coder, tester, tester-2, tester-3
-  setup-agents.sh           OpenCode + OpenChamber → group/leader; small model (title/tóm tắt/docs) → group/free
+  setup-groups.sh           chín group mẫu: main, leader, review, reviewplan, coder, tester, tester-2, tester-3, compress
+  setup-agents.sh           OpenCode + OpenChamber → group/leader; small → group/free; compaction → group/compress (buffer 25%/keep 30000)
   finish.sh                 settings + model-settings + groups + agents + doctor
   doctor.sh                 kiểm tra sức khoẻ toàn bộ
   magpie-headless*          supervisor không cần systemd
@@ -449,7 +466,7 @@ docs/
   inventory.md              kiểm kê chính xác máy tham chiếu
   autoclaw-login.md         AutoClaw: 3 cách đăng nhập, lỗi thường gặp
   providers.md              từng provider: id, xác thực, kiểm tra
-  groups.md                 tám group mẫu: model, level, classifier, cách sửa
+  groups.md                 chín group mẫu: model, level, classifier, cách sửa
   zen-free.md               OpenCode Zen Free bật/tắt thế nào; vì sao chỉ giữ jev làm classifier
   opencode.md               OpenCode nối magpie thế nào, subagent, skill
   cloudshell.md             headless: cổng, key, preview, PATH, autostart

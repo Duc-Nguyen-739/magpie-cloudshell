@@ -120,31 +120,34 @@ bản FreePi cũ trùng (`magpie-freepi-auth@latest` và
 
 ## Routing group
 
-Máy này có 8 group tự đặt + `group/free` + group `auto/*`.
+Máy này có 9 group tự đặt (8 group vai + `group/compress`) + `group/free` + group `auto/*`.
 **Ladder dưới đây là trạng thái hiện tại, không phải yêu cầu cài đặt** — model do
 người dùng chọn.
 
 | Group | stays | levels | Model hiện tại |
 |---|---|---|---|
 | `leader` | `turn` | `max` | `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
-| `main` | `session` | `low,high,max` | `freepi/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` (bậc `agy-cli`/`glm-5.3-flash` đang thiếu) |
-| `review` | `turn` | `low,high,max` | `workbuddy-ai/deepseek-v4.1-flash` → `freepi4/deepseek-v4.1-flash:max` |
-| `reviewplan` | `turn` | `low,high,max` | `freepi/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `coder` | `turn` | `low,high,max` | `freepi3/deepseek-v4.1-flash:max` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `tester` | `turn` | `low,high,max` | `freepi2/deepseek-v4.1-flash:high` → `tokenharbor/muse-ember-1.1:free` → `aihubmix/muse-ember-1.1-free` |
-| `tester-2` | `turn` | `low,high,max` | `freepi7/deepseek-v4.1-flash:high` → `autoclaw/zai_glm-5.3-flash` → `tokenharbor/muse-ember-1.1:free` |
-| `tester-3` | `turn` | `low,high,max` | `workbuddy-ai/deepseek-v4.1-flash` → `freepi5/deepseek-v4.1-flash:max` → `autoclaw/zai_glm-5.3-flash` |
-| `free` | `off` | `none` | `nvidia/...super-vl...` → `nvidia/...lightning...` → `opencode-zen-free/deepseek-v4.1-flash-free` → `openrouter/openrouter/free` (rotate; bậc Kilo đang tắt) |
+| `main` | `session` | `low,high,max` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` |
+| `review` | `turn` | `low,high,max` | `freepi3/deepseek-v4.1-flash-1214` → `freepi7/deepseek-v4.1-flash-1214` → `pi-reviewer/deepseek-v4.1-flash` → `freepi8/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `reviewplan` | `turn` | `low,high,max` | `freepi2/deepseek-v4.1-flash-1214` → `pi-reviewer-plan/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `coder` | `turn` | `low,high,max` | `freepi4/deepseek-v4.1-flash-1214` → `pi-coder/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester` | `turn` | `low,high,max` | `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester-2` | `turn` | `low,high,max` | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `tester-3` | `turn` | `low,high,max` | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
+| `compress` | `auto` | `none` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` (rotate) |
+| `free` | `auto` | — | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` (rotate) |
 
-Tám group tự đặt dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; không group nào có rule. `group/free` là group cho tác
-vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber, do người dùng tạo và quản ladder.
+Tám group vai dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; không group nào có rule. `group/compress` dùng
+`routing=rotate`, `levels=none`, không classifier (nén hội thoại OpenCode V2).
+`group/free` là group cho tác vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber,
+do người dùng tạo và quản ladder.
 
 ## Agent được magpie quản lý
 
 | Agent | Model | File magpie sửa |
 |---|---|---|
-| OpenCode | `magpie/group/leader`; small model `magpie/group/free`; compaction `magpie/group/free` | `~/.config/opencode/opencode.jsonc` |
+| OpenCode | `magpie/group/leader`; small model `magpie/group/free`; compaction `magpie/group/compress` | `~/.config/opencode/opencode.json` |
 | OpenChamber | `magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`, small `magpie/group/free` | `~/.config/openchamber/settings.json` |
 | Gemini CLI | (auth google, không đặt model) | `~/.gemini/settings.json` |
 | Antigravity CLI | — | `~/.gemini/antigravity-cli/settings.json` |
@@ -152,15 +155,17 @@ vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber, do người dù
 
 ## OpenCode
 
-- File config hiện tại: `~/.config/opencode/opencode.jsonc` (OpenCode V2; bản cũ
+- File config hiện tại: `~/.config/opencode/opencode.json` (OpenCode V2; bản cũ
   `opencode.jsonc`). Provider `magpie`: `baseURL: http://127.0.0.1:3425/v1`,
   `apiKey: magpie` (chuỗi giả). OpenCode V2 hỏi gateway `GET /v1/models` và thấy
-  danh sách hiện tại (8 `group/*` + các model lẻ đang expose); file không có khoá
+  danh sách hiện tại (9 `group/*` + các model lẻ đang expose); file không có khoá
   `models`.
 - `model: magpie/group/leader`; small model `magpie/group/free` (`agents.title.model`).
-- `agents.compaction.model = magpie/group/free` — lượt nén dùng group/free;
-  `scripts/setup-agents.sh` thêm khi thiếu.
-- `compaction.auto: true` — OpenCode tự nén.
+- `agents.compaction.model = magpie/group/compress` — lượt nén dùng group/compress;
+  `scripts/setup-agents.sh` + `scripts/set-opencode-compaction.py` thêm khi thiếu.
+- `compaction.auto: true`, `compaction.background: true`, `compaction.buffer: "25%"`,
+  `compaction.keep.tokens: 30000` — OpenCode tự nén ở nền, kích hoạt ở 25% context và
+  giữ 30k token gần nhất.
 - Không có khoá `plugins`; plugin một file trong `~/.config/opencode/plugins/` tự nạp.
 - `disabled_providers`: các provider gọi thẳng của chủ máy (`pendraa`, `kenari`,
   `kira`, `tokenharbor`, `tokenhabor`, `openrouter`, `kiro`, `amdradeon`, `dsh`,
@@ -300,13 +305,14 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 |---|---|---|
 | magpie binary | ✅ | installer chính thức hoặc `--from-source` |
 | 14 plugin provider | ✅ | `scripts/plugins.sh` (FreePi2…7 clone từ repo private) |
-| 8 group mẫu | ✅ | `scripts/setup-groups.sh`; model do người dùng chọn, `finish.sh` không reset |
+| 9 group mẫu | ✅ | `scripts/setup-groups.sh`; model do người dùng chọn, `finish.sh` không reset |
 | settings.json | ✅ | chỉ thêm khoá thiếu; `vision`, `visionEffort`, `imageGen`, `usageOrder`, `redactKinds`, `textSize` |
 | giá input/output/cache + context/output + efforts | ✅ | `scripts/setup-model-settings.sh` |
 | FreePi provider (queue, slot, model, routing) | ✅ | cùng script trên; `freepi` chính chỉ drain + slot |
 | `opencode-zen` bật, chỉ expose `jev-1.13-free`; `opencode-zen-free` bật | ✅ | `setup-settings.sh` |
 | OpenCode + provider `magpie` | ✅ | magpie tự ghi `opencode.jsonc` |
 | OpenCode/OpenChamber → `group/leader`; small → `group/free` | ✅ | `setup-agents.sh` (lùi `group/main` nếu thiếu) |
+| OpenCode compaction → `group/compress`; buffer 25% · keep 30000 · background | ✅ | `setup-agents.sh` + `set-opencode-compaction.py` (chỉ thêm khoá thiếu) |
 | Instructions toàn cục `AGENTS.md` | ✅ | `config/opencode/AGENTS.md`, `setup-opencode.sh` |
 | Settings giao diện OpenChamber | ✅ | `config/openchamber-settings.json`, `scripts/setup-openchamber.sh` |
 | 7 agent | ✅ | `config/agents/`; mỗi agent có mục `## Skill` |
@@ -334,20 +340,22 @@ Tester      ─→ group/tester          ─┤
 Tester 2    ─→ group/tester-2        ─┤
 Tester 3    ─→ group/tester-3        ─┤
 OpenCode small / OpenChamber small ─→ group/free
+OpenCode compaction                 ─→ group/compress
 
 Provider theo group (hiện tại):
   leader      workbuddy-ai
-  main        freepi, autoclaw
-  review      workbuddy-ai, freepi4
-  reviewplan  freepi, workbuddy-ai
-  coder       freepi3, workbuddy-ai
-  tester      freepi2, tokenharbor, aihubmix
-  tester-2    freepi7, autoclaw, tokenharbor
-  tester-3    workbuddy-ai, freepi5, autoclaw
-  free        nvidia, opencode-zen-free, openrouter
+  main        freepi, workbuddy-ai, autoclaw
+  review      freepi3, freepi7, pi-reviewer (freepi8), tokenharbor, workbuddy-ai
+  reviewplan  freepi2, pi-reviewer-plan, tokenharbor, workbuddy-ai
+  coder       freepi4, pi-coder, workbuddy-ai
+  tester      freepi, pi-tester, workbuddy-ai
+  tester-2    freepi6, pi-tester2, workbuddy-ai
+  tester-3    freepi5, pi-tester3, workbuddy-ai
+  compress    workbuddy-ai, autoclaw, opencode-zen-free, tokenharbor, freepi8
+  free        nvidia, kiro
 ```
 
-Mỗi group tự đặt · classifier ─→ `opencode-zen/jev-1.13-free` (chỉ model này, không
-vào ladder). `opencode-zen` (API key) **đang bật** nhưng chỉ expose `jev-1.13-free`;
+Mỗi group vai tự đặt · classifier ─→ `opencode-zen/jev-1.13-free` (chỉ model này, không
+vào ladder); `group/compress` không classifier. `opencode-zen` (API key) **đang bật** nhưng chỉ expose `jev-1.13-free`;
 `opencode-zen-free` (plugin) **đang bật** — free tier hoạt động lại 2026-11-25; xem
 [`zen-free.md`](zen-free.md).

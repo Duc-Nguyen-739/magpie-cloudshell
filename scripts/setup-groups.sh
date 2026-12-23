@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# setup-groups.sh — tạo tám routing group mẫu: main, leader, review,
-# reviewplan, coder, tester, tester-2, tester-3.
+# setup-groups.sh — tạo chín routing group mẫu: main, leader, review,
+# reviewplan, coder, tester, tester-2, tester-3, compress.
 #
 #   bash scripts/setup-groups.sh            tạo group còn thiếu, bỏ qua group đã có
-#   bash scripts/setup-groups.sh --force    tạo lại (thay) sáu group cố định;
+#   bash scripts/setup-groups.sh --force    tạo lại (thay) các group cố định;
 #                                           review/reviewplan chỉ tạo khi thiếu
 #   bash scripts/setup-groups.sh --dry-run  chỉ in lệnh, không đổi gì
 #
@@ -143,6 +143,38 @@ make_plain_group_keep() { # <tên> <id> <stays> <model…>
   fi
 }
 
+# Group rotate thuần (không classifier, không effort, levels=none) cho group/compress:
+# mỗi lượt nén là một request độc lập, chọn model còn sống; OpenCode không gửi
+# variant reasoning. Giữ ladder người dùng đã sửa nếu group đã có (trừ --force).
+make_rotate_group() { # <tên> <id> <model…>
+  local name=$1 id=$2; shift 2
+  local present=() m
+  while IFS= read -r m; do [ -n "$m" ] && present+=("$m"); done < <(filter_models "$@")
+  if [ ${#present[@]} -eq 0 ]; then
+    warn "bỏ qua group/$id: không có model nào trong danh sách"
+    return 0
+  fi
+
+  if printf '%s\n' "$groups_now" | awk -v g="group/$id" '{ for (i = 1; i <= NF; i++) if ($i == g) found = 1 } END { exit !found }'; then
+    if [ "$FORCE" != 1 ]; then
+      say "group/$id đã có — giữ nguyên ladder (dùng --force để tạo lại)"
+      return 0
+    fi
+    say "thay group/$id"
+  fi
+
+  local list; list="$(join "${present[@]}")"
+  run magpie group add "$name" "models=$list" routing=rotate >/dev/null \
+    || { warn "không tạo được group/$id"; return 1; }
+  if [ "$DRY" = 1 ]; then
+    run magpie group set "$id" levels=none
+  elif magpie group set "$id" levels=none >/dev/null 2>&1; then
+    ok "group/$id: ${#present[@]} model · routing=rotate · levels=none"
+  else
+    warn "group/$id: ${#present[@]} model · không đặt được levels=none"
+  fi
+}
+
 # ------------------------------------------------------------ định nghĩa
 # main — chat thường ngày, stays=session để prompt cache còn giá trị.
 MAIN_MODELS=(
@@ -213,6 +245,17 @@ TESTER3_MODELS=(
   workbuddy-ai/deepseek-v4.1-flash-sg
 )
 
+# compress — group riêng cho OpenCode V2 nén hội thoại (agents.compaction.model).
+# routing=rotate: mỗi lượt nén độc lập, chọn model còn sống; levels=none. Chỉ tạo
+# khi thiếu; giữ ladder người dùng đã sửa (trừ --force).
+COMPRESS_MODELS=(
+  workbuddy-ai/deepseek-v4.1-flash
+  autoclaw/zai_glm-5.3-flash
+  opencode-zen-free/deepseek-v4.1-flash-free
+  tokenharbor/deepseek-v4.1-flash:free
+  freepi8/deepseek-v4.1-flash
+)
+
 # Group từng có trong định nghĩa nhưng nay đã bỏ. `group add` không xoá group thừa,
 # nên phải dọn tay, nếu không máy sẽ lệch script sau mỗi lần đổi định nghĩa.
 # KHÔNG đưa `free` vào đây: `group/free` là group hiện tại cho tác vụ phụ của
@@ -265,6 +308,10 @@ make_group "Tester 3" tester-3 turn "$LEVELS_FULL" "${TESTER3_MODELS[@]}"
 say ""
 say "group/main — chat thường ngày, stays=session"
 make_group "Main" main session "$LEVELS_FULL" "${MAIN_MODELS[@]}"
+
+say ""
+say "group/compress — OpenCode V2 nén hội thoại, routing=rotate, levels=none"
+make_rotate_group "compress" compress "${COMPRESS_MODELS[@]}"
 
 say ""
 # Variant + context cho 7 group agent (giữ nguyên ladder người dùng đã chọn):
