@@ -115,7 +115,20 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('"visionEffort": "max"', settings)
         self.assertIn('"imageGen": "workbuddy-ai/hy-image-3.5"', settings)
         self.assertIn('"usageOrder"', settings)
+        self.assertIn('"checkinAt": "00:10"', settings)
+        self.assertIn('"clockZones": {"checkinAt": "Asia/Saigon"}', settings)
+        self.assertIn('"compactAt": 200000', settings)
+        self.assertIn('"useForHintOff": true', settings)
+        self.assertIn('"workbuddy-ai": true', settings)
         self.assertNotIn('"disabledModels"', settings)
+        # Provider tắt theo máy hiện tại; agnes bật (không nằm trong off-list).
+        self.assertIn("qoder antigravity copilot kilo xingchi cline autoclaw", settings)
+        self.assertNotIn("copilot agnes kilo", settings)
+
+    def test_setup_mcp_assigns_magpie_settings_to_opencode(self) -> None:
+        mcp = (SCRIPTS / "setup-mcp.sh").read_text(encoding="utf-8")
+        self.assertIn("add_mcp_agents magpie-settings opencode", mcp)
+        self.assertIn("magpie library mcp router on", mcp)
 
 
 class OpenChamberSettingsTests(unittest.TestCase):
@@ -130,18 +143,29 @@ class OpenChamberSettingsTests(unittest.TestCase):
         self.assertEqual(data["themeId"], "onedarkpro-dark")
         self.assertEqual(data["darkThemeId"], "onedarkpro-dark")
         self.assertEqual(data["fontSize"], 110)
-        self.assertTrue(data["responseStyleEnabled"])
-        self.assertEqual(data["responseStylePreset"], "detailed")
         self.assertEqual(data["permissionDefaultMode"], "auto")
         self.assertTrue(data["autoDeleteEnabled"])
+        self.assertTrue(data["showTurnChangedFiles"])
+        self.assertFalse(data["agentWorkflowAutoApprove"])
+        self.assertTrue(data["agentWorkflowAutoApproveLeads"])
+        self.assertTrue(data["notifyOnSubagentErrors"])
+        self.assertEqual(data["chatsDefaultAgent"], "build")
+        self.assertEqual(data["chatsDefaultVariant"], "max")
+        self.assertEqual(data["inputHistoryLimit"], 40)
+        self.assertEqual(data["terminalLoginShells"], ["auto"])
+        self.assertEqual(data["tunnelMode"], "quick")
+        self.assertEqual(data["tunnelProvider"], "cloudflare")
+        self.assertNotIn("responseStyleEnabled", data)
         self.assertNotIn("projects", data)
         self.assertNotIn("permissionAutoAccept", data)
         self.assertNotIn("lastSelectedModel", data)
+        self.assertNotIn("globalBehaviorPrompt", data)
 
     def test_setup_script_merges_without_overwriting(self) -> None:
         script = (SCRIPTS / "setup-openchamber.sh").read_text(encoding="utf-8")
         self.assertIn("globalBehaviorPrompt", script)
         self.assertIn("config/opencode/AGENTS.md", script)
+        self.assertIn("preferences.json", script)
         self.assertIn("OpenChamber đang chạy", script)
 
     def test_global_agents_md_is_shipped(self) -> None:
@@ -153,8 +177,10 @@ class OpenChamberSettingsTests(unittest.TestCase):
     def test_group_classifier_and_context(self) -> None:
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
         self.assertIn("CLASSIFIER=opencode-zen/jev-1.13-free", groups)
-        self.assertIn("apply_agent_rules leader 200k", groups)
-        self.assertIn("apply_agent_rules \"$id\" 197k", groups)
+        self.assertIn("context=131000", groups)
+        self.assertNotIn("apply_agent_rules leader 200k", groups)
+        self.assertNotIn("context=$ctx", groups)
+        self.assertIn('make_group "Leader" leader turn "max" -', groups)
 
     def test_group_free_is_not_retired(self) -> None:
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")

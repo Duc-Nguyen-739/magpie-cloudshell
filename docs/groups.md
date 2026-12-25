@@ -9,9 +9,12 @@ tiếp khi model hiện tại hỏng, hết quota hoặc bị chặn.
 
 ## Định nghĩa
 
-Chín group mẫu: tám group vai dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; `group/compress` dùng `routing=rotate`, `levels=none`,
-không classifier; **không group nào có rule**. Levels hiện tại trên máy tham chiếu:
+Chín group mẫu: sáu group subagent (`review`, `reviewplan`, `coder`, `tester`,
+`tester-2`, `tester-3`) dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; `group/leader` chỉ `routing=order`, `stays=turn`, levels
+`max` (không classifier/effort); `group/main` dùng classifier/effort + `context=131000`;
+`group/compress` dùng `routing=order`, `levels=low`, không classifier/effort;
+**không group nào có rule**. Levels hiện tại trên máy tham chiếu:
 `main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và ba tester
 `low,high,max`. `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber
 (title, tóm tắt, docs), người dùng tự quản ladder.
@@ -28,7 +31,7 @@ expose).
 magpie group add "Main" \
   models=freepi/deepseek-v4.1-flash,workbuddy-ai/hy4flash-free,agy-cli/gemini-3.8-flash,agy-cli/gemini-2.5-flash-lite,autoclaw/zai_glm-5.3-flash,workbuddy-ai/glm-5.3-flash \
   routing=order stays=session
-magpie group set main levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set main levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto context=131000
 # bật/tắt: magpie group on main · magpie group off main
 ```
 
@@ -43,7 +46,7 @@ trả 503 — xem [`providers.md`](providers.md).
 magpie group add "Leader" \
   models=xingchi/gpt-6.1-sol:high,freepi6/deepseek-v4.1-flash,agy-cli/claude-opus-4-6-thinking,workbuddy-ai/deepseek-v4.1-flash-sg \
   routing=order stays=turn
-magpie group set leader levels=max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set leader levels=max
 ```
 
 ### `group/review` — khảo sát codebase và viết plan
@@ -129,14 +132,14 @@ magpie group set tester-3 levels=low,high,max classifier=opencode-zen/jev-1.13-f
 
 `scripts/setup-groups.sh` tạo group này khi thiếu (giữ nguyên ladder nếu đã có, trừ
 `--force`). OpenCode trỏ `agents.compaction.model` vào `magpie/group/compress`. Group
-dùng `routing=rotate`, `levels=none`, không classifier/effort: mỗi lượt nén là một
-request độc lập, chọn model nhanh/nhàn còn sống. Trên máy tham chiếu hiện tại:
+dùng `routing=order`, `stays=off`, `levels=low`, không classifier/effort. Trên máy
+tham chiếu hiện tại:
 
 ```sh
 magpie group add "compress" \
   models=workbuddy-ai/deepseek-v4.1-flash,autoclaw/zai_glm-5.3-flash,opencode-zen-free/deepseek-v4.1-flash-free,tokenharbor/deepseek-v4.1-flash:free,freepi8/deepseek-v4.1-flash \
-  routing=rotate
-magpie group set compress levels=none
+  routing=order stays=off
+magpie group set compress levels=low
 ```
 
 Cấu hình nén (`compaction.auto/background`, `buffer: "25%"`, `keep.tokens: 30000`) do
@@ -152,12 +155,13 @@ tắt, docs) vào `magpie/group/free`. Trên máy tham chiếu hiện tại:
 
 ### Provider đang tắt
 
-Đang tắt: `aihubmix`, `copilot`, `agnes`, `kilo`, `cline`, `xingchi`, `groq`.
-`opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `qoder`/`antigravity`
-chỉ còn record trong `providers.json` và không hiện vì thiếu plugin. `openrouter` và
-`nvidia` bật vì `group/free` cần; `kiro` bật; `agy-cli` **không cài**
-trên máy tham chiếu (repo vẫn cài như tuỳ chọn). `aihubmix` nếu bật thì 36 model
-`-free` chỉ trả câu từ chối (tài khoản chưa nạp tiền) — đừng đưa vào group nào.
+Đang tắt: `copilot`, `kilo`, `xingchi`, `cline`, `autoclaw`.
+`opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `agnes`, `aihubmix`,
+`tokenharbor`, `openrouter`, `nvidia` bật; `qoder`/`antigravity` chỉ còn record trong
+`providers.json` và không hiện vì thiếu plugin; `kiro`/`sybil` có plugin nhưng chưa
+đăng nhập nên không hiện; `agy-cli` **không cài** trên máy tham chiếu (repo vẫn cài như
+tuỳ chọn). `aihubmix` chỉ còn 1 model `-free` đang expose; model `-free` cũ trả câu từ
+chối khi tài khoản chưa nạp tiền — đừng đưa vào group nào.
 `opencode-zen` vẫn bật nhưng **chỉ** giữ `jev-1.13-free` làm classifier, không phải
 rung fallback: script đọc danh sách đang expose rồi bỏ mọi model khác, nên model free
 mới của Zen không tự lọt vào.

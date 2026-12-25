@@ -76,10 +76,9 @@ OpenCode V2 tự viết summary khi nén hội thoại. Cấu hình trong
 hai thì để OpenCode tự chọn (model của session). Script **chỉ thêm khi thiếu** — nếu
 bạn đã đặt model/khoá khác, nó giữ nguyên và cảnh báo (`different:…`).
 
-- `group/compress` do `scripts/setup-groups.sh` tạo khi thiếu: `routing=rotate`,
-  `levels=none`, không classifier/effort; mỗi lượt nén là một request độc lập, chọn
-  model còn sống. Sửa ladder bằng `magpie group set compress models=…` (script không
-  reset ladder đã sửa, trừ `--force`).
+- `group/compress` do `scripts/setup-groups.sh` tạo khi thiếu: `routing=order`,
+  `stays=off`, `levels=low`, không classifier/effort. Sửa ladder bằng
+  `magpie group set compress models=…` (script không reset ladder đã sửa, trừ `--force`).
 - `compaction.background: true` cho phép OpenCode nén ở nền; `compaction.buffer: "25%"`
   là ngưỡng kích hoạt nén (mặc định 15% context) — không phải `context` của group.
 - `compaction.keep.tokens: 30000` giữ lại 30k token gần nhất khi nén.
@@ -214,12 +213,13 @@ OpenCode, kể cả 7 FreePi. Chi tiết nguyên nhân và cách kiểm chứng:
 
 ## MCP server
 
-`scripts/setup-mcp.sh` thêm năm server vào thư viện magpie rồi ghi vào OpenCode
+`scripts/setup-mcp.sh` thêm sáu server vào thư viện magpie rồi ghi vào OpenCode
 (và Gemini CLI, agy nếu có): `magpie-sessions`, `magpie-vision`, `magpie-web-search`
-(do magpie chạy, trỏ `MAGPIE_ADDR` về gateway), `cloudflare-docs` (remote) và
-`chrome-devtools`. Server nào đã có thì bỏ qua; `magpie library sync` ở cuối ghi
-lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** vì nó chỉ có
-ích khi có trình duyệt thật; thêm bằng `MAGPIE_MCP_BROWSER=1`.
+(do magpie chạy, trỏ `MAGPIE_ADDR` về gateway), `cloudflare-docs` (remote),
+`chrome-devtools`, và `magpie-settings` (chỉ gán cho `opencode`). Server nào đã có thì
+bỏ qua; `magpie library mcp router on` bật hub `magpie`, rồi `magpie library sync` ở
+cuối ghi lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** vì nó chỉ
+có ích khi có trình duyệt thật; thêm bằng `MAGPIE_MCP_BROWSER=1`.
 
 | MCP | Trạng thái trên máy headless | Ghi chú |
 |---|---|---|
@@ -228,6 +228,7 @@ lại nếu file agent bị sửa tay. `magpie-browser` **tắt mặc định** 
 | `magpie-web-search` | ✓ dùng được | cần một search API: `magpie search add you` (miễn phí, không key, 100 lượt/ngày) |
 | `cloudflare-docs` | ✓ dùng được | remote HTTP, cần mạng ra ngoài |
 | `chrome-devtools` | ✓ dùng được | Chrome thật (headful) dưới `xvfb-run`, profile `~/.cache/chrome-devtools-mcp/chrome-profile`; entry **direct** trong OpenCode. `openchamber`/`openmagpie` tự cài lại sau Cloud Shell restart |
+| `magpie-settings` | ✓ dùng được | chỉ gán cho `opencode`; đọc/đổi settings magpie qua MCP |
 | `chrome-live` | ➖ entry tay | chỉ có trong `opencode.jsonc`, trỏ `--browserUrl=http://127.0.0.1:9222`; không nằm trong library nên không sync |
 
 **Tên action permission của MCP giữ dấu gạch ngang của server:** đúng là

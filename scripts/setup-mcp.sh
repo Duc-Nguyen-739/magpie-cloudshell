@@ -33,21 +33,28 @@ ADDR="${MAGPIE_ADDR:-127.0.0.1:3425}"
 MCP_AGENTS="opencode,gemini,agy"
 
 add_mcp() { # <tên> <url | lệnh…>
-  local name=$1; shift
+  add_mcp_agents "$1" "$MCP_AGENTS" "${@:2}"
+}
+
+add_mcp_agents() { # <tên> <agents> <url | lệnh…>
+  local name=$1 agents=$2; shift 2
   if magpie library mcp show "$name" >/dev/null 2>&1; then
     say "$name đã có trong library — giữ nguyên, chỉ đặt lại agents"
-    run magpie library mcp agents "$name" "$MCP_AGENTS" >/dev/null 2>&1 \
+    run magpie library mcp agents "$name" "$agents" >/dev/null 2>&1 \
       || warn "không đặt được agents cho $name"
     return 0
   fi
   say "thêm MCP $name"
-  run magpie library mcp add "$name" "$@" "agents=$MCP_AGENTS"
+  run magpie library mcp add "$name" "$@" "agents=$agents"
 }
 
 # magpie-sessions / vision / search: MCP server do chính magpie chạy, trỏ về
 # gateway trên máy này (cùng cổng với scripts/magpie-headless).
 add_mcp magpie-sessions "$MAGPIE_BIN" mcp sessions env="MAGPIE_ADDR=$ADDR"
 add_mcp magpie-vision "$MAGPIE_BIN" mcp vision env="MAGPIE_ADDR=$ADDR"
+# magpie-settings chỉ gán cho OpenCode (trên máy tham chiếu), không gửi cho
+# gemini/agy.
+add_mcp_agents magpie-settings opencode "$MAGPIE_BIN" mcp settings env="MAGPIE_ADDR=$ADDR"
 # magpie-browser chỉ có ích khi có Chrome/Edge thật đang mở extension Magpie
 # Browser. Trên máy headless nó luôn trả "isn't connected", nên mặc định không
 # thêm; muốn dùng thì đặt MAGPIE_MCP_BROWSER=1.
@@ -132,6 +139,9 @@ if [ "$HEADFUL" = 0 ] && [ ! -x /opt/google/chrome/chrome ] && [ -n "$CHROME_BIN
       --chromeArg=--no-sandbox --usageStatistics=false --no-page-id-routing
   fi
 fi
+
+# Gom MCP qua hub `magpie` (mặc định trên máy tham chiếu: mcpHub=true).
+run magpie library mcp router on >/dev/null 2>&1 || true
 
 say "ghi MCP vào OpenCode (magpie library sync)"
 run magpie library sync && ok "OpenCode đã nhận MCP"

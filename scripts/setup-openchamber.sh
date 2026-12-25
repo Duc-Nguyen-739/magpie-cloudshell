@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # setup-openchamber.sh — đặt settings giao diện OpenChamber giống máy tham chiếu:
-# theme dark, chế độ hiển thị, thông báo, response style, small model…
+# theme dark, chế độ hiển thị, thông báo, small model…
 #
-# Chỉ **thêm khoá còn thiếu**, không ghi đè giá trị bạn đã đặt trong UI. Chạy lại
-# vô hại. `globalBehaviorPrompt` lấy từ config/opencode/AGENTS.md khi chưa có.
+# OpenChamber 2.12 tách settings hồ sơ (profile) sang preferences.json; script
+# ghi cả settings.json lẫn preferences.json khi file sau đã có. Chỉ **thêm khoá
+# còn thiếu**, không ghi đè giá trị bạn đã đặt trong UI. Chạy lại vô hại.
+# `globalBehaviorPrompt` lấy từ config/opencode/AGENTS.md khi chưa có.
 #
-# OpenChamber đang chạy sẽ tự ghi settings.json khi thoát, nên script bỏ qua việc
-# ghi lúc app đang chạy (giống setup-agents.sh). Đóng OpenChamber rồi chạy lại.
+# OpenChamber đang chạy sẽ tự ghi settings.json/preferences.json khi thoát, nên
+# script bỏ qua việc ghi lúc app đang chạy (giống setup-agents.sh). Đóng
+# OpenChamber rồi chạy lại.
 #
 #   bash scripts/setup-openchamber.sh
 #   bash scripts/setup-openchamber.sh --dry-run
@@ -46,25 +49,55 @@ if [ "$DRY" = 1 ]; then
 import json, os
 seed = json.load(open(os.environ["SEED"], encoding="utf-8"))
 p = os.environ["OC_SETTINGS"]
+prefs_path = os.path.join(os.path.dirname(p), "preferences.json")
 data = {}
 if os.path.exists(p):
     data = json.load(open(p, encoding="utf-8"))
+prefs = None
+if os.path.exists(prefs_path):
+    try:
+        raw = json.load(open(prefs_path, encoding="utf-8"))
+        if isinstance(raw, dict) and raw.get("version") == 1 and isinstance(raw.get("fields"), dict):
+            prefs = raw
+    except Exception:
+        prefs = None
 have_free = os.environ.get("HAVE_FREE") == "1"
-missing = []
+prefs_values = {}
+if prefs:
+    prefs_values = {k: v["value"] for k, v in prefs["fields"].items()
+                    if isinstance(v, dict) and "value" in v}
+merged = {**data, **prefs_values}
+registry = os.path.expanduser("~/.npm-global/lib/node_modules/@openchamber/web/build/server/lib/settings/settings-registry.json")
+profile_keys = None
+if os.path.exists(registry):
+    try:
+        fields = json.load(open(registry, encoding="utf-8")).get("fields", {})
+        profile_keys = {k for k, v in fields.items() if v.get("scope") == "profile"}
+    except Exception:
+        profile_keys = None
+missing_settings = []
+missing_prefs = []
 for k, v in seed.items():
     if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         continue
     if k == "smallModelUseDefault" and not have_free:
-        if data.get("smallModelOverride"):
+        if merged.get("smallModelOverride"):
             continue
         v = True
-    if k not in data:
-        missing.append(k)
-if not data.get("globalBehaviorPrompt") and os.path.exists(os.environ["AGENTS"]):
-    missing.append("globalBehaviorPrompt")
-if missing:
-    print("  \033[2m[dry-run]\033[0m thêm:", ", ".join(missing))
-else:
+    if k not in merged:
+        missing_settings.append(k)
+    if prefs is not None and (profile_keys is None or k in profile_keys) and k not in prefs["fields"]:
+        missing_prefs.append(k)
+prompt = merged.get("globalBehaviorPrompt") or ""
+if not prompt and os.path.exists(os.environ["AGENTS"]):
+    missing_settings.append("globalBehaviorPrompt")
+    if prefs is not None:
+        missing_prefs.append("globalBehaviorPrompt")
+if missing_settings:
+    print("  \033[2m[dry-run]\033[0m settings.json thêm:", ", ".join(missing_settings))
+if missing_prefs:
+    print("  \033[2m[dry-run]\033[0m preferences.json thêm:", ", ".join(missing_prefs))
+if not missing_settings and not missing_prefs:
     print("  \033[2m[dry-run]\033[0m đã đủ, không đổi gì")
 PY
   exit 0
@@ -72,9 +105,10 @@ fi
 
 mkdir -p "$OC_DIR"
 OC_SETTINGS="$OC_SETTINGS" SEED="$SEED" AGENTS="$AGENTS" HAVE_FREE="$HAVE_FREE" python3 - <<'PY'
-import json, os, sys
+import json, os, sys, time
 seed = json.load(open(os.environ["SEED"], encoding="utf-8"))
 p = os.environ["OC_SETTINGS"]
+prefs_path = os.path.join(os.path.dirname(p), "preferences.json")
 data = {}
 if os.path.exists(p):
     try:
@@ -83,32 +117,83 @@ if os.path.exists(p):
     except Exception:
         print("  ! settings.json hiện tại không đọc được — để nguyên", file=sys.stderr)
         sys.exit(0)
+if not isinstance(data, dict):
+    data = {}
+
+prefs = None
+if os.path.exists(prefs_path):
+    try:
+        with open(prefs_path, encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw, dict) and raw.get("version") == 1 and isinstance(raw.get("fields"), dict):
+            prefs = raw
+    except Exception:
+        prefs = None
+
+registry = os.path.expanduser("~/.npm-global/lib/node_modules/@openchamber/web/build/server/lib/settings/settings-registry.json")
+profile_keys = None
+if os.path.exists(registry):
+    try:
+        fields = json.load(open(registry, encoding="utf-8")).get("fields", {})
+        profile_keys = {k for k, v in fields.items() if v.get("scope") == "profile"}
+    except Exception:
+        profile_keys = None
+
 have_free = os.environ.get("HAVE_FREE") == "1"
-changed = []
+prefs_values = {}
+if prefs:
+    prefs_values = {k: v["value"] for k, v in prefs["fields"].items()
+                    if isinstance(v, dict) and "value" in v}
+merged = {**data, **prefs_values}
+changed_settings = []
+changed_prefs = []
+now_ms = int(time.time() * 1000)
+
 for k, v in seed.items():
     if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         continue
     if k == "smallModelUseDefault" and not have_free:
-        if data.get("smallModelOverride"):
+        if merged.get("smallModelOverride"):
             continue
         v = True
-    if k not in data:
+    if k not in merged:
         data[k] = v
-        changed.append(k)
+        changed_settings.append(k)
+        merged[k] = v
+    if prefs is not None and (profile_keys is None or k in profile_keys) and k not in prefs["fields"]:
+        value = merged.get(k, v)
+        prefs["fields"][k] = {"value": value, "updatedAt": now_ms}
+        changed_prefs.append(k)
+
 # Prompt toàn cục của OpenChamber trùng nội dung AGENTS.md toàn cục của OpenCode.
-if not data.get("globalBehaviorPrompt"):
+prompt = data.get("globalBehaviorPrompt") or merged.get("globalBehaviorPrompt") or ""
+if not prompt:
     agents = os.environ.get("AGENTS", "")
     if agents and os.path.exists(agents):
         with open(agents, encoding="utf-8") as f:
-            data["globalBehaviorPrompt"] = f.read()
-        changed.append("globalBehaviorPrompt")
+            prompt = f.read()
+if prompt:
+    if not data.get("globalBehaviorPrompt"):
+        data["globalBehaviorPrompt"] = prompt
+        changed_settings.append("globalBehaviorPrompt")
+    if prefs is not None and "globalBehaviorPrompt" not in prefs["fields"]:
+        prefs["fields"]["globalBehaviorPrompt"] = {"value": prompt, "updatedAt": now_ms}
+        changed_prefs.append("globalBehaviorPrompt")
+
 with open(p, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
     f.write("\n")
 os.chmod(p, 0o600)
-if changed:
-    print("  \u2713 thêm:", ", ".join(changed))
-else:
+if prefs is not None and changed_prefs:
+    with open(prefs_path, "w", encoding="utf-8") as f:
+        json.dump(prefs, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.chmod(prefs_path, 0o600)
+if changed_settings:
+    print("  \u2713 settings.json thêm:", ", ".join(changed_settings))
+if changed_prefs:
+    print("  \u2713 preferences.json thêm:", ", ".join(changed_prefs))
+if not changed_settings and not changed_prefs:
     print("  \u2713 đã đủ, không đổi gì")
 PY
 ok "OpenChamber settings: $OC_SETTINGS"

@@ -349,7 +349,7 @@ Chín group, mỗi vai một group (định nghĩa chuẩn trong `scripts/setup-
 
 | Group | Dùng cho | Model | Cấu hình |
 |---|---|---|---|
-| `group/leader` | Leader + OpenCode + OpenChamber | MiniMax-M4 `:max` → DeepSeek V4.1 Flash `:max` | `order`, `turn`, levels `max`, classifier jev |
+| `group/leader` | Leader + OpenCode + OpenChamber | Kimi K3.2 Flash `:max` → Kimi-K3.2-Flash (PAID) → MiniMax-M4 `:max` → DeepSeek V4.1 Flash `:max` | `order`, `turn`, levels `max` (không classifier/effort) |
 | `group/review` | Review | WorkBuddy DeepSeek V4.1 Flash → FreePi4 DeepSeek V4.1 Flash `:max` | `order`, `turn`, levels `low,high,max`, classifier jev |
 | `group/reviewplan` | Reviewplan | FreePi DeepSeek V4.1 Flash `:max` → WorkBuddy DeepSeek | `order`, `turn`, levels `low,high,max`, classifier jev |
 | `group/coder` | Coder | FreePi3 DeepSeek V4.1 Flash `:max` → WorkBuddy DeepSeek | `order`, `turn`, levels `low,high,max` |

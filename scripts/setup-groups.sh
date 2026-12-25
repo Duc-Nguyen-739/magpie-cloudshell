@@ -71,8 +71,8 @@ group_name_now() { # tên hiển thị hiện tại của một group id
   magpie group "$1" 2>/dev/null | head -1 | sed 's/^ *//; s/  *group\/.*//'
 }
 
-make_group() { # <tên> <id> <stays> <levels> <model…>
-  local name=$1 id=$2 stays=$3 levels=$4; shift 4
+make_group() { # <tên> <id> <stays> <levels> <classifier|-> <model…>
+  local name=$1 id=$2 stays=$3 levels=$4 cls=$5; shift 5
   local present=() m
   while IFS= read -r m; do [ -n "$m" ] && present+=("$m"); done < <(filter_models "$@")
   if [ ${#present[@]} -eq 0 ]; then
@@ -99,14 +99,25 @@ make_group() { # <tên> <id> <stays> <levels> <model…>
   run magpie group add "$name" "models=$list" routing=order "stays=$stays" >/dev/null \
     || { warn "không tạo được group/$id"; return 1; }
 
+  if [ "$cls" = "-" ]; then
+    if [ "$DRY" = 1 ]; then
+      run magpie group set "$id" "levels=$levels"
+    elif magpie group set "$id" "levels=$levels" >/dev/null 2>&1; then
+      ok "group/$id: ${#present[@]} model · levels=$levels"
+    else
+      warn "group/$id: không đặt được levels"
+    fi
+    return 0
+  fi
+
   # levels + classifier + effort đi cùng một lệnh: magpie ghi file có độ trễ, tách
   # lệnh thì lệnh sau có thể chưa thấy classifier của lệnh trước.
   if [ "$DRY" = 1 ]; then
-    run magpie group set "$id" "levels=$levels" "classifier=$CLASSIFIER" effort=auto
-  elif magpie group set "$id" "levels=$levels" "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
-    ok "group/$id: ${#present[@]} model · levels=$levels · classifier=$CLASSIFIER"
+    run magpie group set "$id" "levels=$levels" "classifier=$cls" effort=auto
+  elif magpie group set "$id" "levels=$levels" "classifier=$cls" effort=auto >/dev/null 2>&1; then
+    ok "group/$id: ${#present[@]} model · levels=$levels · classifier=$cls"
   elif magpie group set "$id" "levels=$levels" >/dev/null 2>&1; then
-    warn "group/$id: không đặt được classifier $CLASSIFIER — giữ levels"
+    warn "group/$id: không đặt được classifier $cls — giữ levels"
   else
     warn "group/$id: không đặt được levels"
   fi
@@ -140,38 +151,6 @@ make_plain_group_keep() { # <tên> <id> <stays> <model…>
     ok "group/$id: ${#present[@]} model · levels low/high/max · classifier=$CLASSIFIER · stays=$stays"
   else
     warn "group/$id: ${#present[@]} model · không đặt được levels/classifier"
-  fi
-}
-
-# Group rotate thuần (không classifier, không effort, levels=none) cho group/compress:
-# mỗi lượt nén là một request độc lập, chọn model còn sống; OpenCode không gửi
-# variant reasoning. Giữ ladder người dùng đã sửa nếu group đã có (trừ --force).
-make_rotate_group() { # <tên> <id> <model…>
-  local name=$1 id=$2; shift 2
-  local present=() m
-  while IFS= read -r m; do [ -n "$m" ] && present+=("$m"); done < <(filter_models "$@")
-  if [ ${#present[@]} -eq 0 ]; then
-    warn "bỏ qua group/$id: không có model nào trong danh sách"
-    return 0
-  fi
-
-  if printf '%s\n' "$groups_now" | awk -v g="group/$id" '{ for (i = 1; i <= NF; i++) if ($i == g) found = 1 } END { exit !found }'; then
-    if [ "$FORCE" != 1 ]; then
-      say "group/$id đã có — giữ nguyên ladder (dùng --force để tạo lại)"
-      return 0
-    fi
-    say "thay group/$id"
-  fi
-
-  local list; list="$(join "${present[@]}")"
-  run magpie group add "$name" "models=$list" routing=rotate >/dev/null \
-    || { warn "không tạo được group/$id"; return 1; }
-  if [ "$DRY" = 1 ]; then
-    run magpie group set "$id" levels=none
-  elif magpie group set "$id" levels=none >/dev/null 2>&1; then
-    ok "group/$id: ${#present[@]} model · routing=rotate · levels=none"
-  else
-    warn "group/$id: ${#present[@]} model · không đặt được levels=none"
   fi
 }
 
@@ -246,8 +225,8 @@ TESTER3_MODELS=(
 )
 
 # compress — group riêng cho OpenCode V2 nén hội thoại (agents.compaction.model).
-# routing=rotate: mỗi lượt nén độc lập, chọn model còn sống; levels=none. Chỉ tạo
-# khi thiếu; giữ ladder người dùng đã sửa (trừ --force).
+# routing=order, stays=off, levels=low, không classifier/effort. Chỉ tạo khi thiếu;
+# giữ ladder người dùng đã sửa (trừ --force).
 COMPRESS_MODELS=(
   workbuddy-ai/deepseek-v4.1-flash
   autoclaw/zai_glm-5.3-flash
@@ -279,7 +258,7 @@ done
 # --------------------------------------------------------------- tạo group
 say ""
 say "group/leader — OpenChamber, stays=turn, levels=max"
-make_group "Leader" leader turn "max" "${LEADER_MODELS[@]}"
+make_group "Leader" leader turn "max" - "${LEADER_MODELS[@]}"
 
 say ""
 say "group/review — khảo sát + viết plan, stays=turn"
@@ -291,48 +270,57 @@ make_plain_group_keep "Reviewplan" reviewplan turn "${REVIEWPLAN_MODELS[@]}"
 
 say ""
 say "group/coder — viết code, stays=turn"
-make_group "Coder" coder turn "$LEVELS_FULL" "${CODER_MODELS[@]}"
+make_group "Coder" coder turn "$LEVELS_FULL" "$CLASSIFIER" "${CODER_MODELS[@]}"
 
 say ""
 say "group/tester — kiểm tra, stays=turn"
-make_group "Tester" tester turn "$LEVELS_FULL" "${TESTER_MODELS[@]}"
+make_group "Tester" tester turn "$LEVELS_FULL" "$CLASSIFIER" "${TESTER_MODELS[@]}"
 
 say ""
 say "group/tester-2 — tester độc lập, stays=turn"
-make_group "Tester 2" tester-2 turn "$LEVELS_FULL" "${TESTER2_MODELS[@]}"
+make_group "Tester 2" tester-2 turn "$LEVELS_FULL" "$CLASSIFIER" "${TESTER2_MODELS[@]}"
 
 say ""
 say "group/tester-3 — tester thứ ba, stays=turn"
-make_group "Tester 3" tester-3 turn "$LEVELS_FULL" "${TESTER3_MODELS[@]}"
+make_group "Tester 3" tester-3 turn "$LEVELS_FULL" "$CLASSIFIER" "${TESTER3_MODELS[@]}"
 
 say ""
 say "group/main — chat thường ngày, stays=session"
-make_group "Main" main session "$LEVELS_FULL" "${MAIN_MODELS[@]}"
+make_group "Main" main session "$LEVELS_FULL" "$CLASSIFIER" "${MAIN_MODELS[@]}"
 
 say ""
-say "group/compress — OpenCode V2 nén hội thoại, routing=rotate, levels=none"
-make_rotate_group "compress" compress "${COMPRESS_MODELS[@]}"
+say "group/compress — OpenCode V2 nén hội thoại, routing=order, levels=low"
+make_group "compress" compress off "low" - "${COMPRESS_MODELS[@]}"
 
 say ""
-# Variant + context cho 7 group agent (giữ nguyên ladder người dùng đã chọn):
-# classifier jev tự chọn low/high/max mỗi turn; context 197k, riêng leader 200k.
+# Variant cho 6 group agent (giữ nguyên ladder người dùng đã chọn):
+# classifier jev tự chọn low/high/max mỗi turn; không đặt context.
 # Áp cả group đã có để máy cũ nhận cài đặt mới mà không reset model.
-apply_agent_rules() { # <id> <context>
-  local id=$1 ctx=$2
+apply_agent_rules() { # <id>
+  local id=$1
   if magpie group "$id" >/dev/null 2>&1; then
     if [ "$DRY" = 1 ]; then
-      run magpie group set "$id" "classifier=$CLASSIFIER" effort=auto "context=$ctx"
-    elif magpie group set "$id" "classifier=$CLASSIFIER" effort=auto "context=$ctx" >/dev/null 2>&1; then
-      ok "group/$id: classifier=$CLASSIFIER · effort=auto · context=$ctx"
+      run magpie group set "$id" "classifier=$CLASSIFIER" effort=auto
+    elif magpie group set "$id" "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
+      ok "group/$id: classifier=$CLASSIFIER · effort=auto"
     else
-      warn "group/$id: không đặt được classifier/effort/context"
+      warn "group/$id: không đặt được classifier/effort"
     fi
   fi
 }
-apply_agent_rules leader 200k
 for id in review reviewplan coder tester tester-2 tester-3; do
-  apply_agent_rules "$id" 197k
+  apply_agent_rules "$id"
 done
+# main: context 131k như máy tham chiếu.
+if magpie group main >/dev/null 2>&1; then
+  if [ "$DRY" = 1 ]; then
+    run magpie group set main context=131000
+  elif magpie group set main context=131000 >/dev/null 2>&1; then
+    ok "group/main: context=131000"
+  else
+    warn "group/main: không đặt được context=131000"
+  fi
+fi
 
 say ""
 if [ "$DRY" = 1 ]; then

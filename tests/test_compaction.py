@@ -92,15 +92,14 @@ class CompactionSetterTests(unittest.TestCase):
 
 
 class CompactionInstallTests(unittest.TestCase):
-    def test_setup_groups_defines_compress_rotate_group(self) -> None:
+    def test_setup_groups_defines_compress_order_group(self) -> None:
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
         self.assertIn("COMPRESS_MODELS=(", groups)
-        self.assertIn("make_rotate_group", groups)
-        self.assertIn('make_rotate_group "compress" compress "${COMPRESS_MODELS[@]}"', groups)
+        self.assertIn('make_group "compress" compress off "low" - "${COMPRESS_MODELS[@]}"', groups)
         self.assertIn("workbuddy-ai/deepseek-v4.1-flash", groups)
         self.assertIn("tokenharbor/deepseek-v4.1-flash:free", groups)
-        self.assertIn("routing=rotate", groups)
-        self.assertIn("levels=none", groups)
+        self.assertNotIn("routing=rotate", groups)
+        self.assertNotIn("levels=none", groups)
 
     def test_setup_agents_prefers_compress_for_compaction(self) -> None:
         agents = (SCRIPTS / "setup-agents.sh").read_text(encoding="utf-8")

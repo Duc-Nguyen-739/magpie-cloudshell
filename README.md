@@ -1,7 +1,7 @@
 # magpie trên Cloud Shell — cài một lần, chỉ còn đăng nhập
 
-Dựng lại **đúng** cấu hình magpie đang chạy trên một máy Cloud Shell thật: 20 provider
-(16 bật), 8 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
+Dựng lại **đúng** cấu hình magpie đang chạy trên một máy Cloud Shell thật: 27 provider
+(22 bật), 9 routing group mẫu, OpenCode + OpenChamber → `group/leader`, chạy
 headless không cần systemd, và hai lệnh `openchamber` / `openmagpie` in ra **link web đã
 kèm key** — bấm là vào, không phải dán gì. Model trong group do bạn tự chọn; repo không
 đồng bộ ladder từ máy tham chiếu.
@@ -177,13 +177,15 @@ Chi tiết: [`docs/sybil-provider.md`](docs/sybil-provider.md).
    doc Jev.
 6. Bật gateway + web UI, in link đã kèm key.
 7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision +
-   `visionEffort=max`, image gen, redaction, check-in AutoClaw, cỡ chữ…), bật
-   `opencode-zen` nhưng chỉ expose `jev-1.13-free`, bật `opencode-zen-free` (free
-   tier hoạt động lại 2026-11-25); **giá model (input/output/cache)**
+   `visionEffort=max`, image gen, redaction, check-in AutoClaw/WorkBuddy, `checkinAt=00:10`,
+   `compactAt=200000`, cỡ chữ…), bật `opencode-zen` nhưng chỉ expose `jev-1.13-free`,
+   bật `opencode-zen-free` (free tier hoạt động lại 2026-11-25) và `agnes`; tắt
+   `copilot`/`kilo`/`xingchi`/`cline`/`autoclaw`; **giá model (input/output/cache)**
    của WorkBuddy/Xingchi, context/output/reasoning của FreePi qua
    `scripts/setup-model-settings.sh`; settings giao diện OpenChamber qua
    `scripts/setup-openchamber.sh` (seed `config/openchamber-settings.json`, chỉ thêm
-   khoá thiếu).
+   khoá thiếu; OpenChamber 2.12 tách hồ sơ sang `preferences.json` nên script ghi cả
+   hai file khi preferences đã có).
 8. Tạo group còn thiếu + trỏ agent (chưa có model thì đăng nhập xong sẽ tự tạo).
    `finish.sh` không reset ladder đã có — model trong group do bạn chọn.
 9. In việc còn lại: đăng nhập.
@@ -278,14 +280,17 @@ không reset group đã có. Bạn tự chọn model bằng
 | `tester` | chạy test, báo lỗi | `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-2` | tester độc lập | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-3` | tester thứ ba | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `compress` | nén hội thoại OpenCode V2, `routing=rotate`, `levels=none` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` |
+| `compress` | nén hội thoại OpenCode V2, `routing=order`, `levels=low` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` |
 | `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` |
 
-Chín group mẫu: tám group vai dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; `group/compress` dùng `routing=rotate`, `levels=none`,
-không classifier; không group nào có rule. Levels hiện tại: `main` `low,high,max`;
-`leader` `max`; `review`/`reviewplan`/`coder`/ba tester `low,high,max`.
-`group/free` do bạn tự tạo và tự quản ladder.
+Chín group mẫu: sáu group subagent (`review`, `reviewplan`, `coder`, `tester`,
+`tester-2`, `tester-3`) dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; `leader` chỉ có `levels=max` (không classifier/effort);
+`main` có classifier/effort + `context=131000`; `group/compress` dùng
+`routing=order`, `levels=low`, không classifier/effort; không group nào có rule.
+Levels hiện tại: `main` `low,high,max`; `leader` `max`;
+`review`/`reviewplan`/`coder`/ba tester `low,high,max`. `group/free` do bạn tự tạo và
+tự quản ladder.
 
 OpenCode V2 nén hội thoại bằng `agents.compaction.model = magpie/group/compress` kèm
 `compaction.auto/background: true`, `buffer: "25%"`, `keep.tokens: 30000`;
@@ -447,9 +452,9 @@ scripts/
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)
   sync-agents.py            đồng bộ profile an toàn (check/dry-run/apply/install-missing)
   install-chrome.sh         Chrome thật + Xvfb cho chrome-devtools headful (Google không cho đăng nhập headless)
-  setup-mcp.sh              MCP: magpie-sessions/vision/search, Cloudflare docs, Chrome DevTools headful dưới xvfb-run (magpie-browser tắt)
+  setup-mcp.sh              MCP: magpie-sessions/vision/search/settings, Cloudflare docs, Chrome DevTools headful dưới xvfb-run (magpie-browser tắt)
   setup-settings.sh         settings.json + trạng thái provider (chỉ thêm khoá thiếu)
-  setup-openchamber.sh      settings giao diện OpenChamber (chỉ thêm khoá thiếu)
+  setup-openchamber.sh      settings giao diện OpenChamber — settings.json + preferences.json (chỉ thêm khoá thiếu)
   setup-model-settings.sh   giá input/output/cache, context/output, efforts, API, FreePi
   autoclaw-link.sh          in link localhost/preview để đăng nhập AutoClaw
   agnes-link.sh             trang local để đăng nhập Agnes (dán API key)

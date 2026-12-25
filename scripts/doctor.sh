@@ -140,9 +140,9 @@ for id in freepi freepi2 freepi3 freepi4 freepi5 freepi6 freepi7; do
   if printf '%s\n' "$freepi_providers" | awk -v id="$id" '$2 == id { found = 1 } END { exit !found }'; then
     out="$(magpie model output "$m" 2>/dev/null | awk 'NR==1 {print $1}')"
     case "$out" in
-      32768|32k) ok "$m: output $out" ;;
-      '')        warn "$m: chưa có model (kiểm tra đăng nhập/expose)" ;;
-      *)         warn "$m: output $out (nên là 32768) — chạy setup-model-settings.sh" ;;
+      943718|943k) ok "$m: output $out" ;;
+      '')          warn "$m: chưa có model (kiểm tra đăng nhập/expose)" ;;
+      *)           warn "$m: output $out (nên là 943718) — chạy setup-model-settings.sh" ;;
     esac
   fi
 done

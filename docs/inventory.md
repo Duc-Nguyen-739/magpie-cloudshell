@@ -2,7 +2,7 @@
 
 Tài liệu này ghi lại **chính xác** những gì đang chạy trên máy đã dựng repo này, để
 người/agent cài lại máy khác biết đích cần đạt tới. Số liệu lấy trực tiếp từ máy
-(2026-12-12, magpie `0.1.6293`, OpenCode `v2.5.1`, OpenChamber `2.10.0`).
+(2026-12-25, magpie `0.1.7638`, OpenCode `v2.6.7`, OpenChamber `2.12.0`).
 
 > **Model trong group không thuộc phạm vi đồng bộ.** Máy này đã đổi ladder nhiều lần;
 > repo chỉ giữ ladder **mẫu** để tạo group, còn người dùng tự chọn model. Phần cần
@@ -36,9 +36,9 @@ Tiến trình: một supervisor (`magpie-headless`, vòng lặp bash) chạy `ma
 
 | Thành phần | Phiên bản | Đường dẫn | Ghi chú |
 |---|---|---|---|
-| magpie | 0.1.6293 | `~/.local/bin/magpie` | bản terminal (`MAGPIE_CLI=1`) |
-| OpenCode | v2.5.1 | `~/.opencode/bin/opencode` | cài bằng script curl; config `opencode.jsonc` |
-| OpenChamber | 2.10.0 | `~/.npm-global/bin/openchamber` | npm global, `@openchamber/web` |
+| magpie | 0.1.7638 | `~/.local/bin/magpie` | bản terminal (`MAGPIE_CLI=1`) |
+| OpenCode | v2.6.7 | `~/.opencode/bin/opencode` | cài bằng script curl; config `opencode.jsonc` |
+| OpenChamber | 2.12.0 | `~/.npm-global/bin/openchamber` | npm global, `@openchamber/web` |
 | bun (cho plugin) | tự tải | `~/.cache/magpie/bun/` | magpie tự tải khi cần plugin |
 
 Lệnh tiện dụng tự viết trong `~/.local/bin`:
@@ -53,40 +53,48 @@ Lệnh tiện dụng tự viết trong `~/.local/bin`:
 | `autoclaw-link` | in link đăng nhập AutoClaw |
 | `agnes-link` | trang local đăng nhập Agnes |
 
-## Provider (20 hiện trong `magpie providers` — 16 bật, 4 tắt)
+## Provider (27 hiện trong `magpie providers` — 22 bật, 5 tắt)
 
 `providers.json` còn record `qoder` và `antigravity`, nhưng `magpie providers` không
-hiện vì thiếu plugin. `kiro`/`groq` đã cài plugin nhưng chưa đăng nhập nên không
+hiện vì thiếu plugin. `kiro` và `sybil` đã cài plugin nhưng chưa đăng nhập nên không
 xuất hiện.
 
 | id | Tên | Xác thực | Model expose | Trạng thái |
 |---|---|---|---|---|
-| `workbuddy-ai` | WorkBuddy AI | OAuth web (plugin) | 4 / 29 | **bật**; `deepseek-v4.1-flash-sg`, `deepseek-v4.1-flash`, `minimax-m4`, `hy4flash-free` |
-| `tokenharbor` | TokenHarbor | plugin | 2 / 99 | **bật**; `deepseek-v4.1-flash:free`, `muse-ember-1.1:free` |
-| `autoclaw` | AutoClaw (Zhipu) | OAuth Google/z.ai (plugin 0.2.9) | 1 / 4 | **bật**; `zai_glm-5.3-flash` |
-| `freepi` | FreePi | OAuth (plugin npm) | 1 / 33 | **bật**; `deepseek-v4.1-flash`; `routing=drain` |
-| `freepi2` | FreePi2 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi2` |
-| `freepi3` | FreePi3 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi3` |
-| `freepi4` | FreePi4 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi4` |
-| `freepi5` | FreePi5 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi5` |
-| `freepi6` | FreePi6 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi6` |
-| `freepi7` | FreePi7 | OAuth (plugin riêng) | 4 / 33 | **bật**; kho `~/.freepi7` |
+| `workbuddy-ai` | WorkBuddy AI | OAuth web (plugin) | 3 / 33 | **bật**; `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `kimi-k3.2-flash-paid` |
+| `tokenharbor` | TokenHarbor | plugin | 1 / 105 | **bật**; `deepseek-v4.1-flash:free` |
+| `autoclaw` | AutoClaw (Zhipu) | OAuth Google/z.ai (plugin 0.2.9) | 1 / 4 | **tắt**; `zai_glm-5.3-flash` |
+| `freepi` | FreePi | OAuth (plugin npm) | 2 / 36 | **bật**; `deepseek-v4.1-flash`, `deepseek-v4.1-flash-1214`; `routing=drain` |
+| `freepi2` | FreePi2 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi2` |
+| `freepi3` | FreePi3 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi3` |
+| `freepi4` | FreePi4 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi4` |
+| `freepi5` | FreePi5 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi5` |
+| `freepi6` | FreePi6 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi6` |
+| `freepi7` | FreePi7 | OAuth (plugin riêng) | 4 / 36 | **bật**; kho `~/.freepi7` |
+| `freepi8` | Pi - Leader | API key (FreePi Inference) | 1 / 1 | **bật**; `deepseek-v4.1-flash` |
+| `pi-reviewer` | Pi - Reviewer | API key | 1 / 1 | **bật** |
+| `pi-reviewer-plan` | Pi - Reviewer Plan | API key | 1 / 1 | **bật** |
+| `pi-coder` | Pi - Coder | API key | 1 / 1 | **bật** |
+| `pi-tester` | Pi - Tester | API key | 1 / 1 | **bật** |
+| `pi-tester2` | Pi - Tester 2 | API key | 1 / 1 | **bật** |
+| `pi-tester3` | Pi - Tester 3 | API key | 1 / 1 | **bật** |
 | `opencode-zen` | OpenCode Zen | API key | 1 / 56 | **bật**, chỉ expose `jev-1.13-free` làm classifier |
-| `opencode-zen-free` | OpenCode Zen Free | plugin, key công khai | 2 / 11 | **bật**; `deepseek-v4.1-flash-free`, `seaglass-alpha-free` |
-| `openrouter` | OpenRouter | API key | 1 / 452 | **bật**; `openrouter/free` |
-| `nvidia` | NVIDIA NIM | API key | 3 / 24 | **bật**; Nemotron 3 Ultra + 3.5 Lightning/Super VL |
-| `cline` | Cline | plugin | 1 / 368 | **bật**; `scaledown/toolcall:free` |
-| `aihubmix` | AiHubMix | API key | 1 / 618 | **bật**; `muse-ember-1.1-free` |
-| `copilot` | Copilot | OAuth GitHub | 1 / 24 | **tắt** |
-| `agnes` | Agnes | plugin | 1 / 5 | **tắt** |
+| `opencode-zen-free` | OpenCode Zen Free | plugin, key công khai | 1 / 9 | **bật**; `deepseek-v4.1-flash-free` |
+| `openrouter` | OpenRouter | API key | 1 / 443 | **bật**; `nvidia/nemotron-3.5-lightning:free` |
+| `nvidia` | NVIDIA NIM | API key | 1 / 26 | **bật**; `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| `cline` | Cline | plugin | 1 / 368 | **tắt**; `scaledown/toolcall:free` |
+| `aihubmix` | AiHubMix | API key | 1 / 614 | **bật**; `particle-1-free` |
+| `agnes` | Agnes | plugin | 1 / 5 | **bật**; `agnes-3.0-flash` |
+| `copilot` | Copilot | OAuth GitHub | 1 / 7 | **tắt** |
 | `kilo` | Kilo Gateway | API key | 1 / 413 | **tắt** |
 | `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **tắt**; `gpt-6.1-sol` (Responses API) |
 
 `agy-cli` **không cài** trên máy này. `scripts/plugins.sh` cài bộ plugin nền tảng
-(14 entry); máy này còn vài plugin thử nghiệm (TokenHarbor, các bản FreePi trùng)
-không đưa vào repo.
+(14 entry) + 7 Pi - * + Sybil; máy này còn plugin thử nghiệm TokenHarbor
+(`github:m0eak/magpie-plugin-tokenharbor`) không đưa vào repo. `sybil` và `kiro` đã
+cài plugin nhưng chưa đăng nhập.
 
-## Plugin (14 entry)
+## Plugin (14 entry nền tảng + 7 Pi - * + Sybil)
 
 ```
 @magpie-community/opencode-autoclaw-auth@0.2.9     autoclaw, autoclaw-cn
@@ -103,7 +111,14 @@ github:van90bg/magpie-freepi-hybrid                freepi
 ~/.local/src/FreePiLogin5                           freepi5
 ~/.local/src/FreePiLogin6                           freepi6
 ~/.local/src/FreePiLogin7                           freepi7
+~/.local/src/FreePiLogin8                           freepi8 (Pi - Leader)
+~/.local/src/PiReviewer … PiTester3                 pi-reviewer … pi-tester3
+~/.local/src/Sybil                                  sybil
 ```
+
+Máy tham chiếu hiện có thêm plugin thử nghiệm
+`github:m0eak/magpie-plugin-tokenharbor` (provider `tokenharbor`), không nằm trong
+`scripts/plugins.sh`; chỉ cài khi người dùng tự thêm.
 
 `freepi` chính dùng plugin hybrid công khai `github:van90bg/magpie-freepi-hybrid`.
 FreePi2–FreePi7 là sáu plugin **không cài từ npm**: repo private
@@ -112,21 +127,23 @@ FreePi2–FreePi7 là sáu plugin **không cài từ npm**: repo private
 khi tải tarball GitHub → 404). Máy khác cần được cấp quyền đọc sáu repo đó, hoặc bỏ
 qua và chạy với FreePi chính. AutoClaw đang chạy **0.2.9**.
 
-Máy tham chiếu hiện có thêm vài entry thử nghiệm: `tokenharbor`
-(`github:m0eak/magpie-plugin-tokenharbor`), `github:yukiryo/magpie-plugin-agnes`,
-bản FreePi cũ trùng (`magpie-freepi-auth@latest` và
-`node_modules/magpie-freepi-auth`) và `FreePiLogin1`. Chúng không nằm trong
-`scripts/plugins.sh`; chỉ cài khi người dùng tự thêm.
+Máy tham chiếu hiện có thêm vài entry thử nghiệm (không nằm trong `scripts/plugins.sh`):
+`tokenharbor` (`github:m0eak/magpie-plugin-tokenharbor`).
 
 ## Routing group
 
-Máy này có 9 group tự đặt (8 group vai + `group/compress`) + `group/free` + group `auto/*`.
-**Ladder dưới đây là trạng thái hiện tại, không phải yêu cầu cài đặt** — model do
-người dùng chọn.
+Máy này có 9 group tự đặt (8 group vai + `group/compress`) + `group/free` + group
+`kimi-k3.2-flash` + group `auto/*`. **Ladder dưới đây chỉ là ví dụ; repo không đồng
+bộ ladder** — model do người dùng chọn (xem `magpie groups` để biết ladder hiện tại).
+Cấu trúc group cần khớp: `leader` chỉ `levels=max` (không classifier/effort); `main`
+có classifier/effort + `context=131000`; sáu group subagent (`review`, `reviewplan`,
+`coder`, `tester`, `tester-2`, `tester-3`) có classifier/effort + levels
+`low,high,max` (không đặt context); `compress` có `routing=order`, `stays=off`,
+`levels=low`, không classifier/effort.
 
-| Group | stays | levels | Model hiện tại |
+| Group | stays | levels | Model (ví dụ) |
 |---|---|---|---|
-| `leader` | `turn` | `max` | `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
+| `leader` | `turn` | `max` | `workbuddy-ai/kimi-k3.2-flash:max` → `workbuddy-ai/kimi-k3.2-flash-paid` → `workbuddy-ai/minimax-m4:max` → `workbuddy-ai/deepseek-v4.1-flash:max` |
 | `main` | `session` | `low,high,max` | `freepi/deepseek-v4.1-flash` → `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash` |
 | `review` | `turn` | `low,high,max` | `freepi3/deepseek-v4.1-flash-1214` → `freepi7/deepseek-v4.1-flash-1214` → `pi-reviewer/deepseek-v4.1-flash` → `freepi8/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `reviewplan` | `turn` | `low,high,max` | `freepi2/deepseek-v4.1-flash-1214` → `pi-reviewer-plan/deepseek-v4.1-flash` → `tokenharbor/deepseek-v4.1-flash:free` → `workbuddy-ai/deepseek-v4.1-flash` |
@@ -134,14 +151,17 @@ người dùng chọn.
 | `tester` | `turn` | `low,high,max` | `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-2` | `turn` | `low,high,max` | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-3` | `turn` | `low,high,max` | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `compress` | `auto` | `none` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` (rotate) |
-| `free` | `auto` | — | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` (rotate) |
+| `compress` | `off` | `low` | `opencode-zen-free/deepseek-v4.1-flash-free` → `aihubmix/particle-1-free` → `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `workbuddy-ai/deepseek-v4.1-flash` (order) |
+| `free` | `off` | `none` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `openrouter/nvidia/nemotron-3.5-lightning:free` → `agnes/agnes-3.0-flash` → `aihubmix/particle-1-free` (rotate) |
 
-Tám group vai dùng `routing=order`, `effort=auto`, classifier
-`opencode-zen/jev-1.13-free`; không group nào có rule. `group/compress` dùng
-`routing=rotate`, `levels=none`, không classifier (nén hội thoại OpenCode V2).
-`group/free` là group cho tác vụ phụ (title, tóm tắt, docs) của OpenCode/OpenChamber,
-do người dùng tạo và quản ladder.
+Sáu group subagent dùng `routing=order`, `effort=auto`, classifier
+`opencode-zen/jev-1.13-free`; `group/leader` chỉ `routing=order`, `stays=turn`,
+`levels=max`; `group/main` dùng classifier/effort + `context=131000`; không group nào
+có rule. `group/compress` dùng `routing=order`, `stays=off`, `levels=low`, không
+classifier (nén hội thoại OpenCode V2). `group/free` là group cho tác vụ phụ (title,
+tóm tắt, docs) của OpenCode/OpenChamber, do người dùng tạo và quản ladder. Group
+`kimi-k3.2-flash` (`routing=smart`, `stays=auto`) do người dùng tạo; `auto/*` do magpie
+tự sinh.
 
 ## Agent được magpie quản lý
 
@@ -171,9 +191,10 @@ do người dùng tạo và quản ladder.
   `kira`, `tokenharbor`, `tokenhabor`, `openrouter`, `kiro`, `amdradeon`, `dsh`,
   `bynara`). Đây là relay/key riêng, repo không kèm.
 - MCP: `cloudflare-docs`, `magpie-web-search`, `magpie-sessions`, `magpie-vision`,
-  `chrome-devtools` (5 đồng bộ), cộng `appscript` **local** (Google Workspace MCP,
-  `local: true` trong library nên không đi theo repo) và `chrome-live` (entry tay
-  trong `opencode.jsonc`, trỏ Chrome debug cổng 9222).
+  `chrome-devtools` (5 đồng bộ cho gemini/agy/opencode) + `magpie-settings` (chỉ
+  `opencode`), cộng `appscript` **local** (Google Workspace MCP, `local: true` trong
+  library nên không đi theo repo) và `chrome-live` (entry tay trong `opencode.jsonc`,
+  trỏ Chrome debug cổng 9222). Library bật hub `magpie` (`mcpHub: true`).
 - Instructions toàn cục: `~/.config/opencode/AGENTS.md` (tiếng Việt + phong cách);
   bản mẫu ở `config/opencode/AGENTS.md`.
 - Agent tự viết: `leader.md` (primary, `group/leader#max`), `review.md`,
@@ -189,8 +210,10 @@ do người dùng tạo và quản ladder.
 
 ## OpenChamber
 
-`~/.config/openchamber/settings.json` — phần do repo đặt (seed
-`config/openchamber-settings.json`, `scripts/setup-openchamber.sh` chỉ thêm khoá thiếu):
+`~/.config/openchamber/settings.json` (và `preferences.json` từ OpenChamber 2.12 cho
+settings hồ sơ) — phần do repo đặt (seed `config/openchamber-settings.json`,
+`scripts/setup-openchamber.sh` chỉ thêm khoá thiếu, ghi cả hai file khi preferences đã
+có):
 
 | Khoá | Giá trị |
 |---|---|
@@ -203,23 +226,28 @@ do người dùng tạo và quản ladder.
 | `themeVariant` / `themeId` / `darkThemeId` | `dark` / `onedarkpro-dark` / `onedarkpro-dark` |
 | `lightThemeId` / `useSystemTheme` | `onedarkpro-light` / `false` |
 | `fontSize` / `editorFontSize` / `terminalFontSize` / `padding` | `110` / `12` / `12` / `100` |
-| `responseStyleEnabled` / `responseStylePreset` | `true` / `detailed` |
 | `permissionDefaultMode` | `auto` |
 | `autoDeleteEnabled` / `autoDeleteAfterDays` | `true` / `3` |
 | `sessionRetentionAction` / `sessionRetentionOnlyArchived` | `delete` / `false` |
 | `sidebarProjectSortOrder` / `sidebarSessionGroupingMode` | `manual` / `by-worktree` |
 | `activityRenderMode` | `summary` |
 | `chatRenderMode` | `live` |
-| `expandAllSteps` / `keepEarlierReplies` / `keepStepNotes` | `true` |
-| `messageSearchEnabled` / `messageSearchReasoningEnabled` | `true` |
+| `expandAllSteps` / `keepStepNotes` | `true` |
+| `showTurnChangedFiles` / `notifyOnSubagentErrors` | `true` / `true` |
+| `agentWorkflowAutoApprove` / `agentWorkflowAutoApproveLeads` | `false` / `true` |
+| `chatsDefaultAgent` / `chatsDefaultModel` / `chatsDefaultVariant` | `build` / `magpie/workbuddy-ai/deepseek-v4.1-flash` / `max` |
+| `inputHistoryLimit` | `40` |
+| `terminalLoginShells` | `["auto"]` |
+| `tunnelMode` / `tunnelProvider` | `quick` / `cloudflare` |
+| `nodeIcon` / `pwaAppName` | `cloud` / `OpenChamber - AI Coding Assistant` |
 | `notifyOnCompletion/Error/PullRequests/Question/Subtasks` | `true` |
 | `notifyOnWaitingOnYou` / `notifyOnWorkDone` | `false` |
-| `globalBehaviorPrompt` | nội dung `config/opencode/AGENTS.md` (máy này đang trống vì app chạy khi script chạy; máy mới đặt lúc cài) |
+| `globalBehaviorPrompt` | nội dung `config/opencode/AGENTS.md` |
 
 Các khoá theo phiên/dự án (`projects`, `permissionAutoAccept`, `lastSelectedModel`,
 `favoriteModels`, `recentModels`, `lastUsedEfforts`…) là dữ liệu máy, **không** đưa
-vào seed. `magpie openchamber` in ra `~/.config/openchamber/preferences.json`, nhưng
-file thực tế OpenChamber đọc/ghi là `settings.json`.
+vào seed. OpenChamber 2.12 lưu settings hồ sơ trong `preferences.json` (và giữ bản
+legacy trong `settings.json`); `setup-openchamber.sh` ghi cả hai file khi cần.
 
 ## Settings của magpie (`settings.json`)
 
@@ -229,6 +257,9 @@ file thực tế OpenChamber đọc/ghi là `settings.json`.
 | `lang` | `system` | theo ngôn ngữ hệ thống |
 | `tray` | `panel` | menu bar mở panel |
 | `currency` | `usd` | giá hiển thị bằng USD |
+| `checkinAt` / `clockZones` | `00:10` / `{"checkinAt": "Asia/Saigon"}` | giờ điểm danh |
+| `compactAt` | `200000` | ngưỡng nén mặc định |
+| `useForHintOff` | `true` | dùng cho gợi ý khi tắt |
 | `updateEvery` | `360` | kiểm tra cập nhật mỗi 360 phút |
 | `vision` | `workbuddy-ai/hy4flash-free` | model đọc ảnh cho tool vision |
 | `visionEffort` | `max` | mức reasoning khi đọc ảnh |
@@ -240,7 +271,7 @@ file thực tế OpenChamber đọc/ghi là `settings.json`.
 | `trayUsageEvery` | `3` | nhịp cập nhật usage trên tray |
 | `textSize` | `110` | cỡ chữ UI (khoá cũ; OpenChamber dùng `fontSize`) |
 | `sessionReads` | `{asked: true, all: true}` | đã cho phép đọc lại phiên |
-| `pluginCheckins` | `{autoclaw: true, qoder: true}` | điểm danh hằng ngày |
+| `pluginCheckins` | `{autoclaw: true, qoder: true, workbuddy-ai: true}` | điểm danh hằng ngày |
 | `usageOrder` | `freepi, workbuddy-ai, freepi2…7, opencode-zen-free, openrouter, xingchi, opencode-zen, autoclaw` | thứ tự provider trong bảng usage |
 | `modelEfforts` | FreePi 1–7: `low,high,max` (cả `particle`, `glm-5.3-flash`) | override `low,medium,high,max` giữ `max` |
 | `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash` + `deepseek-v4.1-flash-1214`: `943718`; `particle`, `glm-5.3-flash`: `32768` | output theo FreePi công bố / cap model phụ |
@@ -277,7 +308,7 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | | |
 |---|---|
 | Instructions | chưa có |
-| MCP servers | `magpie-sessions`, `magpie-vision`, `magpie-web-search`, `cloudflare-docs`, `chrome-devtools` → gemini, agy, opencode; `magpie-settings` và `chrome-launcher` có entry nhưng **không gán agent**; `magpie-browser` có entry, không gán agent (cần Chrome/Edge thật + extension); `appscript` là **local** (Google Workspace MCP, không sync); `chrome-live` chỉ nằm trong `opencode.jsonc`, không vào library |
+| MCP servers | `magpie-sessions`, `magpie-vision`, `magpie-web-search`, `cloudflare-docs`, `chrome-devtools` → gemini, agy, opencode; `magpie-settings` → **opencode**; `chrome-launcher` có entry nhưng **không gán agent**; `magpie-browser` có entry, không gán agent (cần Chrome/Edge thật + extension); `appscript` là **local** (Google Workspace MCP, không sync); `chrome-live` chỉ nằm trong `opencode.jsonc`, không vào library |
 | Skills | 13 skill trong library: `banner-design`, `brand`, `design`, `design-system`, `find-skills`, `hallmark`, `impeccable`, `magpie-quota`, `magpie-sessions`, `magpie-setup`, `slides`, `ui-styling`, `ui-ux-pro-max`; agent **không** nạp các skill này (trừ hai ngoại lệ `magpie-sessions`, `magpie-quota`) |
 | Web search | You.com (miễn phí, không key, 100 lượt/ngày) |
 | Gateway keys | chưa có |
@@ -342,7 +373,7 @@ Tester 3    ─→ group/tester-3        ─┤
 OpenCode small / OpenChamber small ─→ group/free
 OpenCode compaction                 ─→ group/compress
 
-Provider theo group (hiện tại):
+Provider theo group (ví dụ — ladder do người dùng chọn):
   leader      workbuddy-ai
   main        freepi, workbuddy-ai, autoclaw
   review      freepi3, freepi7, pi-reviewer (freepi8), tokenharbor, workbuddy-ai
