@@ -71,6 +71,18 @@ dù HTTP header đã là 200.
   không đưa vào OpenCode). Cấu hình: `magpie provider set xingchi
   responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0`
   và `magpie model api xingchi/gpt-6.3-astra responses`.
+- **429/502 và treo session (2026-12-27):** relay có lúc trả 429 `Upstream rate limit
+  exceeded, please retry later` (không có Retry-After) và 502 `Upstream service
+  temporarily unavailable` cho cả hai key Duc/Duc2 khi nhiều request lớn chạy song song.
+  Mặc định magpie rest key 1→2→… phút, thử lại cùng key rồi mới sang key/group kế;
+  session review/reviewplan trông như treo ~7 phút. Đã giảm bằng:
+  `magpie provider limit-rest xingchi quota` (429 tạm thời không rest key),
+  `limit-rest-cap xingchi 5m`, `retry-in-place xingchi no`, `retries xingchi count=0`
+  (chuyển key/group kế ngay), `provider set xingchi routing=rotate` (chia Duc/Duc2), và
+  `group set review/reviewplan levels=low,high,max effort=agent` để Jev không tự nâng
+  `#high` lên `max` (giảm token/rate limit). Đây là các phòng ngừa phía magpie; 429/502
+  gốc vẫn thuộc pool upstream Xingchi, không sửa được từ repo — khi cả 2 key bị chặn,
+  group sẽ fallback sang FreePi/WorkBuddy.
 - `gpt-6-astra` hỏng theo kiểu này từ 2026-11-17 (4/4 lần 503, balance vẫn còn) → đã bỏ
   khỏi `group/leader`. Muốn thử lại: `magpie provider test xingchi gpt-6-astra`.
 - `gpt-6.1-sol` sống, nhưng upstream nhồi sẵn ~4.200 `prompt_tokens` system prompt vào

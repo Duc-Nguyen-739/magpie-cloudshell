@@ -53,14 +53,14 @@ magpie group set leader levels=max
 ### `group/review` — khảo sát codebase và viết plan
 
 `stays=turn` để sau này thêm bậc failover mà không phải đổi kiểu giữ hội thoại.
-Levels `low,high,max`, classifier `opencode-zen/jev-1.13-free` + `effort=auto` như
-các group khác.
+Levels `low,high,max` (không mở `xhigh`), `effort=agent` để tôn trọng `#high` trong
+agent file — Jev không tự nâng lên `max` (tránh tốn token/429).
 
 ```sh
 magpie group add "Review" \
   models=freepi/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set review levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set review levels=low,high,max effort=agent
 ```
 
 Repo đã có ba bậc; thêm bằng `magpie group set review models+=<provider/model>`. Nên
@@ -69,14 +69,14 @@ Repo đã có ba bậc; thêm bằng `magpie group set review models+=<provider/
 ### `group/reviewplan` — kiểm chứng/sửa plan và audit cuối
 
 Dùng tài khoản FreePi chính để không giành slot với `review`; WorkBuddy dự phòng.
-Cùng levels/classifier với `group/review`; hiện chưa có model khác family nên việc
+Cùng levels/effort với `group/review`; hiện chưa có model khác family nên việc
 kiểm chứng chưa độc lập hoàn toàn. Thêm model khác family khi có điều kiện.
 
 ```sh
 magpie group add "Reviewplan" \
   models=freepi5/deepseek-v4.1-flash:high,workbuddy-ai/deepseek-v4.1-flash-sg:high,workbuddy-ai/hy4flash-free:high \
   routing=order stays=turn
-magpie group set reviewplan levels=low,high,max classifier=opencode-zen/jev-1.13-free effort=auto
+magpie group set reviewplan levels=low,high,max effort=agent
 ```
 
 `scripts/setup-groups.sh` chỉ tạo hai group này khi thiếu; `--force` **không** reset

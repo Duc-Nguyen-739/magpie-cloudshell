@@ -50,11 +50,34 @@ else
 fi
 
 # Luôn đảm bảo cổng Responses + stream-only + User-Agent qua được relay Xingchi.
+# routing=rotate chia request giữa Duc/Duc2 khi có nhiều key.
 if magpie provider set "$PROVIDER" \
-    responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0 >/dev/null 2>&1; then
-  ok "Xingchi: responses + stream=only + User-Agent opencode/2.3.0"
+    responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0 routing=rotate >/dev/null 2>&1; then
+  ok "Xingchi: responses + stream=only + User-Agent opencode/2.3.0 + routing=rotate"
 else
-  warn "Xingchi: không đặt được endpoint Responses/stream/User-Agent"
+  warn "Xingchi: không đặt được endpoint Responses/stream/User-Agent/routing"
+fi
+# Relay Xingchi trả 429/502 không kèm Retry-After: đừng để magpie nghỉ key 1→2→… phút
+# và thử lại cùng key nhiều lần; chuyển key/group kế tiếp ngay để session không treo.
+if magpie provider limit-rest "$PROVIDER" quota >/dev/null 2>&1; then
+  ok "Xingchi: limit-rest=quota (429 tạm thời không rest key)"
+else
+  warn "Xingchi: không đặt được limit-rest=quota"
+fi
+if magpie provider limit-rest-cap "$PROVIDER" 5m >/dev/null 2>&1; then
+  ok "Xingchi: limit-rest-cap=5m"
+else
+  warn "Xingchi: không đặt được limit-rest-cap=5m"
+fi
+if magpie provider retry-in-place "$PROVIDER" no >/dev/null 2>&1; then
+  ok "Xingchi: retry-in-place=no"
+else
+  warn "Xingchi: không đặt được retry-in-place=no"
+fi
+if magpie provider retries "$PROVIDER" count=0 >/dev/null 2>&1; then
+  ok "Xingchi: retries count=0"
+else
+  warn "Xingchi: không đặt được retries count=0"
 fi
 if magpie model api xingchi/gpt-6.3-astra responses >/dev/null 2>&1; then
   ok "xingchi/gpt-6.3-astra: Responses API"

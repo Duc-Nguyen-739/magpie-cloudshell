@@ -21,6 +21,11 @@ class XingchiProviderTests(unittest.TestCase):
         self.assertIn("responses=https://api.xingchiapi.com", text)
         self.assertIn("stream=only", text)
         self.assertIn("header.User-Agent=opencode/2.3.0", text)
+        self.assertIn("routing=rotate", text)
+        self.assertIn("magpie provider limit-rest \"$PROVIDER\" quota", text)
+        self.assertIn("magpie provider limit-rest-cap \"$PROVIDER\" 5m", text)
+        self.assertIn("magpie provider retry-in-place \"$PROVIDER\" no", text)
+        self.assertIn("magpie provider retries \"$PROVIDER\" count=0", text)
         self.assertIn("magpie model api xingchi/gpt-6.3-astra responses", text)
         # Không được chứa key thật (sk-... dài); placeholder là key giả duy nhất.
         self.assertNotRegex(text, r"sk-[A-Za-z0-9]{20,}")
@@ -43,6 +48,10 @@ class XingchiProviderTests(unittest.TestCase):
         self.assertIn("--tier 272k 16,60,0.8,20", model)
         self.assertIn("--context 922000 --output 128000", model)
         self.assertIn("--reasoning high,max", model)
+        groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
+        self.assertIn('for id in review reviewplan; do', groups)
+        self.assertIn('magpie group set "$id" levels=low,high,max effort=agent', groups)
+        self.assertNotIn('for id in review reviewplan coder tester tester-2 tester-3; do', groups)
 
     def test_setup_settings_keeps_xingchi_on(self) -> None:
         settings = (SCRIPTS / "setup-settings.sh").read_text(encoding="utf-8")

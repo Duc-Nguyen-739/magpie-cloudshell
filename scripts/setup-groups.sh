@@ -123,7 +123,7 @@ make_group() { # <tên> <id> <stays> <levels> <classifier|-> <model…>
   fi
 }
 
-# Như make_group nhưng có classifier và KHÔNG BAO GIỜ reset, kể cả --force:
+# Như make_group nhưng KHÔNG BAO GIỜ reset, kể cả --force:
 # review và reviewplan là hai group người dùng tự thêm model vào ladder sau khi
 # cài. Muốn reset: magpie group rm <id> rồi chạy lại script.
 make_plain_group_keep() { # <tên> <id> <stays> <model…>
@@ -143,14 +143,14 @@ make_plain_group_keep() { # <tên> <id> <stays> <model…>
   local list; list="$(join "${present[@]}")"
   run magpie group add "$name" "models=$list" routing=order "stays=$stays" >/dev/null \
     || { warn "không tạo được group/$id"; return 1; }
-  # Levels low/high/max như đang chạy trên máy; group add không nhận levels
-  # lẫn classifier nên đặt bằng một lệnh set (magpie ghi file có độ trễ).
+  # Review/reviewplan dùng effort của agent (agent file ghim #high) để Jev không
+  # tự nâng lên max; levels chỉ mở low/high/max, không xhigh.
   if [ "$DRY" = 1 ]; then
-    run magpie group set "$id" levels=low,high,max "classifier=$CLASSIFIER" effort=auto
-  elif magpie group set "$id" levels=low,high,max "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
-    ok "group/$id: ${#present[@]} model · levels low/high/max · classifier=$CLASSIFIER · stays=$stays"
+    run magpie group set "$id" levels=low,high,max effort=agent
+  elif magpie group set "$id" levels=low,high,max effort=agent >/dev/null 2>&1; then
+    ok "group/$id: ${#present[@]} model · levels low/high/max · effort=agent · stays=$stays"
   else
-    warn "group/$id: ${#present[@]} model · không đặt được levels/classifier"
+    warn "group/$id: ${#present[@]} model · không đặt được levels/effort"
   fi
 }
 
@@ -293,7 +293,7 @@ say "group/compress — OpenCode V2 nén hội thoại, routing=order, levels=lo
 make_group "compress" compress off "low" - "${COMPRESS_MODELS[@]}"
 
 say ""
-# Variant cho 6 group agent (giữ nguyên ladder người dùng đã chọn):
+# Variant cho 4 group agent (giữ nguyên ladder người dùng đã chọn):
 # classifier jev tự chọn low/high/max mỗi turn; không đặt context.
 # Áp cả group đã có để máy cũ nhận cài đặt mới mà không reset model.
 apply_agent_rules() { # <id>
@@ -308,8 +308,20 @@ apply_agent_rules() { # <id>
     fi
   fi
 }
-for id in review reviewplan coder tester tester-2 tester-3; do
+for id in coder tester tester-2 tester-3; do
   apply_agent_rules "$id"
+done
+# review/reviewplan: tôn trọng effort agent ghim (#high), không để Jev nâng lên max.
+for id in review reviewplan; do
+  if magpie group "$id" >/dev/null 2>&1; then
+    if [ "$DRY" = 1 ]; then
+      run magpie group set "$id" levels=low,high,max effort=agent
+    elif magpie group set "$id" levels=low,high,max effort=agent >/dev/null 2>&1; then
+      ok "group/$id: levels=low,high,max · effort=agent (theo #high của agent)"
+    else
+      warn "group/$id: không đặt được levels/effort=agent"
+    fi
+  fi
 done
 # main: context 131k như máy tham chiếu.
 if magpie group main >/dev/null 2>&1; then
