@@ -184,7 +184,14 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `tester-3` FreePi5; `main` dùng FreePi chính; `leader` dùng WorkBuddy.
 - Provider đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`. `xingchi` bật
   (`gpt-6.3-astra`, Responses API + `stream=only` + UA `opencode/2.3.0`; máy mới được
-  `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`). WorkBuddy
+  `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`).
+  Plugin `magpie-plugin-xingchi` (`github:2228293026/magpie-plugin-xingchi`, provider id
+  **`xingchi-plugin`**) đăng nhập trên Cloud Shell bằng web token qua
+  `bash scripts/xingchi-link.sh` (trang local + cloudflared quick tunnel; iPhone mở
+  bằng **Safari + app Userscripts**, vì Chrome iOS không chạy extension/Console và CSP
+  `xingchiapi.com` chặn bookmarklet `javascript:`; máy tính dán mã vào Console). Chi
+  tiết + gỡ lỗi: [`docs/xingchi-login.md`](docs/xingchi-login.md). API key chỉ là
+  fallback (1 model, không tự điểm danh). WorkBuddy
   expose 3 model: `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `kimi-k3.2-flash-paid`;
   `aihubmix`, `agnes`, `tokenharbor`, `openrouter`, `nvidia`, `opencode-zen`,
   `opencode-zen-free` **bật**; `agy-cli` **không cài**. `aihubmix` chỉ còn 1 model
@@ -373,6 +380,11 @@ Nói rõ, bằng ngôn ngữ của họ, rồi chờ:
 > - **Agnes** không có callback URL (token nằm trong `localStorage`, không vào URL) và
 >   plugin cần Chrome trên chính máy này — dùng `bash scripts/agnes-link.sh`, mở link,
 >   đăng nhập rồi dán API key `cpk-…`; trang tự lưu và kiểm tra, không phải gửi gì vào chat.
+> - **星驰 Xingchi (plugin `xingchi-plugin`)**: chạy `bash scripts/xingchi-link.sh`,
+>   mở link tunnel in ra; trên iPhone dùng **Safari** + app **Userscripts** (copy
+>   userscript trên trang, dán vào Userscripts, đăng nhập `xingchiapi.com` trong Safari,
+>   tải lại trang); trên máy tính dán mã Console vào `xingchiapi.com/dashboard`. Không
+>   dùng Chrome iOS (không chạy extension/Console). Chi tiết: `docs/xingchi-login.md`.
 > - Hoặc dán API key OpenCode Zen / Kilo: `bash scripts/login.sh keys`.
 > - Muốn dùng CLI thật thì cần SSH tunnel trước — `docs/autoclaw-login.md` Cách B.
 >
