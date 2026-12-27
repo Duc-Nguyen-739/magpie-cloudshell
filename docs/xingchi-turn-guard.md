@@ -28,7 +28,7 @@ Cài tay (tương đương):
 
 ```sh
 magpie plugin add github:q80480305/xingchi-turn-guard
-magpie plugin options xingchi-turn-guard '{"enabled":true,"turnGuardEnabled":true,"mode":"checkpoint","maxTurns":85,"keepRecentTurns":30,"handoffKeepTurns":12,"providers":["xingchi","xingchi-plugin"],"hostPatterns":["xingchiapi.com"],"tokenProviders":[],"callProviders":[],"openMindsTokenBudget":260000,"openMindsFoldStep":50000,"callGuardEnabled":true,"callPolicyVersion":3,"callRotateMinutes":0,"callRotateTurns":75,"pirtenQualityAssistEnabled":true,"callFoldEnabled":true,"callFoldMaxTurns":80,"callFoldKeepTurns":20,"callFoldTokenBudget":240000,"openMindsEnabled":true,"rotateCacheKey":true,"maxDigestChars":18000,"logCompactions":true}'
+magpie plugin options xingchi-turn-guard '{"enabled":true,"turnGuardEnabled":true,"mode":"checkpoint","maxTurns":85,"keepRecentTurns":30,"handoffKeepTurns":12,"providers":["xingchi"],"hostPatterns":["xingchiapi.com"],"tokenProviders":[],"callProviders":[],"openMindsTokenBudget":260000,"openMindsFoldStep":50000,"callGuardEnabled":true,"callPolicyVersion":3,"callRotateMinutes":0,"callRotateTurns":75,"pirtenQualityAssistEnabled":true,"callFoldEnabled":true,"callFoldMaxTurns":80,"callFoldKeepTurns":20,"callFoldTokenBudget":240000,"openMindsEnabled":true,"rotateCacheKey":true,"maxDigestChars":18000,"logCompactions":true}'
 ```
 
 ## Cấu hình đang dùng
@@ -36,7 +36,7 @@ magpie plugin options xingchi-turn-guard '{"enabled":true,"turnGuardEnabled":tru
 | Option | Giá trị | Ý nghĩa |
 |---|---|---|
 | `enabled` / `turnGuardEnabled` | `true` | bật middleware, bật chiến lược theo số lượt |
-| `providers` | `["xingchi", "xingchi-plugin"]` | chỉ khớp custom provider `xingchi` và plugin provider `xingchi-plugin` |
+| `providers` | `["xingchi"]` | chỉ khớp custom provider `xingchi` (và domain `xingchiapi.com`) |
 | `hostPatterns` | `["xingchiapi.com"]` | khớp thêm theo domain upstream `api.xingchiapi.com` |
 | `tokenProviders` | `[]` | **không** áp dụng nén theo token (OpenMinds) cho provider nào |
 | `callProviders` | `[]` | **không** áp dụng xoay session theo số lần gọi (Pirten) cho provider nào |
@@ -70,6 +70,4 @@ cd ~/.config/magpie/plugins/node_modules/xingchi-turn-guard && ./ctl.sh status
 
 ## Liên quan
 
-- Đăng nhập plugin Xingchi (`xingchi-plugin`) trên Cloud Shell / iPhone Safari:
-  [`docs/xingchi-login.md`](xingchi-login.md)
 - Provider Xingchi custom (`xingchi`) và cấu hình model: [`docs/providers.md`](providers.md)

@@ -26,7 +26,6 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `groq` | Groq | API key `gsk_…` | key từ console.groq.com | `magpie provider test groq openai/gpt-oss-20b` |
 | `nvidia` | NVIDIA NIM | API key `nvapi-…` | key từ build.nvidia.com | `magpie provider test nvidia nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | `xingchi` | Xingchi custom | API key + `baseAPI` riêng | key + endpoint `api.xingchiapi.com` | `bash scripts/setup-xingchi-provider.sh` rồi `bash scripts/login.sh xingchi`; test: `magpie provider test xingchi gpt-6.3-astra` |
-| `xingchi-plugin` | 星驰 Xingchi (plugin) | web token panel / API key (plugin) | tài khoản xingchiapi.com (Safari + Userscripts hoặc Console) | `magpie plugin add github:2228293026/magpie-plugin-xingchi` rồi `bash scripts/xingchi-link.sh` — xem [`xingchi-login.md`](xingchi-login.md) |
 | `aihubmix` | AiHubMix | API key `sk-e…` | key + **đã nạp tiền** | **tắt**; nếu bật, 36 model `-free` trả câu từ chối khi chưa nạp — xem dưới |
 | `opencode-zen` | OpenCode Zen | API key `oc_…` | key từ opencode.ai | đang **bật**, chỉ expose `jev-1.13-free` (classifier) |
 | `qoder` | Qoder | OAuth web (plugin) | tài khoản Qoder | record còn, **không hiện** (thiếu plugin) |
@@ -95,42 +94,8 @@ dù HTTP header đã là 200.
 - Cổng client: request có User-Agent lạ (ví dụ `curl/8`) bị chặn bằng **403
   `client_not_allowed`** kèm danh sách client được phép (Codex, Claude Code, OpenCode…).
   Muốn test bằng `curl` thì đặt `-H "User-Agent: opencode/2.3.0"`.
-
-### `xingchi-plugin` (plugin 星驰 Xingchi) — đăng nhập web token trên máy headless
-
-Cài plugin: `magpie plugin add github:2228293026/magpie-plugin-xingchi`. Provider id là
-**`xingchi-plugin`** (do trùng id với custom provider `xingchi` ở trên); plugin cung cấp
-17 model tĩnh (fallback) + danh sách live theo nhóm/key của panel, tự điểm danh
-(`每日签到`), đọc hạn mức/ví và tự gia hạn phiên bằng `refresh_token`.
-
-Trên Cloud Shell không dùng được cách "Xingchi 浏览器登录" (plugin mở Chrome trên máy
-chạy magpie; headless + Cloudflare Turnstile trả `Verification failed`). Đăng nhập bằng
-**web token** qua trang local + tunnel cloudflared:
-
-```sh
-bash scripts/xingchi-link.sh
-# mở link https://<random>.trycloudflare.com/?k=… in ra
-```
-
-- **iPhone:** mở link bằng Safari → `Copy userscript` → dán vào app **Userscripts**
-  (bật trong Cài đặt → Safari → Phần mở rộng, quyền trang web **Cho phép**) → đăng nhập
-  `xingchiapi.com` trong Safari → tải lại trang dashboard. Script khớp cả
-  `xingchiapi.com` lẫn `api.xingchiapi.com`. Chrome iOS không chạy được extension/Console;
-  CSP của `xingchiapi.com` chặn bookmarklet `javascript:`. Xong quay lại Chrome bình thường.
-- **Máy tính:** mở link → copy đoạn mã Console → dán vào DevTools Console trên tab
-  `xingchiapi.com/dashboard` (hoặc dán JSON token thủ công).
-- Script tự tải `cloudflared` nếu thiếu và mở quick tunnel (vì Cloud Shell preview đòi
-  cookie Google, `fetch` cross-origin từ `xingchiapi.com` không tới được server local).
-  Mỗi phiên có URL tunnel + `k` mới → phải copy lại userscript. Link sống 30 phút; tắt
-  bằng `bash scripts/xingchi-link.sh --cancel`.
-- Kiểm tra: `magpie plugin list | grep -i xingchi`, `magpie quota | grep -i xingchi`
-  (thấy `每日签到`), `magpie models | grep '^xingchi-plugin/'`. Số model phụ thuộc nhóm
-  panel của tài khoản (nhóm `GPT公益` + 1 key → chỉ `gpt-6.3-astra`).
-- Đăng nhập API key (`magpie plugin login xingchi 2`) chỉ dùng được model của key đó và
-  **không** có panel token → không tự điểm danh/hạn mức; chỉ là fallback.
-- Chi tiết đầy đủ + gỡ lỗi: [`docs/xingchi-login.md`](xingchi-login.md).
-- Chống lỗi 100 lượt hội thoại: plugin `xingchi-turn-guard` (chỉ áp dụng cho
-  `xingchi`/`xingchi-plugin`, chiến lược theo lượt 85/30) — cài bằng
+- Chống lỗi 100 lượt hội thoại của Xingchi: plugin `xingchi-turn-guard` (chỉ áp dụng cho
+  `xingchi`, chiến lược theo lượt 85/30) — cài bằng
   `bash scripts/setup-xingchi-turn-guard.sh`; xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
 
 ## Provider dùng OAuth (bấm trình duyệt)
