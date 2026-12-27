@@ -3,7 +3,7 @@
 #   - settings.json: theme, ngôn ngữ, vision model, check-in, redaction, cỡ chữ…
 #   - provider: opencode-zen bật nhưng chỉ expose jev-1.13-free (classifier);
 #     opencode-zen-free bật (free tier hoạt động lại 2026-11-25); agnes bật;
-#     qoder/antigravity/copilot/kilo/cline/autoclaw tắt hẳn; xingchi bật khi người dùng đã thêm key. Model
+#     qoder/antigravity/copilot/kilo/cline/autoclaw tắt hẳn; xingchi/omni bật khi người dùng đã thêm key. Model
 #     WorkBuddy do người dùng tự chọn — script **không** đặt lại danh sách
 #     expose, để không tắt model đang dùng.
 #
@@ -134,7 +134,7 @@ seed='{
   "vision": "workbuddy-ai/hy4flash-free",
   "visionEffort": "max",
   "imageGen": "workbuddy-ai/hy-image-3.5",
-  "usageOrder": ["freepi", "workbuddy-ai", "freepi2", "freepi3", "freepi4", "freepi5", "freepi6", "freepi7", "opencode-zen-free", "openrouter", "xingchi", "opencode-zen", "autoclaw"]
+  "usageOrder": ["freepi", "workbuddy-ai", "freepi2", "freepi3", "freepi4", "freepi5", "freepi6", "freepi7", "opencode-zen-free", "openrouter", "xingchi", "omni", "opencode-zen", "autoclaw"]
 }'
 
 has_model "$VISION" || seed="$(printf '%s' "$seed" | python3 -c 'import json,sys;d=json.load(sys.stdin);d.pop("vision",None);d.pop("visionEffort",None);print(json.dumps(d))')"

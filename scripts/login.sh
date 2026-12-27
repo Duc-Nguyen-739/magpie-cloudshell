@@ -16,6 +16,7 @@
 #   bash scripts/login.sh zcode        ZCode
 #   bash scripts/login.sh sybil        Sybil (dán API key từ sybil.com/keys)
 #   bash scripts/login.sh xingchi      Xingchi (dán API key api.xingchiapi.com)
+#   bash scripts/login.sh omni         Omni (dán API key sub.omniai.cc)
 #   bash scripts/login.sh keys         dán API key (OpenCode Zen, Kilo)
 #
 #   thêm --no-finish để không tự chạy finish.sh sau khi đăng nhập
@@ -65,7 +66,7 @@ status() {
   say "Plugin:"
   magpie plugin list 2>/dev/null | sed 's/^/  /'
   say ""
-  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|xingchi|keys"
+  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|xingchi|omni|keys"
 }
 
 # Server callback của AutoClaw chỉ nghe 127.0.0.1, nên trình duyệt phải ở cùng máy.
@@ -219,6 +220,31 @@ case "$1" in
     fi
     ;;
 
+  omni)
+    say "Omni — dán API key (tạo tại https://sub.omniai.cc)"
+    bash "$REPO_DIR/scripts/setup-omni-provider.sh" || true
+    if [ -t 0 ]; then
+      printf '  API key Omni: '
+      read -rsp '' om_key || true
+      printf '\n'
+    else
+      read -r om_key || true
+    fi
+    if [ -z "${om_key:-}" ]; then
+      warn "chưa dán API key — bỏ qua"
+      exit 1
+    fi
+    if printf '%s\n' "$om_key" | magpie provider key omni - >/dev/null 2>&1; then
+      ok "đã lưu API key Omni"
+      magpie provider refresh omni >/dev/null 2>&1 || true
+      magpie provider test omni gpt-6.3-astra 2>&1 | tail -3 || true
+      finish_after
+    else
+      warn "không lưu được API key Omni"
+      exit 1
+    fi
+    ;;
+
   keys)
     say "API key (không cần trình duyệt). Enter để bỏ qua cái nào không có."
     say ""
@@ -242,6 +268,6 @@ case "$1" in
     ;;
 
   *)
-    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, xingchi, keys, status)"
+    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, xingchi, omni, keys, status)"
     ;;
 esac

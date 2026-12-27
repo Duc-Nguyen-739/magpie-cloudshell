@@ -239,11 +239,29 @@ if has_provider xingchi; then
   fi
 fi
 
+# --------------------------------------------------------------- Omni
+# Relay Omni (Sub2API) cũng tắt /v1/chat/completions và chỉ nhận
+# /v1/responses; dùng stream=only + User-Agent opencode/2.3.0 cho chắc.
+if has_provider omni; then
+  if run magpie provider set omni responses=https://sub.omniai.cc/v1 \
+       stream=only header.User-Agent=opencode/2.3.0 >/dev/null 2>&1; then
+    ok "omni: responses endpoint + stream=only + User-Agent opencode/2.3.0"
+  else
+    warn "omni: không đặt được endpoint Responses/stream/User-Agent"
+  fi
+  if has_model omni/gpt-6.3-astra; then
+    run magpie model spec omni/gpt-6.3-astra --context 1050000 --output 128000 \
+        --vision on --reasoning low,medium,high,xhigh,max >/dev/null 2>&1 \
+      && ok "omni/gpt-6.3-astra: context 1050k · output 128k · vision on · efforts low,medium,high,xhigh,max" \
+      || warn "omni/gpt-6.3-astra: không đặt được context/output/efforts"
+  fi
+fi
+
 # --------------------------------------------------------------- API model
-# Xingchi chỉ sống trên Responses API; các model còn lại dùng chat mặc định.
+# Xingchi/Omni chỉ sống trên Responses API; các model còn lại dùng chat mặc định.
 say ""
 say "API model"
-for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra; do
+for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra omni/gpt-6.3-astra; do
   has_model "$m" || continue
   run magpie model api "$m" responses >/dev/null 2>&1 \
     && ok "$m: responses" \

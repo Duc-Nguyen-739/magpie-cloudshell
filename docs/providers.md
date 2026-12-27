@@ -26,6 +26,7 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `groq` | Groq | API key `gsk_…` | key từ console.groq.com | `magpie provider test groq openai/gpt-oss-20b` |
 | `nvidia` | NVIDIA NIM | API key `nvapi-…` | key từ build.nvidia.com | `magpie provider test nvidia nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | `xingchi` | Xingchi custom | API key + `baseAPI` riêng | key + endpoint `api.xingchiapi.com` | `bash scripts/setup-xingchi-provider.sh` rồi `bash scripts/login.sh xingchi`; test: `magpie provider test xingchi gpt-6.3-astra` |
+| `omni` | Omni custom | API key + `baseAPI` riêng | key + endpoint `sub.omniai.cc/v1` | `bash scripts/setup-omni-provider.sh` rồi `bash scripts/login.sh omni`; test: `magpie provider test omni gpt-6.3-astra` |
 | `aihubmix` | AiHubMix | API key `sk-e…` | key + **đã nạp tiền** | **tắt**; nếu bật, 36 model `-free` trả câu từ chối khi chưa nạp — xem dưới |
 | `opencode-zen` | OpenCode Zen | API key `oc_…` | key từ opencode.ai | đang **bật**, chỉ expose `jev-1.13-free` (classifier) |
 | `qoder` | Qoder | OAuth web (plugin) | tài khoản Qoder | record còn, **không hiện** (thiếu plugin) |
@@ -97,6 +98,23 @@ dù HTTP header đã là 200.
 - Chống lỗi 100 lượt hội thoại của Xingchi: plugin `xingchi-turn-guard` (chỉ áp dụng cho
   `xingchi`, chiến lược theo lượt 85/30) — cài bằng
   `bash scripts/setup-xingchi-turn-guard.sh`; xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
+
+### `omni` (Omni custom) — relay Sub2API `sub.omniai.cc/v1`
+
+Provider custom thêm bởi `scripts/setup-omni-provider.sh` (key tạm
+`PASTE_YOUR_OMNI_API_KEY`, không nằm trong repo); dán key thật bằng
+`bash scripts/login.sh omni` hoặc web UI `openmagpie → Settings → Providers → Omni`.
+`scripts/setup-model-settings.sh` đặt Responses endpoint
+`https://sub.omniai.cc/v1`, `stream=only`, `header.User-Agent=opencode/2.3.0`, model
+`omni/gpt-6.3-astra` (Responses API, context 1050000 · output 128000 · vision on ·
+efforts `low,medium,high,xhigh,max`). Giống Xingchi, relay tắt
+`/v1/chat/completions` (400 `chat_completions_disabled`) nên phải dùng
+`/v1/responses`; `magpie provider test omni gpt-6.3-astra` kiểm qua Responses.
+`/v1/models` của tài khoản hiện trả `gpt-6.3-astra` (các model khác trong hướng dẫn
+OpenCode cũ như `gpt-6`, `gpt-6-astra`… trả 404 `model_not_found` với group này).
+`scripts/setup-omni-provider.sh` cũng đặt `routing=rotate`, `limit-rest=quota`,
+`limit-rest-cap=5m`, `retry-in-place=no`, `retries count=0` để 429 của relay không
+làm treo session.
 
 ## Provider dùng OAuth (bấm trình duyệt)
 
