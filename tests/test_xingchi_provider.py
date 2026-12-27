@@ -42,7 +42,7 @@ class XingchiProviderTests(unittest.TestCase):
         self.assertIn("magpie model price xingchi/gpt-6.3-astra 8,40,0.4,10", model)
         self.assertIn("--tier 272k 16,60,0.8,20", model)
         self.assertIn("--context 922000 --output 128000", model)
-        self.assertIn("--reasoning low,high,xhigh,max", model)
+        self.assertIn("--reasoning high,max", model)
 
     def test_setup_settings_keeps_xingchi_on(self) -> None:
         settings = (SCRIPTS / "setup-settings.sh").read_text(encoding="utf-8")

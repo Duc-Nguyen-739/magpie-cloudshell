@@ -233,8 +233,8 @@ if has_provider xingchi; then
       && ok "xingchi/gpt-6.3-astra: giá 8/40, cache 0.4/10, tier 272k 16/60" \
       || warn "xingchi/gpt-6.3-astra: không đặt được giá"
     run magpie model spec xingchi/gpt-6.3-astra --context 922000 --output 128000 \
-        --vision on --reasoning low,high,xhigh,max >/dev/null 2>&1 \
-      && ok "xingchi/gpt-6.3-astra: context 922k · output 128k · vision on · efforts low,high,xhigh,max" \
+        --vision on --reasoning high,max >/dev/null 2>&1 \
+      && ok "xingchi/gpt-6.3-astra: context 922k · output 128k · vision on · efforts high,max" \
       || warn "xingchi/gpt-6.3-astra: không đặt được context/output/efforts"
   fi
 fi

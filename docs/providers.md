@@ -51,7 +51,7 @@ Cài trên máy mới: `scripts/plugins.sh` (bootstrap gọi) tự chạy
 `openmagpie → Settings → Providers → Xingchi`. `scripts/setup-model-settings.sh` đặt
 đầy đủ: Responses endpoint, `stream=only`, `header.User-Agent=opencode/2.3.0`, giá
 `8/40` (cache `0.4/10`, tier 272K `16/60`), context `922K`, output `128K`, vision on,
-reasoning `low,high,xhigh,max`.
+reasoning `high,max`.
 
 Endpoint `https://api.xingchiapi.com`, bán lại qua các "group" tài khoản: mỗi model do
 một nhóm account riêng phục vụ. Khi nhóm đó không còn channel sống, upstream trả **503
