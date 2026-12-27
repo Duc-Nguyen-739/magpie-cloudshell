@@ -141,3 +141,8 @@ magpie models | grep '^xingchi-plugin/'   # model theo nhóm/key panel
 - Tunnel chỉ sống trong phiên `xingchi-link.sh`; xong thì chạy
   `bash scripts/xingchi-link.sh --cancel` để đóng cả trang lẫn tunnel.
 - Không commit `~/.config/magpie/plugin-auth.json`, `providers.json`, hay bất kỳ key/token nào.
+
+## Liên quan
+
+- Chống lỗi 100 lượt hội thoại của Xingchi (plugin `xingchi-turn-guard`):
+  [`xingchi-turn-guard.md`](xingchi-turn-guard.md)

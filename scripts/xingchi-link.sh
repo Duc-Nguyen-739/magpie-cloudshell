@@ -59,7 +59,9 @@ ensure_node() {
 
 ensure_plugin() {
   command -v magpie >/dev/null 2>&1 || { warn "chưa có magpie trên PATH — chạy bootstrap.sh trước"; return 1; }
-  if magpie plugin list --json 2>/dev/null | grep -q 'magpie-plugin-xingchi'; then return 0; fi
+  local out
+  out="$(magpie plugin list --json 2>/dev/null || true)"
+  [[ "$out" == *"magpie-plugin-xingchi"* ]] && return 0
   say "chưa có plugin magpie-plugin-xingchi — đang cài từ GitHub…"
   if magpie plugin add github:2228293026/magpie-plugin-xingchi >/dev/null 2>&1; then
     ok "đã cài plugin magpie-plugin-xingchi"

@@ -129,6 +129,9 @@ bash scripts/xingchi-link.sh
 - Đăng nhập API key (`magpie plugin login xingchi 2`) chỉ dùng được model của key đó và
   **không** có panel token → không tự điểm danh/hạn mức; chỉ là fallback.
 - Chi tiết đầy đủ + gỡ lỗi: [`docs/xingchi-login.md`](xingchi-login.md).
+- Chống lỗi 100 lượt hội thoại: plugin `xingchi-turn-guard` (chỉ áp dụng cho
+  `xingchi`/`xingchi-plugin`, chiến lược theo lượt 85/30) — cài bằng
+  `bash scripts/setup-xingchi-turn-guard.sh`; xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
 
 ## Provider dùng OAuth (bấm trình duyệt)
 

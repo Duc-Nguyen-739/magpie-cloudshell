@@ -145,4 +145,10 @@ bash "$REPO_DIR/scripts/setup-sybil-provider.sh" || rc=1
 # tạo record custom provider nếu chưa có, key người dùng tự dán sau.
 bash "$REPO_DIR/scripts/setup-xingchi-provider.sh" || rc=1
 
+# Plugin xingchi-turn-guard: middleware chống lỗi 100 lượt của Xingchi, chỉ áp dụng
+# cho xingchi/xingchi-plugin (không đụng provider khác).
+if [ -x "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ] || [ -f "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ]; then
+  bash "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" || rc=1
+fi
+
 exit "$rc"
