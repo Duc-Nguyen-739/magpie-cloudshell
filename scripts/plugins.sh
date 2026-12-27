@@ -141,4 +141,8 @@ bash "$REPO_DIR/scripts/setup-pi-providers.sh" || rc=1
 # Provider Sybil (API key, sybil.com). Plugin nằm trong providers/sybil/.
 bash "$REPO_DIR/scripts/setup-sybil-provider.sh" || rc=1
 
+# Provider custom Xingchi (API key, api.xingchiapi.com). Không phải plugin;
+# tạo record custom provider nếu chưa có, key người dùng tự dán sau.
+bash "$REPO_DIR/scripts/setup-xingchi-provider.sh" || rc=1
+
 exit "$rc"

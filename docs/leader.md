@@ -431,7 +431,7 @@ magpie group set leader levels=max classifier=opencode-zen/jev-1.13-free effort=
 
 Các group còn lại giữ như [`groups.md`](groups.md). Trỏ agent:
 `magpie opencode group/leader`, `magpie openchamber group/leader`,
-`magpie opencode small magpie/group/free` (tác vụ phụ → group/free);
+`magpie opencode small magpie/group/free` (tác vụ phụ + title → group/free);
 `bash scripts/setup-agents.sh` cũng đặt compaction `group/compress` + buffer 25%/keep 30000.
 
 ## Kiểm tra

@@ -61,9 +61,9 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)`).
   Script clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`; chạy
   lại vẫn an toàn.
-- **27 provider** hiện trong `magpie providers`, **22 bật / 5 tắt** (`copilot`,
-  `kilo`, `xingchi`, `cline`, `autoclaw`); `agnes`, `aihubmix`, `openrouter`,
-  `nvidia`, `tokenharbor` bật. `providers.json` còn record `qoder` và `antigravity`
+- **27 provider** hiện trong `magpie providers`, **23 bật / 4 tắt** (`copilot`,
+  `kilo`, `cline`, `autoclaw`); `agnes`, `aihubmix`, `openrouter`,
+  `nvidia`, `tokenharbor`, `xingchi` bật. `providers.json` còn record `qoder` và `antigravity`
   nhưng không hiện vì thiếu plugin; `kiro`/`sybil` có plugin nhưng chưa đăng nhập.
   Mười bốn entry plugin nền tảng đang cài: AutoClaw (Zhipu) 0.2.9, WorkBuddy,
   OpenCode Zen Free + `opencode-zen-freex`, Kiro, Cline, agnes, FreePi, FreePi2,
@@ -107,7 +107,7 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `agentWorkflowAutoApproveLeads=true`, `chatsDefaultAgent=build`,
   `chatsDefaultVariant=max`, `showTurnChangedFiles=true`, `inputHistoryLimit=40`,
   `terminalLoginShells=["auto"]`, `tunnelMode=quick` / `tunnelProvider=cloudflare`,
-  small model `group/free`, `permissionDefaultMode=auto`; `defaultModel` vẫn
+  small/title/walkthrough model `group/free`, `permissionDefaultMode=auto`; `defaultModel` vẫn
   `magpie/group/leader`. `globalBehaviorPrompt` lấy từ `config/opencode/AGENTS.md`.
 - Giá model (**input/output/cache**) và context/output/reasoning nằm ở
   `scripts/setup-model-settings.sh`: `*/deepseek-v4.1-flash` = `1,4,0.1,1.25`,
@@ -134,9 +134,11 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `levels=low`, không classifier/effort). `setup-groups.sh` chỉ tạo group còn thiếu;
   `finish.sh` và `bootstrap.sh` **không** dùng `--force`, nên không reset ladder người
   dùng đã sửa. Muốn reset: `magpie group rm <id>` rồi chạy lại script.
-- `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber (title, tóm tắt,
-  docs), người dùng tự quản; trên máy này:
-  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5`.
+- `group/free` là group cho **tác vụ phụ** (title/tên session, tóm tắt, docs) của
+  OpenCode/OpenChamber, người dùng tự quản; trên máy này:
+  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` →
+  `opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash` (`routing=order`, `stays=off`, `levels=none`).
 - Ladder dưới đây là **ví dụ** (repo không đồng bộ ladder; xem `magpie groups` trên
   máy đang dùng); model trong group do người dùng tự chọn. OpenCode và OpenChamber
   đều trỏ `group/leader`; `group/main` vẫn bật nhưng không agent nào dùng mặc định.
@@ -168,14 +170,20 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` →
   `workbuddy-ai/deepseek-v4.1-flash`.
 - `group/compress` (`routing=order`, `levels=low`, không classifier):
-  `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` →
-  `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free`
-  → `freepi8/deepseek-v4.1-flash`.
+  `workbuddy-ai/deepseek-v4.1-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` →
+  `freepi7/deepseek-v4.1-flash-1214`.
+- `group/free` (`routing=order`, `stays=off`, `levels=none`, không classifier; small
+  model + title/tóm tắt/docs):
+  `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` →
+  `opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash` →
+  `workbuddy-ai/deepseek-v4.1-flash`.
 - Các tài khoản FreePi chia cho các group để các lượt chạy song song không giành slot
   "one request at a time" của cùng tài khoản. Trên máy tham chiếu: `review` FreePi4,
   `reviewplan` FreePi, `coder` FreePi3, `tester` FreePi2, `tester-2` FreePi7,
   `tester-3` FreePi5; `main` dùng FreePi chính; `leader` dùng WorkBuddy.
-- Provider đang tắt: `copilot`, `kilo`, `xingchi`, `cline`, `autoclaw`. WorkBuddy
+- Provider đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`. `xingchi` bật
+  (`gpt-6.3-astra`, Responses API + `stream=only` + UA `opencode/2.3.0`; máy mới được
+  `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`). WorkBuddy
   expose 3 model: `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `kimi-k3.2-flash-paid`;
   `aihubmix`, `agnes`, `tokenharbor`, `openrouter`, `nvidia`, `opencode-zen`,
   `opencode-zen-free` **bật**; `agy-cli` **không cài**. `aihubmix` chỉ còn 1 model
@@ -185,12 +193,14 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `freepi/…` … `freepi7/…`, `opencode-zen-free/…`, `nvidia/…`): OpenCode V2 hỏi
   thẳng `/v1/models` của gateway nên danh sách luôn khớp, không cần map tĩnh trong
   `opencode.jsonc`. `model: magpie/group/leader`, small model trỏ
-  `magpie/group/free` (tác vụ phụ: title, tóm tắt, docs — người dùng tự quản ladder ở
-  đó), compaction model trỏ `magpie/group/compress` (nén hội thoại), kèm
+  `magpie/group/free` (tác vụ phụ: title/tên session, tóm tắt, docs — người dùng tự quản ladder ở
+  đó), compaction model trỏ `magpie/group/compress` (nén hội thoại; lùi
+  `magpie/group/free` khi máy chưa có `group/compress`), kèm
   `compaction.auto/background: true`, `buffer: "25%"`, `keep.tokens: 30000` do
   `setup-agents.sh` + `set-opencode-compaction.py` đặt khi thiếu. OpenChamber đặt
   `defaultModel: magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`,
-  `smallModelOverride: magpie/group/free` trong `~/.config/openchamber/settings.json`;
+  `smallModelOverride` / `titleModelOverride` / `walkthroughModelOverride`:
+  `magpie/group/free` trong `~/.config/openchamber/settings.json`;
   settings giao diện khác lấy từ `config/openchamber-settings.json`; agent `leader` +
   6 subagent `review`,
   `reviewplan`, `coder`, `tester`, `tester2`, `tester3`; mỗi agent có mục `## Skill`,
@@ -408,6 +418,7 @@ magpie group main       # ladder hiện tại; model do người dùng chọn
 magpie group leader     # ladder hiện tại; OpenCode + OpenChamber dùng
 magpie group review     # classifier jev, levels high/max
 magpie group reviewplan # classifier jev, levels high/max
+magpie group free       # tác vụ phụ (title/tóm tắt/docs): order, levels none
 magpie group compress   # nén hội thoại: order, levels low
 magpie opencode         # model: magpie/group/leader · small magpie/group/free
 magpie openchamber      # model: magpie/group/leader · small group/free · variant max

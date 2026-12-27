@@ -106,6 +106,10 @@ class CompactionInstallTests(unittest.TestCase):
         self.assertIn('grep -q "group/compress"', agents)
         self.assertIn('compaction_model="magpie/group/compress"', agents)
         self.assertIn('compaction_model="magpie/group/free"', agents)
+        self.assertLess(
+            agents.index('compaction_model="magpie/group/compress"'),
+            agents.index('compaction_model="magpie/group/free"'),
+        )
         self.assertIn("buffer 25%", agents)
         self.assertIn("keep 30000", agents)
 
@@ -115,14 +119,17 @@ class CompactionInstallTests(unittest.TestCase):
         self.assertIn('agents.compaction.model', doctor)
         self.assertIn('compaction.buffer', doctor)
         self.assertIn("compaction.keep.tokens", doctor)
+        self.assertIn('expected_compaction="magpie/group/compress"', doctor)
 
     def test_docs_describe_compaction_settings(self) -> None:
         opencode = (ROOT / "docs" / "opencode.md").read_text(encoding="utf-8")
+        self.assertIn("magpie/group/free", opencode)
         self.assertIn("magpie/group/compress", opencode)
         self.assertIn('"buffer": "25%"', opencode)
         self.assertIn('"tokens": 30000', opencode)
         groups = (ROOT / "docs" / "groups.md").read_text(encoding="utf-8")
         self.assertIn("group/compress", groups)
+        self.assertIn("group/free", groups)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@
 #   bash scripts/login.sh qoder        Qoder
 #   bash scripts/login.sh zcode        ZCode
 #   bash scripts/login.sh sybil        Sybil (dán API key từ sybil.com/keys)
+#   bash scripts/login.sh xingchi      Xingchi (dán API key api.xingchiapi.com)
 #   bash scripts/login.sh keys         dán API key (OpenCode Zen, Kilo)
 #
 #   thêm --no-finish để không tự chạy finish.sh sau khi đăng nhập
@@ -64,7 +65,7 @@ status() {
   say "Plugin:"
   magpie plugin list 2>/dev/null | sed 's/^/  /'
   say ""
-  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|keys"
+  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|xingchi|keys"
 }
 
 # Server callback của AutoClaw chỉ nghe 127.0.0.1, nên trình duyệt phải ở cùng máy.
@@ -193,6 +194,31 @@ case "$1" in
     finish_after
     ;;
 
+  xingchi)
+    say "Xingchi — dán API key (tạo tại https://api.xingchiapi.com)"
+    bash "$REPO_DIR/scripts/setup-xingchi-provider.sh" || true
+    if [ -t 0 ]; then
+      printf '  API key Xingchi: '
+      read -rsp '' xc_key || true
+      printf '\n'
+    else
+      read -r xc_key || true
+    fi
+    if [ -z "${xc_key:-}" ]; then
+      warn "chưa dán API key — bỏ qua"
+      exit 1
+    fi
+    if printf '%s\n' "$xc_key" | magpie provider key xingchi - >/dev/null 2>&1; then
+      ok "đã lưu API key Xingchi"
+      magpie provider refresh xingchi >/dev/null 2>&1 || true
+      magpie provider test xingchi gpt-6.3-astra 2>&1 | tail -3 || true
+      finish_after
+    else
+      warn "không lưu được API key Xingchi"
+      exit 1
+    fi
+    ;;
+
   keys)
     say "API key (không cần trình duyệt). Enter để bỏ qua cái nào không có."
     say ""
@@ -216,6 +242,6 @@ case "$1" in
     ;;
 
   *)
-    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, keys, status)"
+    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, xingchi, keys, status)"
     ;;
 esac

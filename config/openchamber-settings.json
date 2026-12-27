@@ -103,6 +103,7 @@
   "themeId": "onedarkpro-dark",
   "themeVariant": "dark",
   "timeFormatPreference": "24h",
+  "titleModelOverride": "magpie/group/free",
   "tunnelMode": "quick",
   "tunnelProvider": "cloudflare",
   "uiFont": "system",

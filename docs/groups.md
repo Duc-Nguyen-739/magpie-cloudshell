@@ -16,8 +16,9 @@ Chín group mẫu: sáu group subagent (`review`, `reviewplan`, `coder`, `tester
 `group/compress` dùng `routing=order`, `levels=low`, không classifier/effort;
 **không group nào có rule**. Levels hiện tại trên máy tham chiếu:
 `main` `low,high,max`; `leader` `max`; `review`/`reviewplan`/`coder` và ba tester
-`low,high,max`. `group/free` là group cho **tác vụ phụ** của OpenCode/OpenChamber
-(title, tóm tắt, docs), người dùng tự quản ladder.
+`low,high,max`. `group/free` là group cho **tác vụ phụ** (title/tên session, tóm tắt,
+docs) của OpenCode/OpenChamber, người dùng tự quản ladder; `group/compress` lo nén hội
+thoại OpenCode V2.
 
 ### `group/main` — chat thường ngày (ví dụ)
 
@@ -148,14 +149,17 @@ Cấu hình nén (`compaction.auto/background`, `buffer: "25%"`, `keep.tokens: 3
 
 ### `group/free` — group cho tác vụ phụ
 
-Do **người dùng tự tạo** (không có trong `setup-groups.sh`). Thường dùng
-`routing=rotate`, `stays=auto`. OpenCode và OpenChamber trỏ **small model** (title, tóm
-tắt, docs) vào `magpie/group/free`. Trên máy tham chiếu hiện tại:
-`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5`.
+Do **người dùng tự tạo** (không có trong `setup-groups.sh`). Trên máy tham chiếu hiện
+tại: `routing=order`, `stays=off`, `levels=none`, không classifier/effort, ladder
+`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` →
+`opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash` →
+`workbuddy-ai/deepseek-v4.1-flash`. OpenCode và OpenChamber trỏ **small model**
+(title/tên session, tóm tắt, docs) vào `magpie/group/free`; riêng nén hội thoại dùng
+`group/compress`.
 
 ### Provider đang tắt
 
-Đang tắt: `copilot`, `kilo`, `xingchi`, `cline`, `autoclaw`.
+Đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`; `xingchi` bật (`gpt-6.3-astra`).
 `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); `agnes`, `aihubmix`,
 `tokenharbor`, `openrouter`, `nvidia` bật; `qoder`/`antigravity` chỉ còn record trong
 `providers.json` và không hiện vì thiếu plugin; `kiro`/`sybil` có plugin nhưng chưa

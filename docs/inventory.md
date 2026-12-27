@@ -87,7 +87,7 @@ xuất hiện.
 | `agnes` | Agnes | plugin | 1 / 5 | **bật**; `agnes-3.0-flash` |
 | `copilot` | Copilot | OAuth GitHub | 1 / 7 | **tắt** |
 | `kilo` | Kilo Gateway | API key | 1 / 413 | **tắt** |
-| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **tắt**; `gpt-6.1-sol` (Responses API) |
+| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, `stream=only`, UA `opencode/2.3.0`) |
 
 `agy-cli` **không cài** trên máy này. `scripts/plugins.sh` cài bộ plugin nền tảng
 (14 entry) + 7 Pi - * + Sybil; máy này còn plugin thử nghiệm TokenHarbor
@@ -152,14 +152,15 @@ có classifier/effort + `context=131000`; sáu group subagent (`review`, `review
 | `tester-2` | `turn` | `low,high,max` | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-3` | `turn` | `low,high,max` | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `compress` | `off` | `low` | `opencode-zen-free/deepseek-v4.1-flash-free` → `aihubmix/particle-1-free` → `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `workbuddy-ai/deepseek-v4.1-flash` (order) |
-| `free` | `off` | `none` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `openrouter/nvidia/nemotron-3.5-lightning:free` → `agnes/agnes-3.0-flash` → `aihubmix/particle-1-free` (rotate) |
+| `free` | `off` | `none` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` (order) |
 
 Sáu group subagent dùng `routing=order`, `effort=auto`, classifier
 `opencode-zen/jev-1.13-free`; `group/leader` chỉ `routing=order`, `stays=turn`,
 `levels=max`; `group/main` dùng classifier/effort + `context=131000`; không group nào
 có rule. `group/compress` dùng `routing=order`, `stays=off`, `levels=low`, không
-classifier (nén hội thoại OpenCode V2). `group/free` là group cho tác vụ phụ (title,
-tóm tắt, docs) của OpenCode/OpenChamber, do người dùng tạo và quản ladder. Group
+classifier (nén hội thoại OpenCode V2). `group/free`
+là group cho tác vụ phụ (title/tên session, tóm tắt, docs) của
+OpenCode/OpenChamber, do người dùng tạo và quản ladder. Group
 `kimi-k3.2-flash` (`routing=smart`, `stays=auto`) do người dùng tạo; `auto/*` do magpie
 tự sinh.
 
@@ -168,7 +169,7 @@ tự sinh.
 | Agent | Model | File magpie sửa |
 |---|---|---|
 | OpenCode | `magpie/group/leader`; small model `magpie/group/free`; compaction `magpie/group/compress` | `~/.config/opencode/opencode.json` |
-| OpenChamber | `magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`, small `magpie/group/free` | `~/.config/openchamber/settings.json` |
+| OpenChamber | `magpie/group/leader`, `defaultVariant: max`, `defaultAgent: leader`, small/title/walkthrough `magpie/group/free` | `~/.config/openchamber/settings.json` |
 | Gemini CLI | (auth google, không đặt model) | `~/.gemini/settings.json` |
 | Antigravity CLI | — | `~/.gemini/antigravity-cli/settings.json` |
 | DeepSeek Harness | CLI không có trên máy | `~/.dsh/profiles/web/cordis.patch.yml` |
@@ -182,7 +183,8 @@ tự sinh.
   `models`.
 - `model: magpie/group/leader`; small model `magpie/group/free` (`agents.title.model`).
 - `agents.compaction.model = magpie/group/compress` — lượt nén dùng group/compress;
-  `scripts/setup-agents.sh` + `scripts/set-opencode-compaction.py` thêm khi thiếu.
+  `scripts/setup-agents.sh` + `scripts/set-opencode-compaction.py` thêm khi thiếu
+  (lùi `magpie/group/free` khi máy chưa có `group/compress`).
 - `compaction.auto: true`, `compaction.background: true`, `compaction.buffer: "25%"`,
   `compaction.keep.tokens: 30000` — OpenCode tự nén ở nền, kích hoạt ở 25% context và
   giữ 30k token gần nhất.
@@ -222,6 +224,7 @@ có):
 | `defaultAgent` | `leader` |
 | `smallModelOverride` | `magpie/group/free` |
 | `smallModelUseDefault` | `false` |
+| `titleModelOverride` | `magpie/group/free` |
 | `walkthroughModelOverride` | `magpie/group/free` |
 | `themeVariant` / `themeId` / `darkThemeId` | `dark` / `onedarkpro-dark` / `onedarkpro-dark` |
 | `lightThemeId` / `useSystemTheme` | `onedarkpro-light` / `false` |
@@ -277,7 +280,7 @@ legacy trong `settings.json`); `setup-openchamber.sh` ghi cả hai file khi cầ
 | `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash` + `deepseek-v4.1-flash-1214`: `943718`; `particle`, `glm-5.3-flash`: `32768` | output theo FreePi công bố / cap model phụ |
 | `modelImages` | `particle`: `false`; `deepseek-v4.1-flash*`, `glm-5.3-flash` nhận ảnh | model nhận ảnh (vision input) |
 | `modelPrices` | xem dưới | giá input/output/cache |
-| `modelAPIs` | `xingchi/gpt-6.1-sol`: `responses` | API của model |
+| `modelAPIs` | `xingchi/gpt-6.3-astra`: `responses` | API của model |
 
 Giá model đang đặt (`magpie model prices`):
 
@@ -342,7 +345,7 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | FreePi provider (queue, slot, model, routing) | ✅ | cùng script trên; `freepi` chính chỉ drain + slot |
 | `opencode-zen` bật, chỉ expose `jev-1.13-free`; `opencode-zen-free` bật | ✅ | `setup-settings.sh` |
 | OpenCode + provider `magpie` | ✅ | magpie tự ghi `opencode.jsonc` |
-| OpenCode/OpenChamber → `group/leader`; small → `group/free` | ✅ | `setup-agents.sh` (lùi `group/main` nếu thiếu) |
+| OpenCode/OpenChamber → `group/leader`; small/title → `group/free` | ✅ | `setup-agents.sh` (lùi `group/main` nếu thiếu) |
 | OpenCode compaction → `group/compress`; buffer 25% · keep 30000 · background | ✅ | `setup-agents.sh` + `set-opencode-compaction.py` (chỉ thêm khoá thiếu) |
 | Instructions toàn cục `AGENTS.md` | ✅ | `config/opencode/AGENTS.md`, `setup-opencode.sh` |
 | Settings giao diện OpenChamber | ✅ | `config/openchamber-settings.json`, `scripts/setup-openchamber.sh` |
@@ -353,7 +356,8 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | Tự bật ở shell đầu tiên | ✅ | khối `.bashrc` |
 | Một lệnh cài máy mới | ✅ | `install.sh` (clone repo + `bootstrap.sh`) |
 | Provider account/key | ➖ | **bạn đăng nhập** (phần duy nhất) |
-| Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`, `xingchi`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
+| Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
+| Provider custom `xingchi` | ✅ | `scripts/setup-xingchi-provider.sh` tạo record (endpoint Responses, `stream=only`, UA `opencode/2.3.0`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh xingchi` / web UI), không nằm trong repo |
 | MCP `appscript` | ❌ | local-only (`local: true`), Google Workspace MCP cài riêng |
 | Gemini CLI / Antigravity CLI | ➖ | tuỳ chọn, repo không cài |
 | RTK (`rtk.ts`, `rtk` binary) | ❌ | công cụ riêng, không thuộc magpie/OpenChamber; **đã tắt** bằng `scripts/disable-rtk.sh` (gỡ plugin khỏi OpenCode, gỡ hook Claude nếu có; agent giữ rule chặn `rtk*`/allow `rtk recall*`; Jev hiểu `rtk …`) — xem [`docs/rtk.md`](rtk.md) |
@@ -382,8 +386,8 @@ Provider theo group (ví dụ — ladder do người dùng chọn):
   tester      freepi, pi-tester, workbuddy-ai
   tester-2    freepi6, pi-tester2, workbuddy-ai
   tester-3    freepi5, pi-tester3, workbuddy-ai
-  compress    workbuddy-ai, autoclaw, opencode-zen-free, tokenharbor, freepi8
-  free        nvidia, kiro
+  compress    workbuddy-ai, opencode-zen-free, freepi7
+  free        nvidia, opencode-zen-free, freepi7, workbuddy-ai
 ```
 
 Mỗi group vai tự đặt · classifier ─→ `opencode-zen/jev-1.13-free` (chỉ model này, không

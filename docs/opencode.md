@@ -56,9 +56,9 @@ hiện tại — mở phiên mới.
 ## Nén hội thoại dùng group/compress
 
 OpenCode V2 tự viết summary khi nén hội thoại. Cấu hình trong
-`~/.config/opencode/opencode.jsonc` (máy tham chiếu):
+`~/.config/opencode/opencode.json` (máy tham chiếu):
 
-```jsonc
+```json
 "agents": {
   "compaction": { "model": "magpie/group/compress" }
 },
@@ -77,8 +77,13 @@ hai thì để OpenCode tự chọn (model của session). Script **chỉ thêm 
 bạn đã đặt model/khoá khác, nó giữ nguyên và cảnh báo (`different:…`).
 
 - `group/compress` do `scripts/setup-groups.sh` tạo khi thiếu: `routing=order`,
-  `stays=off`, `levels=low`, không classifier/effort. Sửa ladder bằng
+  `stays=off`, `levels=low`, không classifier/effort. Trên máy tham chiếu:
+  `workbuddy-ai/deepseek-v4.1-flash` →
+  `opencode-zen-free/deepseek-v4.1-flash-free` →
+  `freepi7/deepseek-v4.1-flash-1214`. Sửa ladder bằng
   `magpie group set compress models=…` (script không reset ladder đã sửa, trừ `--force`).
+- `group/free` (người dùng tạo) dành cho tác vụ phụ: small model/title/tóm tắt/docs và
+  walkthrough của OpenChamber, không dùng cho nén hội thoại.
 - `compaction.background: true` cho phép OpenCode nén ở nền; `compaction.buffer: "25%"`
   là ngưỡng kích hoạt nén (mặc định 15% context) — không phải `context` của group.
 - `compaction.keep.tokens: 30000` giữ lại 30k token gần nhất khi nén.

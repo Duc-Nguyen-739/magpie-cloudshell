@@ -23,7 +23,7 @@ AGENTS="$REPO_DIR/config/opencode/AGENTS.md"
 PORT="${OPENCHAMBER_PORT:-3000}"
 
 # group/free là group tác vụ phụ do người dùng tạo; máy mới có thể chưa có. Chỉ trỏ
-# small model vào đó khi group tồn tại, không thì để mặc định.
+# small/title/walkthrough model vào đó khi group tồn tại, không thì để mặc định.
 GROUPS_NOW="$(magpie groups 2>/dev/null || true)"
 have_group() { printf '%s\n' "$GROUPS_NOW" | grep -q "group/$1"; }
 HAVE_FREE=0; have_group free && HAVE_FREE=1
@@ -78,7 +78,7 @@ if os.path.exists(registry):
 missing_settings = []
 missing_prefs = []
 for k, v in seed.items():
-    if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
+    if k in ("smallModelOverride", "titleModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         continue
     if k == "smallModelUseDefault" and not have_free:
         if merged.get("smallModelOverride"):
@@ -150,7 +150,7 @@ changed_prefs = []
 now_ms = int(time.time() * 1000)
 
 for k, v in seed.items():
-    if k in ("smallModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
+    if k in ("smallModelOverride", "titleModelOverride", "walkthroughModelOverride") and v == "magpie/group/free" and not have_free:
         continue
     if k == "smallModelUseDefault" and not have_free:
         if merged.get("smallModelOverride"):

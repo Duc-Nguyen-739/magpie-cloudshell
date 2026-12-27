@@ -128,6 +128,17 @@ else
   warn "chưa cài provider Sybil — chạy: bash scripts/setup-sybil-provider.sh"
 fi
 
+if printf '%s\n' "$freepi_providers" | awk -v id="xingchi" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; then
+  ok "Xingchi đã thêm"
+  if grep -q '"PASTE_YOUR_XINGCHI_API_KEY"' "$HOME/.config/magpie/providers.json" 2>/dev/null; then
+    warn "Xingchi chưa dán API key — chạy: bash scripts/login.sh xingchi"
+  else
+    ok "Xingchi đã có API key"
+  fi
+else
+  warn "chưa có provider Xingchi — chạy: bash scripts/setup-xingchi-provider.sh"
+fi
+
 head_ "Model settings (giá, context/output)"
 prices="$(magpie model prices 2>/dev/null || true)"
 if printf '%s\n' "$prices" | grep -q 'deepseek-v4.1-flash'; then
@@ -187,7 +198,11 @@ for a in leader review reviewplan coder tester tester2 tester3; do
 done
 
 if [ -n "$OC_CFG" ] && command -v python3 >/dev/null 2>&1; then
-  oc_compaction="$(python3 - "$OC_CFG" <<'PY' 2>/dev/null
+  expected_compaction="magpie/group/compress"
+  if ! printf '%s\n' "$groups_now" | grep -q "group/compress" && printf '%s\n' "$groups_now" | grep -q "group/free"; then
+    expected_compaction="magpie/group/free"
+  fi
+  oc_compaction="$(python3 - "$OC_CFG" "$expected_compaction" <<'PY' 2>/dev/null
 import json, re, sys
 try:
     text = open(sys.argv[1], encoding="utf-8").read()
@@ -197,6 +212,7 @@ try:
 except Exception:
     print("không đọc được config")
     raise SystemExit(0)
+expected = sys.argv[2] if len(sys.argv) > 2 else "magpie/group/free"
 agents = cfg.get("agents") or {}
 agent_comp = agents.get("compaction") or {}
 model = agent_comp.get("model") if isinstance(agent_comp, dict) else None
@@ -209,8 +225,8 @@ keep = comp.get("keep") or {}
 if not isinstance(keep, dict):
     keep = {}
 issues = []
-if model != "magpie/group/compress":
-    issues.append(f"agents.compaction.model={model!r} (nên là 'magpie/group/compress')")
+if model != expected:
+    issues.append(f"agents.compaction.model={model!r} (nên là '{expected}')")
 if comp.get("auto") is not True:
     issues.append(f"compaction.auto={comp.get('auto')!r} (nên true)")
 if comp.get("background") is not True:
@@ -223,7 +239,7 @@ print("ok" if not issues else "; ".join(issues))
 PY
 )"
   case "$oc_compaction" in
-    ok) ok "OpenCode compaction: group/compress · buffer 25% · keep 30000 · background" ;;
+    ok) ok "OpenCode compaction: ${expected_compaction#magpie/} · buffer 25% · keep 30000 · background" ;;
     *)  warn "OpenCode compaction lệch mẫu: $oc_compaction — chạy bash scripts/setup-agents.sh" ;;
   esac
 fi

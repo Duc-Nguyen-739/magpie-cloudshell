@@ -121,8 +121,8 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('"useForHintOff": true', settings)
         self.assertIn('"workbuddy-ai": true', settings)
         self.assertNotIn('"disabledModels"', settings)
-        # Provider tắt theo máy hiện tại; agnes bật (không nằm trong off-list).
-        self.assertIn("qoder antigravity copilot kilo xingchi cline autoclaw", settings)
+        # Provider tắt theo máy hiện tại; agnes và xingchi bật (không nằm trong off-list).
+        self.assertIn("qoder antigravity copilot kilo cline autoclaw", settings)
         self.assertNotIn("copilot agnes kilo", settings)
 
     def test_setup_mcp_assigns_magpie_settings_to_opencode(self) -> None:
@@ -138,6 +138,8 @@ class OpenChamberSettingsTests(unittest.TestCase):
         self.assertEqual(data["defaultAgent"], "leader")
         self.assertEqual(data["defaultVariant"], "max")
         self.assertEqual(data["smallModelOverride"], "magpie/group/free")
+        self.assertEqual(data["titleModelOverride"], "magpie/group/free")
+        self.assertEqual(data["walkthroughModelOverride"], "magpie/group/free")
         self.assertFalse(data["smallModelUseDefault"])
         self.assertEqual(data["themeVariant"], "dark")
         self.assertEqual(data["themeId"], "onedarkpro-dark")

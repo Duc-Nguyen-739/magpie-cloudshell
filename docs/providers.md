@@ -25,7 +25,7 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `openrouter` | OpenRouter | API key `sk-or-…` | key từ openrouter.ai | `magpie provider test openrouter` |
 | `groq` | Groq | API key `gsk_…` | key từ console.groq.com | `magpie provider test groq openai/gpt-oss-20b` |
 | `nvidia` | NVIDIA NIM | API key `nvapi-…` | key từ build.nvidia.com | `magpie provider test nvidia nvidia/nemotron-3.5-super-vl-120b-a12b` |
-| `xingchi` | Xingchi custom | API key + `baseAPI` riêng | key + endpoint `api.xingchiapi.com` | `magpie provider test xingchi gpt-6.1-sol` |
+| `xingchi` | Xingchi custom | API key + `baseAPI` riêng | key + endpoint `api.xingchiapi.com` | `bash scripts/setup-xingchi-provider.sh` rồi `bash scripts/login.sh xingchi`; test: `magpie provider test xingchi gpt-6.3-astra` |
 | `aihubmix` | AiHubMix | API key `sk-e…` | key + **đã nạp tiền** | **tắt**; nếu bật, 36 model `-free` trả câu từ chối khi chưa nạp — xem dưới |
 | `opencode-zen` | OpenCode Zen | API key `oc_…` | key từ opencode.ai | đang **bật**, chỉ expose `jev-1.13-free` (classifier) |
 | `qoder` | Qoder | OAuth web (plugin) | tài khoản Qoder | record còn, **không hiện** (thiếu plugin) |
@@ -44,6 +44,15 @@ model `-free` đều như vậy khi tài khoản chưa nạp tiền lần nào. 
 
 ### `xingchi` (Xingchi custom) — pool model và `reasoning_effort`
 
+Cài trên máy mới: `scripts/plugins.sh` (bootstrap gọi) tự chạy
+`scripts/setup-xingchi-provider.sh` để tạo custom provider `xingchi` với key tạm
+`PASTE_YOUR_XINGCHI_API_KEY` (API key không nằm trong repo). Dán key thật bằng
+`bash scripts/login.sh xingchi` (rồi script tự chạy `finish.sh`) hoặc web UI
+`openmagpie → Settings → Providers → Xingchi`. `scripts/setup-model-settings.sh` đặt
+đầy đủ: Responses endpoint, `stream=only`, `header.User-Agent=opencode/2.3.0`, giá
+`8/40` (cache `0.4/10`, tier 272K `16/60`), context `922K`, output `128K`, vision on,
+reasoning `low,high,xhigh,max`.
+
 Endpoint `https://api.xingchiapi.com`, bán lại qua các "group" tài khoản: mỗi model do
 một nhóm account riêng phục vụ. Khi nhóm đó không còn channel sống, upstream trả **503
 `Service temporarily unavailable`** gần như tức thì (0,4–0,6 s) — khác với quá tải thật
@@ -51,6 +60,17 @@ một nhóm account riêng phục vụ. Khi nhóm đó không còn channel sốn
 nhả `: keepalive` khoảng 34 s rồi mới gửi event lỗi, nên client thường hiện thành **502**
 dù HTTP header đã là 200.
 
+- `gpt-6.3-astra` (2026-12-26): relay đã tắt `/v1/chat/completions` (400
+  `chat_completions_disabled`), chỉ nhận `/v1/responses`; request non-stream trả 400
+  `Upstream request failed` nên phải đặt `stream=only`; cổng client trả 403
+  `client_not_allowed` nếu User-Agent không phải client lập trình chính thức — ghim
+  `header.User-Agent=opencode/2.3.0` thì `magpie provider test` ✓ (~2 s). Đo thực tế:
+  prompt 20K/60K token xử lý ~5,3 s; 50 request đồng thời đều 200 (không 429/503);
+  stream dài ~74–88 tok/s (tổng thể ~56–61 tok/s) ở `high`/`ultra`/`max`; `max` là mức
+  cao nhất OpenCode chọn được (`ultra`/`persistent` là level riêng của Codex, magpie
+  không đưa vào OpenCode). Cấu hình: `magpie provider set xingchi
+  responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0`
+  và `magpie model api xingchi/gpt-6.3-astra responses`.
 - `gpt-6-astra` hỏng theo kiểu này từ 2026-11-17 (4/4 lần 503, balance vẫn còn) → đã bỏ
   khỏi `group/leader`. Muốn thử lại: `magpie provider test xingchi gpt-6-astra`.
 - `gpt-6.1-sol` sống, nhưng upstream nhồi sẵn ~4.200 `prompt_tokens` system prompt vào

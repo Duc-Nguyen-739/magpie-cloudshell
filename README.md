@@ -180,7 +180,7 @@ Chi tiết: [`docs/sybil-provider.md`](docs/sybil-provider.md).
    `visionEffort=max`, image gen, redaction, check-in AutoClaw/WorkBuddy, `checkinAt=00:10`,
    `compactAt=200000`, cỡ chữ…), bật `opencode-zen` nhưng chỉ expose `jev-1.13-free`,
    bật `opencode-zen-free` (free tier hoạt động lại 2026-11-25) và `agnes`; tắt
-   `copilot`/`kilo`/`xingchi`/`cline`/`autoclaw`; **giá model (input/output/cache)**
+   `copilot`/`kilo`/`cline`/`autoclaw`; **giá model (input/output/cache)**
    của WorkBuddy/Xingchi, context/output/reasoning của FreePi qua
    `scripts/setup-model-settings.sh`; settings giao diện OpenChamber qua
    `scripts/setup-openchamber.sh` (seed `config/openchamber-settings.json`, chỉ thêm
@@ -280,8 +280,8 @@ không reset group đã có. Bạn tự chọn model bằng
 | `tester` | chạy test, báo lỗi | `freepi/deepseek-v4.1-flash-1214` → `pi-tester/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-2` | tester độc lập | `freepi6/deepseek-v4.1-flash-1214` → `pi-tester2/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 | `tester-3` | tester thứ ba | `freepi5/deepseek-v4.1-flash-1214` → `pi-tester3/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
-| `compress` | nén hội thoại OpenCode V2, `routing=order`, `levels=low` | `workbuddy-ai/deepseek-v4.1-flash` → `autoclaw/zai_glm-5.3-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `tokenharbor/deepseek-v4.1-flash:free` → `freepi8/deepseek-v4.1-flash` |
-| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=rotate` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `kiro/claude-haiku-4.5` |
+| `compress` | nén hội thoại OpenCode V2, `routing=order`, `levels=low` | `workbuddy-ai/deepseek-v4.1-flash` → `opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash-1214` |
+| `free` | tác vụ phụ (title, tóm tắt, docs), `routing=order`, `levels=none` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `opencode-zen-free/deepseek-v4.1-flash-free` → `freepi7/deepseek-v4.1-flash` → `workbuddy-ai/deepseek-v4.1-flash` |
 
 Chín group mẫu: sáu group subagent (`review`, `reviewplan`, `coder`, `tester`,
 `tester-2`, `tester-3`) dùng `routing=order`, `effort=auto`, classifier
@@ -391,7 +391,10 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
 - **Plugin FreePi**: `scripts/patch-freepi-models.mjs` vá đồng bộ cả 7 plugin
   (alias 1214 → id free `deepseek-v4.1-flash`, Fetch models luôn `force: true`,
   báo ad `/ads/next` không chặn chat quá 250ms, timeout catalog 2s).
-- **Xingchi**: model đang có dùng Responses API.
+- **Xingchi**: model đang có dùng Responses API; `scripts/setup-xingchi-provider.sh`
+  (bootstrap/`plugins.sh` gọi) tạo provider custom nếu chưa có với key tạm, người dùng
+  dán key thật bằng `bash scripts/login.sh xingchi` hoặc web UI; `setup-model-settings.sh`
+  đặt endpoint Responses, `stream=only`, UA `opencode/2.3.0`, giá/context/output/efforts.
 
 Kiểm tra:
 
@@ -461,7 +464,7 @@ scripts/
   agnes-login.mjs           server của trang đó
   login.sh                  trạng thái + đăng nhập từng provider
   setup-groups.sh           chín group mẫu: main, leader, review, reviewplan, coder, tester, tester-2, tester-3, compress
-  setup-agents.sh           OpenCode + OpenChamber → group/leader; small → group/free; compaction → group/compress (buffer 25%/keep 30000)
+  setup-agents.sh           OpenCode + OpenChamber → group/leader; small/title → group/free; compaction → group/compress (buffer 25%/keep 30000)
   finish.sh                 settings + model-settings + groups + agents + doctor
   doctor.sh                 kiểm tra sức khoẻ toàn bộ
   magpie-headless*          supervisor không cần systemd

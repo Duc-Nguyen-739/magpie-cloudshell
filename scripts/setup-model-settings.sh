@@ -33,7 +33,7 @@ command -v magpie >/dev/null 2>&1 || { echo "chưa có magpie trên PATH" >&2; e
 models="$(magpie models 2>/dev/null | awk '{print $1}')"
 providers="$(magpie providers 2>/dev/null || true)"
 has_model()    { printf '%s\n' "$models" | grep -Fxq "$1"; }
-has_provider() { printf '%s\n' "$providers" | awk -v id="$1" '$2 == id { found = 1 } END { exit !found }'; }
+has_provider() { printf '%s\n' "$providers" | awk -v id="$1" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; }
 
 # ------------------------------------------------------------------ giá model
 # Giá tính bằng USD / 1 triệu token: in,out,cache-read,cache-write.
@@ -215,11 +215,35 @@ if has_model opencode-zen-free/deepseek-v4.1-flash-free; then
     || warn "opencode-zen-free/deepseek-v4.1-flash-free: không đặt được context/output"
 fi
 
+# --------------------------------------------------------------- Xingchi
+# Relay Xingchi đã tắt /v1/chat/completions cho model OpenAI (gpt-6.3-astra):
+# phải dùng /v1/responses, và cổng client chỉ chấp nhận User-Agent của client
+# lập trình chính thức (opencode/2.3.0 qua). Upstream chỉ trả stream nên đặt
+# stream=only để các request non-stream (và `magpie provider test`) cũng chạy.
+if has_provider xingchi; then
+  if run magpie provider set xingchi responses=https://api.xingchiapi.com \
+       stream=only header.User-Agent=opencode/2.3.0 >/dev/null 2>&1; then
+    ok "xingchi: responses endpoint + stream=only + User-Agent opencode/2.3.0"
+  else
+    warn "xingchi: không đặt được endpoint Responses/stream/User-Agent"
+  fi
+  if has_model xingchi/gpt-6.3-astra; then
+    run magpie model price xingchi/gpt-6.3-astra 8,40,0.4,10 \
+        --tier 272k 16,60,0.8,20 >/dev/null 2>&1 \
+      && ok "xingchi/gpt-6.3-astra: giá 8/40, cache 0.4/10, tier 272k 16/60" \
+      || warn "xingchi/gpt-6.3-astra: không đặt được giá"
+    run magpie model spec xingchi/gpt-6.3-astra --context 922000 --output 128000 \
+        --vision on --reasoning low,high,xhigh,max >/dev/null 2>&1 \
+      && ok "xingchi/gpt-6.3-astra: context 922k · output 128k · vision on · efforts low,high,xhigh,max" \
+      || warn "xingchi/gpt-6.3-astra: không đặt được context/output/efforts"
+  fi
+fi
+
 # --------------------------------------------------------------- API model
 # Xingchi chỉ sống trên Responses API; các model còn lại dùng chat mặc định.
 say ""
 say "API model"
-for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol; do
+for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra; do
   has_model "$m" || continue
   run magpie model api "$m" responses >/dev/null 2>&1 \
     && ok "$m: responses" \

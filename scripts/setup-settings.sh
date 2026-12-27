@@ -3,7 +3,7 @@
 #   - settings.json: theme, ngôn ngữ, vision model, check-in, redaction, cỡ chữ…
 #   - provider: opencode-zen bật nhưng chỉ expose jev-1.13-free (classifier);
 #     opencode-zen-free bật (free tier hoạt động lại 2026-11-25); agnes bật;
-#     qoder/antigravity/copilot/kilo/xingchi/cline/autoclaw tắt hẳn. Model
+#     qoder/antigravity/copilot/kilo/cline/autoclaw tắt hẳn; xingchi bật khi người dùng đã thêm key. Model
 #     WorkBuddy do người dùng tự chọn — script **không** đặt lại danh sách
 #     expose, để không tắt model đang dùng.
 #
@@ -55,7 +55,7 @@ if [ "$DRY" = 1 ]; then
   done < <(zen_drop_list)
   printf '  \033[2m[dry-run]\033[0m magpie provider on opencode-zen-free\n'
   printf '  \033[2m[dry-run]\033[0m magpie provider on agnes\n'
-  printf '  \033[2m[dry-run]\033[0m magpie provider off qoder antigravity copilot kilo xingchi cline autoclaw\n'
+  printf '  \033[2m[dry-run]\033[0m magpie provider off qoder antigravity copilot kilo cline autoclaw\n'
   printf '  \033[2m[dry-run]\033[0m (WorkBuddy models: để nguyên — người dùng tự chọn)\n'
 else
   if magpie provider on opencode-zen >/dev/null 2>&1; then
@@ -85,10 +85,10 @@ else
     warn "không bật được agnes (chưa đăng nhập/cài?) — bỏ qua"
   fi
 
-  # qoder / antigravity / copilot / kilo / xingchi / cline / autoclaw không nằm
+  # qoder / antigravity / copilot / kilo / cline / autoclaw không nằm
   # trong ladder nào: tắt hẳn. aihubmix/openrouter/nvidia/tokenharbor BẬT khi
   # người dùng đã thêm key/tài khoản — script không tự bật provider chưa đăng nhập.
-  for off_id in qoder antigravity copilot kilo xingchi cline autoclaw; do
+  for off_id in qoder antigravity copilot kilo cline autoclaw; do
     if magpie provider off "$off_id" >/dev/null 2>&1; then
       ok "provider $off_id đang tắt"
     else
