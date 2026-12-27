@@ -143,14 +143,14 @@ make_plain_group_keep() { # <tên> <id> <stays> <model…>
   local list; list="$(join "${present[@]}")"
   run magpie group add "$name" "models=$list" routing=order "stays=$stays" >/dev/null \
     || { warn "không tạo được group/$id"; return 1; }
-  # Review/reviewplan dùng effort của agent (agent file ghim #high) để Jev không
-  # tự nâng lên max; levels chỉ mở low/high/max, không xhigh.
+  # Levels low/high/xhigh/max + classifier Jev effort=auto: Jev tự chọn mức
+  # theo từng turn (model 6.3 astra có high/xhigh/max).
   if [ "$DRY" = 1 ]; then
-    run magpie group set "$id" levels=low,high,max effort=agent
-  elif magpie group set "$id" levels=low,high,max effort=agent >/dev/null 2>&1; then
-    ok "group/$id: ${#present[@]} model · levels low/high/max · effort=agent · stays=$stays"
+    run magpie group set "$id" levels=low,high,xhigh,max "classifier=$CLASSIFIER" effort=auto
+  elif magpie group set "$id" levels=low,high,xhigh,max "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
+    ok "group/$id: ${#present[@]} model · levels low/high/xhigh/max · classifier=$CLASSIFIER · stays=$stays"
   else
-    warn "group/$id: ${#present[@]} model · không đặt được levels/effort"
+    warn "group/$id: ${#present[@]} model · không đặt được levels/classifier"
   fi
 }
 
@@ -293,13 +293,21 @@ say "group/compress — OpenCode V2 nén hội thoại, routing=order, levels=lo
 make_group "compress" compress off "low" - "${COMPRESS_MODELS[@]}"
 
 say ""
-# Variant cho 4 group agent (giữ nguyên ladder người dùng đã chọn):
-# classifier jev tự chọn low/high/max mỗi turn; không đặt context.
+# Variant cho 6 group agent (giữ nguyên ladder người dùng đã chọn):
+# classifier jev tự chọn low/high/xhigh/max mỗi turn; không đặt context.
 # Áp cả group đã có để máy cũ nhận cài đặt mới mà không reset model.
-apply_agent_rules() { # <id>
-  local id=$1
+apply_agent_rules() { # <id> [levels]
+  local id=$1 levels=${2:-}
   if magpie group "$id" >/dev/null 2>&1; then
-    if [ "$DRY" = 1 ]; then
+    if [ -n "$levels" ]; then
+      if [ "$DRY" = 1 ]; then
+        run magpie group set "$id" "levels=$levels" "classifier=$CLASSIFIER" effort=auto
+      elif magpie group set "$id" "levels=$levels" "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
+        ok "group/$id: levels=$levels · classifier=$CLASSIFIER · effort=auto"
+      else
+        warn "group/$id: không đặt được levels/classifier/effort"
+      fi
+    elif [ "$DRY" = 1 ]; then
       run magpie group set "$id" "classifier=$CLASSIFIER" effort=auto
     elif magpie group set "$id" "classifier=$CLASSIFIER" effort=auto >/dev/null 2>&1; then
       ok "group/$id: classifier=$CLASSIFIER · effort=auto"
@@ -311,17 +319,9 @@ apply_agent_rules() { # <id>
 for id in coder tester tester-2 tester-3; do
   apply_agent_rules "$id"
 done
-# review/reviewplan: tôn trọng effort agent ghim (#high), không để Jev nâng lên max.
+# review/reviewplan: Jev đánh giá và chọn high/xhigh/max như cũ (model có high,xhigh,max).
 for id in review reviewplan; do
-  if magpie group "$id" >/dev/null 2>&1; then
-    if [ "$DRY" = 1 ]; then
-      run magpie group set "$id" levels=low,high,max effort=agent
-    elif magpie group set "$id" levels=low,high,max effort=agent >/dev/null 2>&1; then
-      ok "group/$id: levels=low,high,max · effort=agent (theo #high của agent)"
-    else
-      warn "group/$id: không đặt được levels/effort=agent"
-    fi
-  fi
+  apply_agent_rules "$id" "low,high,xhigh,max"
 done
 # main: context 131k như máy tham chiếu.
 if magpie group main >/dev/null 2>&1; then

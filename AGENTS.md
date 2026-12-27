@@ -143,10 +143,10 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   máy đang dùng); model trong group do người dùng tự chọn. OpenCode và OpenChamber
   đều trỏ `group/leader`; `group/main` vẫn bật nhưng không agent nào dùng mặc định.
   `leader` chỉ có `levels=max` (không classifier/effort); `main` có classifier/effort
-  + `context=131000`; bốn group subagent (`coder`, `tester`, `tester-2`, `tester-3`)
-  có classifier/effort + levels `low,high,max`; `review`/`reviewplan` có levels
-  `low,high,max` + `effort=agent` (tôn trọng `#high` trong agent file, Jev không nâng
-  lên max) (không đặt context); `compress` có `routing=order`, `levels=low`.
+  + `context=131000`; sáu group subagent (`review`, `reviewplan`, `coder`, `tester`,
+  `tester-2`, `tester-3`) có classifier/effort + levels `low,high,xhigh,max` cho
+  review/reviewplan (Jev nâng `#high` lên `xhigh`/`max`; model 6.3 astra có
+  `high,xhigh,max`) (không đặt context); `compress` có `routing=order`, `levels=low`.
 - `group/main` (`stays=session`): `freepi/deepseek-v4.1-flash` →
   `workbuddy-ai/hy4flash-free` → `autoclaw/zai_glm-5.3-flash`.
 - `group/leader` (`stays=turn`, levels `max`): `workbuddy-ai/minimax-m4:max` →

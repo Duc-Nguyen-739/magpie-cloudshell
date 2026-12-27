@@ -51,7 +51,7 @@ Cài trên máy mới: `scripts/plugins.sh` (bootstrap gọi) tự chạy
 `openmagpie → Settings → Providers → Xingchi`. `scripts/setup-model-settings.sh` đặt
 đầy đủ: Responses endpoint, `stream=only`, `header.User-Agent=opencode/2.3.0`, giá
 `8/40` (cache `0.4/10`, tier 272K `16/60`), context `922K`, output `128K`, vision on,
-reasoning `high,max`.
+reasoning `high,xhigh,max`.
 
 Endpoint `https://api.xingchiapi.com`, bán lại qua các "group" tài khoản: mỗi model do
 một nhóm account riêng phục vụ. Khi nhóm đó không còn channel sống, upstream trả **503
@@ -79,8 +79,9 @@ dù HTTP header đã là 200.
   `magpie provider limit-rest xingchi quota` (429 tạm thời không rest key),
   `limit-rest-cap xingchi 5m`, `retry-in-place xingchi no`, `retries xingchi count=0`
   (chuyển key/group kế ngay), `provider set xingchi routing=rotate` (chia Duc/Duc2), và
-  `group set review/reviewplan levels=low,high,max effort=agent` để Jev không tự nâng
-  `#high` lên `max` (giảm token/rate limit). Đây là các phòng ngừa phía magpie; 429/502
+  `group set review/reviewplan levels=low,high,xhigh,max classifier=opencode-zen/jev-1.13-free
+  effort=auto` để Jev đánh giá và nâng `#high` lên `xhigh`/`max` (model 6.3 astra có
+  `high,xhigh,max`). Đây là các phòng ngừa phía magpie; 429/502
   gốc vẫn thuộc pool upstream Xingchi, không sửa được từ repo — khi cả 2 key bị chặn,
   group sẽ fallback sang FreePi/WorkBuddy.
 - `gpt-6-astra` hỏng theo kiểu này từ 2026-11-17 (4/4 lần 503, balance vẫn còn) → đã bỏ

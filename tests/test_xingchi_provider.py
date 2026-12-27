@@ -47,11 +47,12 @@ class XingchiProviderTests(unittest.TestCase):
         self.assertIn("magpie model price xingchi/gpt-6.3-astra 8,40,0.4,10", model)
         self.assertIn("--tier 272k 16,60,0.8,20", model)
         self.assertIn("--context 922000 --output 128000", model)
-        self.assertIn("--reasoning high,max", model)
+        self.assertIn("--reasoning high,xhigh,max", model)
         groups = (SCRIPTS / "setup-groups.sh").read_text(encoding="utf-8")
         self.assertIn('for id in review reviewplan; do', groups)
-        self.assertIn('magpie group set "$id" levels=low,high,max effort=agent', groups)
-        self.assertNotIn('for id in review reviewplan coder tester tester-2 tester-3; do', groups)
+        self.assertIn('apply_agent_rules "$id" "low,high,xhigh,max"', groups)
+        self.assertIn('levels=low,high,xhigh,max "classifier=$CLASSIFIER" effort=auto', groups)
+        self.assertNotIn('effort=agent', groups)
 
     def test_setup_settings_keeps_xingchi_on(self) -> None:
         settings = (SCRIPTS / "setup-settings.sh").read_text(encoding="utf-8")
