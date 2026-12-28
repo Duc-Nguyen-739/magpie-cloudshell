@@ -57,6 +57,23 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   repo khác agent được tự commit/push main. `bootstrap.sh` cài và chạy self-test;
   restart OpenChamber/OpenCode để plugin nạp. Design/rollback:
   `config/opencode/jev-phase3-design.md`.
+- **Skill `leader-ops`** (`config/skills/leader-ops/SKILL.md`): skill vận hành nội bộ
+  dành riêng cho agent **Leader** tự nạp (`skill` `id: "leader-ops"`), cài bởi
+  `setup-opencode.sh` (luôn đồng bộ, như `jev-judge`) vào
+  `~/.config/opencode/skills/leader-ops/` — không phải skill repo giao cho subagent.
+  Chứa quy trình điều phối chống nghẽn tài khoản/tài nguyên, nhận diện text lỗi hạ tầng
+  ngụy trang `state="completed"` (quảng cáo FreePi HTTP 200 `Requests stay paused...`,
+  session gắn tài khoản FreePi khác, hết 105 turn Xingchi, `ECONNRESET`...), phân biệt
+  `<background-result state="running">` (còn job nền), xử lý mất báo cáo sau Cloud
+  Shell restart, và quy trình kiểm/hủy subagent treo (`tools.opencode.session.interrupt`
+  qua `execute` khi profile có `execute: allow`). Các `leader.md` chỉ thêm
+  `skill leader-ops allow` sau `skill * deny` (6 subagent không allow skill này);
+  thêm ngoại lệ cho `spx-exception-handling` vào `AGENTS.md` của repo đó thì phải làm
+  khi pipeline dừng sạch vì `.opencode/agents/leader.md` là file git-tracked (và
+  `AGENTS.md` của repo đó phải có ngoại lệ rõ trong Luật 16 vì đó là Nhóm C). Không
+  chạy `setup-opencode.sh` ghi đè `~/.config/opencode/plugins/*.js` giữa lúc pipeline
+  đang chạy: OpenCode reload plugin (`plugin.loaded`) làm mất cache `childGates` trong
+  bộ nhớ của `leader-gate.js` cho các session `review`/`reviewplan` đã mở trước đó.
 - Một lệnh cho máy mới: `bash install.sh` (hoặc
   `bash <(curl -fsSL https://raw.githubusercontent.com/Duc-Nguyen-739/magpie-cloudshell/master/install.sh)`).
   Script clone repo về `~/.local/src/magpie-cloudshell` rồi chạy `bootstrap.sh`; chạy
@@ -258,8 +275,10 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `security-review`; tester3: `webapp-ui-ux-audit`, `hallmark` + ba skill tester).
   Leader ghi `required`/`optional`: required thiếu → `BLOCKED`, optional thiếu → cảnh
   báo và làm tiếp. Id ngoài danh sách thì không nạp, ghi lý do.
-- Permission agent (OpenCode V2, rule cuối thắng): Leader deny read/glob/grep/edit/
-  webfetch/websearch/skill/execute; shell allowlist chỉ đọc (git read, sha1sum,
+- Permission agent (OpenCode V2, rule cuối thắng): Leader bản global deny
+  read/glob/grep/edit/webfetch/websearch/execute; `skill` deny `*` nhưng allow đúng
+  `leader-ops` (profile `spx-exception-handling`/`gas-project-spx-trips2` có
+  `execute: allow`); shell allowlist chỉ đọc (git read, sha1sum,
   sha256sum, grep, jq, python3 scripts/plan-hash.py, magpie tool analyze_image, cat,
   gh run view…); `openchamber` chỉ đọc session con, MCP `magpie-sessions` cho phép,
   `magpie-web-search`/`cloudflare-docs`/`chrome-devtools` deny; và một ngoại lệ vận

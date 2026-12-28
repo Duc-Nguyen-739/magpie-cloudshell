@@ -298,6 +298,12 @@ else
   warn "thiếu skill jev-judge (bash scripts/setup-opencode.sh --no-mcp)"
 fi
 
+if [ -f "$HOME/.config/opencode/skills/leader-ops/SKILL.md" ]; then
+  ok "skill leader-ops (vận hành Leader)"
+else
+  warn "thiếu skill leader-ops (bash scripts/setup-opencode.sh --no-mcp)"
+fi
+
 if [ -f "$HOME/.config/opencode/jev-phase3-design.md" ]; then
   ok "jev-phase3-design.md"
 else

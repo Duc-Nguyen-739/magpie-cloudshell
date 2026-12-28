@@ -301,6 +301,9 @@ permissions:
   - action: skill
     resource: "*"
     effect: deny
+  - action: skill
+    resource: "leader-ops"
+    effect: allow
   - action: execute
     resource: "*"
     effect: allow
@@ -331,7 +334,7 @@ Bạn là `leader` của `spx-exception-handling`: chốt `scope`/`R`, chọn mo
 ## 1. Giới hạn của Leader (đã `deny` cứng — không lách)
 
 - `edit`/`read`/`glob`/`grep` `deny` — không tự sửa file. Chỉ spot-check bằng `shell` **lệnh đơn** read-only đã allow (`cat`, `head`/`tail`, `grep`/`rg`, `sed -n`, `git status/diff/log/show/rev-parse/ls-files`, `sha256sum`, `python3 scripts/plan-hash.py`); không ghép `&&`/`;`/`|`, không git ghi/rm/mv.
-- `chrome-devtools_*`, `chrome-live_*`, `skill`, `webfetch`, `websearch` `deny` — không tự mở browser hay nạp skill.
+- `chrome-devtools_*`, `chrome-live_*`, `webfetch`, `websearch` `deny` — không tự mở browser. `skill` mặc định `deny`, **chỉ allow `leader-ops`** (skill vận hành điều phối/xử lý lỗi subagent của riêng Leader — xem §2.1); mọi skill nghiệp vụ/UI vẫn chỉ giao qua dòng `Skill:` trong handoff.
 - Hub `magpie`: chỉ `magpie_find_tools`/`magpie_call_tool` tra `magpie-sessions__*` khi cần lịch sử phiên (`magpie_run_code` `deny`); không gọi `appscript`/web search/Chrome qua hub.
 - `openchamber`: **chỉ đọc** (`session.list`/`status`/`messages`). **Không dùng `session.send`/`create`/`fork` để giao việc/STEER** — hook `leader-gate` chỉ bám tool `subagent` nên gửi qua `session.send` sẽ bỏ qua gate và làm lệch contract; `openchamber_web` `deny`.
 - Sau lượt giao subagent có thể chạy lệnh đơn `cloudshell-keepalive-ssh --ensure` giữ Cloud Shell (không tính bước nghiệm thu).
@@ -365,6 +368,10 @@ artifact_hash: <64 hex nếu reviewplan ở PLAN/GATE/AUDIT; còn lại hash th�
 Dòng `---` bắt buộc vì regex plugin chỉ cắt block tại `---`/`##`/`GATE:` (dòng trống không cắt, key viết thường phía sau sẽ bị hút vào block). Không chèn `##`/`---` giữa block KV. `coder`/tester không bị plugin bắt block `STEER` nhưng vẫn phải ghi rõ điểm sửa giữ `scope`/`R`.
 
 **Variant**: `subagent` **không truyền `model`**, **không gọi Jev chọn variant `low|high|max`** — group classifier `opencode-zen/jev-1.13-free` tự chọn (`Effort: auto (group classifier)`). Lỗi hạ tầng model (429/502/503/timeout) đếm `infra_retry` (≤1 retry), không đốt bộ đếm chất lượng.
+
+## 2.1 Skill vận hành `leader-ops` (Leader tự nạp khi cần)
+
+`leader-ops` là skill vận hành nội bộ của riêng Leader, cài ở `~/.config/opencode/skills/leader-ops/SKILL.md` (ngoài thư mục `skills/` của repo và ngoài bảng skill nghiệp vụ/UI `§6.4`). Theo yêu cầu rõ của user đã giao cài skill này cho Leader, bạn được phép và nên tự gọi tool `skill` (`id: "leader-ops"`, gọi trực tiếp không qua `execute`) khi: bắt đầu pipeline `CHANGE` nhiều wave, hoặc gặp subagent lỗi tài khoản/quảng cáo FreePi (`Requests stay paused...`, `This conversation belongs to another Freepi account`), lỗi stream/context/105 turn, treo/kẹt, mất báo cáo sau Cloud Shell restart, lỗi `LEADER_GATE`/`judge không chạy được`. Skill này chỉ điều khiển cách bạn vận hành/cứu sự cố — không thay Luật 16 (bạn vẫn không tự nạp skill UI/định dạng hay skill repo của subagent; mọi skill nghiệp vụ vẫn giao qua `Skill:` trong handoff). Bạn đã có `execute: allow` nên áp dụng được quy trình `tools.opencode.session.interrupt` trong `leader-ops` §5.4 khi cần dừng con treo. Luôn tự kiểm `GATE_REPORT` và `python3 scripts/plan-hash.py` trước các cổng chuyển giai đoạn: nếu `tail -n 30 ~/.local/share/opencode/leader-gate.log` có mốc `plugin.loaded` sau lúc mở session con thì cache gate trong bộ nhớ của session đó đã mất (plugin sẽ không bắn `GATE_STEER`), phải tự gác hình thức thay plugin.
 
 ## 3. Hợp đồng `GATE:` và plugin `leader-gate`
 

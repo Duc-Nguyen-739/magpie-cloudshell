@@ -148,6 +148,9 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(validator.decide(rules, "shell", "sha256sum plan.md"), "allow")
         self.assertEqual(validator.decide(rules, "shell", "python3 scripts/plan-hash.py plan.md"), "allow")
         self.assertEqual(validator.decide(rules, "shell", "jq . config.json"), "allow")
+        # Skill vận hành riêng của Leader được mở đúng id, các skill nghiệp vụ khác vẫn deny.
+        self.assertEqual(validator.decide(rules, "skill", "leader-ops"), "allow")
+        self.assertEqual(validator.decide(rules, "skill", "impeccable"), "deny")
 
 
 class NoGlobalGateTests(unittest.TestCase):

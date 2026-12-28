@@ -71,6 +71,7 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | OpenCode plugin | `~/.config/opencode/plugins/` | `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) + `jev-builtin` (tool `jev.decide`, gate staging/main, screen); `leader-gate` (GATE) đi kèm repo dự án tại `<repo>/.opencode/plugins/` |
 | skill thư viện | `~/.config/magpie/library/skills/` | 13 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
 | skill Jev | `~/.config/opencode/skills/jev-judge/` | protocol gọi `jev.decide`; design doc `~/.config/opencode/jev-phase3-design.md` |
+| skill vận hành Leader | `~/.config/opencode/skills/leader-ops/` | runbook riêng cho `leader` tự nạp (`skill` id `leader-ops`): điều phối chống nghẽn tài khoản, xử lý lỗi quảng cáo/account-bound FreePi, 401/409/429/5xx/ECONNRESET, 105 turn, quá context, treo và mất báo cáo sau restart |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
 | dữ liệu magpie | `~/.config/magpie/` (600) | provider, group, auth, web-key |
 | log | `~/.local/state/magpie/headless.log` | log supervisor |
@@ -90,6 +91,28 @@ Repo cài kèm plugin `jev-builtin` + skill `jev-judge`:
 - Cài: `bootstrap.sh` tự cài; máy đã cài thì `bash scripts/setup-opencode.sh --sync` (AGENTS.md có backup) rồi restart OpenChamber/OpenCode.
 - Test: `bash scripts/test-jev.sh` (mock; không gọi mạng).
 - Design/rollback: `config/opencode/jev-phase3-design.md`.
+
+## Skill vận hành Leader (`leader-ops`)
+
+`leader-ops` (`config/skills/leader-ops/SKILL.md`) là skill vận hành dành **riêng cho Leader tự nạp**
+(không giao cho 6 subagent). Leader được mở đúng `skill` `leader-ops` `allow` (mọi skill khác vẫn giữ
+luật cũ: bản global `skill` mặc định `deny`, `execute` global vẫn `deny` — khi `execute` bị `deny` skill
+dùng đường shell `curl` read-only và không tự hủy bằng `interrupt`).
+
+- **Máy mới cài lần đầu** bằng `install.sh`/`bootstrap.sh`: tự có `~/.config/opencode/skills/leader-ops/SKILL.md`
+  và `~/.config/opencode/agents/leader.md` đã mở quyền (không cần thêm bước).
+- **Máy đã cài trước đó** (đã có `~/.config/opencode/agents/leader.md`): `bootstrap.sh`/`setup-opencode.sh`
+  luôn cài skill nhưng mặc định không ghi đè `leader.md` đã có. Để cập nhật đủ cả quyền lẫn prompt trong
+  `leader.md`, chạy sau khi `git pull` (hoặc `bootstrap.sh`):
+  `bash scripts/setup-opencode.sh --sync --no-mcp` (có backup vào `~/.config/opencode/agents-backups/`,
+  giữ dòng `model:` cục bộ). Chạy lúc các pipeline đang dừng vì script ghi lại plugin global gây reload
+  (`plugin.loaded` làm mất cache `childGates` trong bộ nhớ của `leader-gate.js` cho session đang mở).
+  Mở phiên Leader mới (hoặc bảo phiên đang mở gọi `skill` id `leader-ops`) để dùng ngay.
+- **Repo dùng profile agent riêng** (ví dụ `spx-exception-handling`): Leader của repo đó đọc
+  `<repo>/.opencode/agents/leader.md`, không phải bản global. Sau `--sync` ở trên, đồng bộ profile vào repo:
+  `bash scripts/setup-project-agents.sh <đường-dẫn-repo> --profile spx-exception-handling --sync` (chỉ khi
+  pipeline dừng sạch, vì file này git-tracked), và thêm ngoại lệ rõ cho `leader-ops` vào Luật 16 (Nhóm C)
+  + `Vai & quyền` + `§6.4` của `AGENTS.md` trong repo đó (Leader global thì không cần bước này).
 
 ## Bạn cần gì
 
@@ -173,8 +196,8 @@ Chi tiết: [`docs/sybil-provider.md`](docs/sybil-provider.md).
 4. Thêm khối PATH + tự bật vào `~/.bashrc` (đánh dấu `# >>> magpie-cloudshell >>>`).
 5. Cài OpenCode (script curl chính thức) và OpenChamber (`npm -g @openchamber/web`),
    kèm plugin OpenCode `sanitize-inline-data` + `jev-builtin`; cài
-   instructions toàn cục `~/.config/opencode/AGENTS.md`, skill `jev-judge` và design
-   doc Jev.
+   instructions toàn cục `~/.config/opencode/AGENTS.md`, hai skill `jev-judge` +
+   `leader-ops` và design doc Jev.
 6. Bật gateway + web UI, in link đã kèm key.
 7. Cấu hình magpie giống máy tham chiếu: `settings.json` (theme dark, vision +
    `visionEffort=max`, image gen, redaction, check-in AutoClaw/WorkBuddy, `checkinAt=00:10`,
@@ -449,7 +472,7 @@ scripts/
   setup-freepi-pair.mjs     tách riêng 2 provider freepi.ai: một entry cho mỗi user_id
   install-opencode.sh       OpenCode (opencode.ai/install)
   install-openchamber.sh    @openchamber/web vào ~/.npm-global
-  setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill thư viện magpie, chỉ `jev-judge`; --sync để cập nhật có backup)
+  setup-opencode.sh         agent leader + 6 subagent + AGENTS.md toàn máy (không cài skill thư viện magpie, luôn cài `jev-judge` + `leader-ops`; --sync để cập nhật agent có backup)
   setup-project-agents.sh   cài 7 agent vào .opencode/agents/ của MỘT repo (--sync/--dry-run/--profile)
   check-agents.py           lint contract/permissions của 7 agent profile
   plan-hash.py              hash plan quy ước SELF cho GATE artifact_hash (cài vào ~/.config/opencode/scripts/)

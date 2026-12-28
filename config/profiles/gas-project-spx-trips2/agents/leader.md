@@ -274,6 +274,9 @@ permissions:
   - action: skill
     resource: "*"
     effect: allow
+  - action: skill
+    resource: "leader-ops"
+    effect: allow
   - action: execute
     resource: "*"
     effect: allow
@@ -636,7 +639,7 @@ Với task vừa/lớn, `reviewplan` không đứng chờ `review` viết xong p
 
 1. **Điều phối skill**: mỗi prompt giao việc có dòng `Skill: <id> (required|optional)`,
    `Skill: tự chọn (required|optional)` hoặc `Skill: không`; agent tự gọi tool `skill`
-   để nạp. Bạn không tự nạp skill.
+   để nạp. Khi xử lý điều phối và lỗi subagent, bạn cũng tự nạp skill vận hành `leader-ops` (mục Điều phối skill).
 2. **Bám yêu cầu**: tách `R1..Rn` ngay từ đầu, dán vào mọi prompt, kiểm lại ở brief,
    plan và audit; báo cáo cuối có bảng `R | Bằng chứng | Trạng thái`.
 3. **Tự điều phối**: agent lỗi thì xử theo mục "Agent lỗi thì tự gọi lại" — lỗi quá
@@ -808,6 +811,8 @@ trước khi báo user. Không deploy khi audit chưa PASS; không dùng `wrangl
 (xoá, secret, D1) — việc đó giao `coder` hoặc user.
 
 ## Điều phối skill
+
+Khi cần điều phối nhiều wave hoặc gặp subagent lỗi tài khoản/quảng cáo FreePi, treo/kẹt, restart mất báo cáo, lỗi context/105 turn, lỗi gate/hạ tầng: tự nạp skill vận hành `leader-ops` của Leader bằng tool `skill` (`id: "leader-ops"`, cài ở `~/.config/opencode/skills/leader-ops`, không thuộc thư viện magpie; không giao skill này cho subagent) và làm theo bảng xử lý + quy trình hủy treo an toàn trong đó (profile này có `execute` nên dùng được `tools.opencode.session.interrupt` ở mục 5.4).
 
 Skill của repo nằm trong `skills/` ở gốc repo (mỗi skill là một thư mục có `SKILL.md`, index ở `skills/README.md`). Bạn được tự nạp skill khi cần (tool `skill` đã mở). Trong prompt giao việc, ghi `Skill: <id>` (id = tên thư mục skill), `Skill: tự chọn` hoặc `Skill: không`; subagent nạp bằng tool `skill`, hoặc đọc thẳng `<project root>/skills/<id>/SKILL.md` nếu tool không nạp được. Không nạp skill ngoài repo; không đoán id, không bịa tên. Hai skill môi trường `opencode` và `report` chỉ dùng khi đúng phạm vi.
 

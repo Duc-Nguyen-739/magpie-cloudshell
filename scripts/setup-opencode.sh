@@ -5,7 +5,8 @@
 # jev-builtin (tool jev.decide + gate staging/main + screen).
 # Plugin leader-gate không còn ở đây: nó đi kèm repo dự án
 # (<repo>/.opencode/plugins/leader-gate.js + <repo>/.opencode/leader-gate.json).
-# Cài skill Jev `jev-judge` + design doc; thư viện magpie vẫn do `magpie library`.
+# Cài skill Jev `jev-judge` + skill vận hành Leader `leader-ops` + design doc;
+# thư viện magpie vẫn do `magpie library`.
 #
 # Mặc định: agent/AGENTS chỉ cài khi thiếu; plugin/skill/design Jev luôn đồng bộ.
 #   --sync     cập nhật cả agent/AGENTS đã có (backup, giữ dòng model cục bộ)
@@ -100,6 +101,10 @@ fi
 install -d "$CONF/skills/jev-judge"
 install -m 644 "$REPO_DIR/config/skills/jev-judge/SKILL.md" "$CONF/skills/jev-judge/SKILL.md"
 ok "skill jev-judge (protocol gọi Jev)"
+
+install -d "$CONF/skills/leader-ops"
+install -m 644 "$REPO_DIR/config/skills/leader-ops/SKILL.md" "$CONF/skills/leader-ops/SKILL.md"
+ok "skill leader-ops (điều phối & xử lý lỗi subagent cho Leader)"
 
 install -m 644 "$REPO_DIR/config/opencode/jev-phase3-design.md" "$CONF/jev-phase3-design.md"
 ok "jev-phase3-design.md (design + rollback)"
