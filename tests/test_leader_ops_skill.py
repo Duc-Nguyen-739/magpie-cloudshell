@@ -69,6 +69,13 @@ class SkillContentTests(unittest.TestCase):
             "finish: \"stop\"",
             "plugin.loaded",
             "childGates",
+            "secret.run",
+            "openchamber_secret",
+            "action: \"shell\"",
+            "ctx.permission.assert",
+            "data.answer",
+            "endWaits",
+            "delivery === \"steer\"",
         ]
         for needle in required_needles:
             with self.subTest(needle=needle):
