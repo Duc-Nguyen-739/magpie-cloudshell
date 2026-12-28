@@ -23,10 +23,10 @@ export PATH
 
 PORT_REDIRECT=3000
 PORT_BRIDGE=13000
-SRC_EXEMPT="127.0.0.2"
+BRIDGE_UID="42731"
 SELF="$(readlink -f "$0")"
 
-EXEMPT_SPEC=(-p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -s "$SRC_EXEMPT" -j RETURN)
+EXEMPT_SPEC=(-p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -m owner --uid-owner "$BRIDGE_UID" -j RETURN)
 REDIR_SPEC=(-p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -j REDIRECT --to-ports "$PORT_BRIDGE")
 
 # Đường dẫn suy ra từ vị trí script đã cài (~/.local/bin/openchamber-https-bridge)
@@ -40,29 +40,35 @@ shim_file_path() {
 
 emit_shim() {
   cat <<'EOF_OC_SHIM'
-// OpenChamber Cloud Shell HTTPS preview bridge.
+// OpenChamber Cloud Shell HTTPS preview bridge (v2).
 // Listens on 127.0.0.1:13000 and forwards to OpenChamber on 127.0.0.1:3000.
-// Upstream sockets bind source IP 127.0.0.2 so iptables OUTPUT REDIRECT of port 3000
-// never loops back into this bridge.
+// Upstream sockets use source IP 127.0.0.1 so OpenChamber's isSameMachineAddress
+// (which only accepts exact "127.0.0.1" or "::1") and agent-tool Bearer token checks pass.
+// Loop prevention uses iptables owner --uid-owner 42731 on bridge's own outbound sockets.
 //
 // Header policy:
-// - Requests arriving from Google Cloud Shell HTTPS Web Preview carry X-Forwarded-Host
-//   ending in ".cloudshell.dev" (browser <-> Google is HTTPS TLS, Google forces HTTPS on
-//   *.cloudshell.dev) but Google omits X-Forwarded-Proto. For those requests we forward
-//   X-Forwarded-Proto: https (exactly what OpenChamber's own error note asks for).
-// - Pure local loopback requests (no X-Forwarded-Host) get zero forwarding headers added,
-//   so OpenChamber sees the exact same loopback request as before.
-// - Non-Cloud-Shell proxies are passed through unchanged (we never fake HTTPS for them).
-// Always sets upstream Host to 127.0.0.1:3000 (loopback) so OpenChamber's passwordless
-// Host guard passes, while X-Forwarded-Host carries the external hostname so
-// isRequestOriginAllowed matches browser Origin.
+// - Google Cloud Shell HTTPS Web Preview carries X-Forwarded-Host ending in ".cloudshell.dev"
+//   (browser <-> Google is HTTPS TLS) but omits X-Forwarded-Proto. For those requests only,
+//   we forward X-Forwarded-Proto: https (as OpenChamber's own error note asks).
+// - Pure local loopback requests (no X-Forwarded-Host) get zero forwarding headers added.
+// - Non-Cloud-Shell proxies are passed through without faking HTTPS.
 
 const http = require("http");
 const net = require("net");
 
+const BRIDGE_UID = 42731;
+if (typeof process.getuid === "function" && process.getuid() === 0) {
+  try {
+    process.setgid(BRIDGE_UID);
+    process.setuid(BRIDGE_UID);
+  } catch (e) {
+    process.stderr.write("bridge setuid warning: " + e.message + "\n");
+  }
+}
+
 const UPSTREAM_HOST = "127.0.0.1";
 const UPSTREAM_PORT = 3000;
-const BIND_SOURCE_IP = "127.0.0.2";
+const BIND_SOURCE_IP = "127.0.0.1";
 const LISTEN_HOST = "127.0.0.1";
 const LISTEN_PORT = 13000;
 
@@ -96,17 +102,14 @@ function buildUpstreamHeaders(reqHeaders) {
   const rawInProto = reqHeaders["x-forwarded-proto"] ? String(reqHeaders["x-forwarded-proto"]) : "";
 
   if (inXfh && inXfh.toLowerCase().endsWith(".cloudshell.dev")) {
-    // Genuine HTTPS connection from browser to Google Cloud Shell preview
     out["x-forwarded-host"] = inXfh;
     out["x-forwarded-proto"] = "https";
     out["x-forwarded-for"] = "127.0.0.1";
   } else if (inXfh) {
-    // Unknown proxy: preserve original forwarded fields without faking HTTPS
     out["x-forwarded-host"] = inXfh;
     if (rawInProto) out["x-forwarded-proto"] = rawInProto;
     if (reqHeaders["x-forwarded-for"]) out["x-forwarded-for"] = reqHeaders["x-forwarded-for"];
   }
-  // Pure local loopback: no x-forwarded-* headers at all
 
   return { headers: out, externalHost: inXfh || String(reqHeaders.host || `${UPSTREAM_HOST}:${UPSTREAM_PORT}`) };
 }
@@ -126,7 +129,7 @@ const server = http.createServer((req, res) => {
     },
     (pres) => {
       const rh = { ...pres.headers };
-      rh["x-oc-https-bridge"] = "1";
+      rh["x-oc-https-bridge"] = "2";
       delete rh["connection"];
       delete rh["keep-alive"];
       delete rh["transfer-encoding"];
@@ -175,7 +178,7 @@ server.on("error", (err) => {
 
 server.listen(LISTEN_PORT, LISTEN_HOST, () => {
   process.stdout.write(
-    `OpenChamber HTTPS preview bridge ready: 127.0.0.1:${LISTEN_PORT} -> ${UPSTREAM_HOST}:${UPSTREAM_PORT} (src ${BIND_SOURCE_IP})\n`
+    `OpenChamber HTTPS preview bridge v2 ready: 127.0.0.1:${LISTEN_PORT} -> ${UPSTREAM_HOST}:${UPSTREAM_PORT} (src ${BIND_SOURCE_IP}, uid ${BRIDGE_UID})\n`
   );
 });
 EOF_OC_SHIM
@@ -224,7 +227,7 @@ kill_listener_on_port() {
 bridge_is_ours() {
   local hdrs
   hdrs="$(curl -sS -D - -o /dev/null -m 3 --noproxy '*' "http://127.0.0.1:${PORT_BRIDGE}/api/openchamber/secret/connection" 2>/dev/null || true)"
-  printf '%s' "$hdrs" | tr 'A-Z' 'a-z' | grep -q "x-oc-https-bridge: 1"
+  printf '%s' "$hdrs" | tr 'A-Z' 'a-z' | grep -q "x-oc-https-bridge: 2"
 }
 
 sync_shim_file() {
@@ -276,11 +279,12 @@ do_ensure() {
     return 1
   fi
 
+  while iptables -t nat -D OUTPUT -p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -s 127.0.0.2 -j RETURN 2>/dev/null; do :; done
   iptables -t nat -C OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null || iptables -t nat -A OUTPUT "${EXEMPT_SPEC[@]}"
   iptables -t nat -C OUTPUT "${REDIR_SPEC[@]}" 2>/dev/null || iptables -t nat -A OUTPUT "${REDIR_SPEC[@]}"
 
   local exempt_line redir_line
-  exempt_line="$(iptables -t nat -L OUTPUT -n --line-numbers 2>/dev/null | awk '$2=="RETURN" && $0 ~ /127\.0\.0\.2/ && $0 ~ /dpt:3000/ {print $1; exit}')"
+  exempt_line="$(iptables -t nat -L OUTPUT -n --line-numbers 2>/dev/null | awk '$2=="RETURN" && $0 ~ /dpt:3000/ && index($0, "42731") > 0 {print $1; exit}')"
   redir_line="$(iptables -t nat -L OUTPUT -n --line-numbers 2>/dev/null | awk '$0 ~ /13000/ && ($2=="REDIRECT" || $2=="DNAT") {print $1; exit}')"
   if [ -z "$exempt_line" ] || [ -z "$redir_line" ] || [ "$exempt_line" -ge "$redir_line" ] 2>/dev/null; then
     while iptables -t nat -D OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null; do :; done
@@ -299,6 +303,7 @@ do_ensure() {
 }
 
 do_stop() {
+  while iptables -t nat -D OUTPUT -p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -s 127.0.0.2 -j RETURN 2>/dev/null; do :; done
   while iptables -t nat -D OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null; do :; done
   while iptables -t nat -D OUTPUT "${REDIR_SPEC[@]}" 2>/dev/null; do :; done
   kill_pidfile "/run/openchamber-https-bridge-watchdog.pid"

@@ -24,14 +24,15 @@ class TestHttpsBridge(unittest.TestCase):
 
         # An toàn: bridge chỉ listen loopback, upstream bind IP nguồn 127.0.0.2 tránh vòng lặp NAT
         self.assertIn('const LISTEN_HOST = "127.0.0.1";', shim)
-        self.assertIn('const BIND_SOURCE_IP = "127.0.0.2";', shim)
+        self.assertIn('const BIND_SOURCE_IP = "127.0.0.1";', shim)
+        self.assertIn("process.setuid(BRIDGE_UID)", shim)
         self.assertIn("localAddress: BIND_SOURCE_IP", shim)
-        self.assertIn('rh["x-oc-https-bridge"] = "1";', shim)
+        self.assertIn('rh["x-oc-https-bridge"] = "2";', shim)
 
         # Chỉ bổ sung proto=https cho đúng tên miền HTTPS preview .cloudshell.dev của Google
         self.assertIn('.endsWith(".cloudshell.dev")', shim)
         self.assertIn('out["x-forwarded-proto"] = "https";', shim)
-        self.assertIn("Pure local loopback: no x-forwarded-* headers at all", shim)
+        self.assertIn("Pure local loopback requests (no X-Forwarded-Host)", shim)
 
         node = shutil.which("node")
         if node is None:
@@ -64,7 +65,7 @@ class TestHttpsBridge(unittest.TestCase):
 
     def test_iptables_rules_have_loopback_source_exemption_before_redirect(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        self.assertIn("--dport \"$PORT_REDIRECT\" -s \"$SRC_EXEMPT\" -j RETURN", text)
+        self.assertIn("-m owner --uid-owner \"$BRIDGE_UID\" -j RETURN", text)
         self.assertIn("--to-ports \"$PORT_BRIDGE\"", text)
         self.assertIn('[ "$exempt_line" -ge "$redir_line" ]', text)
 
