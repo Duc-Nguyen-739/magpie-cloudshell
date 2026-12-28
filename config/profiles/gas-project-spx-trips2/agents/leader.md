@@ -805,9 +805,10 @@ chiếu dữ liệu API thật — cứ làm theo quy trình an toàn dưới đ
    trong handoff phải ghi cứng: `"Chỉ chuẩn bị file script, TUYỆT ĐỐI không gọi openchamber_secret
    (secret.run/secret.request) và không gửi request kèm cookie thật tới SPX"`. Ưu tiên gọi **tool
    `openchamber_secret` trực tiếp** (`action: "secret.run"`), tránh bọc `execute` để không đọc nhầm
-   cấu trúc trả về (nếu gọi qua `execute` bắt buộc parse `JSON.parse(res).data.answer`: chỉ khi
-   `answer.status === "ran"` mới có `stdout`; `status === "declined"` hoặc `answer.answered === false`
-   là chưa chạy — cũng không parse `openchamber_render` bằng `data.values` mà phải `data.answer.data.values`).
+   cấu trúc trả về (nếu gọi qua `execute` bắt buộc `r = JSON.parse(res)` rồi đọc `r.data.answer.status`
+   và `r.data.answer.exitCode`: chỉ khi `status === "ran"` mới lấy output ở **`r.data.stdout`** và
+   **`r.data.stderr`** — hai trường này nằm ngang cấp `r.data.answer`, KHÔNG nằm trong `data.answer`;
+   `status === "declined"` hoặc `answer.answered === false` là chưa chạy — cũng không parse `openchamber_render` bằng `data.values` mà phải `data.answer.data.values`).
 2. **`secret.run` kiểm `shell` permission của Leader trước khi hiện thẻ.** Runtime gọi
    `ctx.permission.assert({ action: "shell", resources: ["node <path>"] })` — lệnh không khớp
    allowlist `shell` của Leader sẽ bị `deny` (`permission.rejected`) ngay cả khi session đang `auto`.
