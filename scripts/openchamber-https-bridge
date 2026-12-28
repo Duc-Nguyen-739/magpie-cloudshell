@@ -1,0 +1,398 @@
+#!/usr/bin/env bash
+# openchamber-https-bridge — sửa triệt để thẻ bí mật OpenChamber bị khoá trên Google Cloud Shell.
+#
+# Nguyên nhân: proxy preview HTTPS của Google Cloud Shell chèn X-Forwarded-Host nhưng không
+# chèn X-Forwarded-Proto: https. OpenChamber (hàm isSecureOrLocalConnection trong server)
+# thấy header x-forwarded-* mà không có proto=https nên trả canSendValues=false và khoá ô nhập
+# thẻ openchamber_secret ("Use HTTPS or the relay to send").
+#
+# Cách sửa (không restart OpenChamber, không đổi URL https://<port>-...cloudshell.dev):
+# - Bridge nhỏ listen trên loopback 127.0.0.1:13000, chuyển tiếp tới OpenChamber 127.0.0.1:3000.
+# - iptables nat OUTPUT REDIRECT mọi kết nối TCP tới 127.0.0.1:3000 vào bridge, TRỪ kết nối
+#   từ chính bridge (bridge bind IP nguồn 127.0.0.2 cho socket upstream nên không bị lặp vòng).
+# - Bridge chỉ bổ sung X-Forwarded-Proto: https khi X-Forwarded-Host kết thúc bằng
+#   ".cloudshell.dev" (tức đường truyền HTTPS thật từ trình duyệt tới proxy Google Cloud Shell).
+#   Kết nối loopback thuần (không X-Forwarded-Host) được chuyển nguyên bản không thêm header nào;
+#   proxy lạ ngoài cloudshell.dev không bị giả mạo proto=https.
+# - Tự khôi phục: watchdog nền kiểm tra mỗi 20s + hook ~/.bashrc (chạy khi Cloud Shell boot VM)
+#   + hook trong wrapper `openchamber` và `setup-openchamber.sh`/`finish.sh`.
+
+set -u
+PATH="/usr/local/sbin:/usr/sbin:/sbin:/usr/bin:/bin:$PATH"
+export PATH
+
+PORT_REDIRECT=3000
+PORT_BRIDGE=13000
+SRC_EXEMPT="127.0.0.2"
+SELF="$(readlink -f "$0")"
+
+EXEMPT_SPEC=(-p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -s "$SRC_EXEMPT" -j RETURN)
+REDIR_SPEC=(-p tcp -d 127.0.0.1 --dport "$PORT_REDIRECT" -j REDIRECT --to-ports "$PORT_BRIDGE")
+
+# Đường dẫn suy ra từ vị trí script đã cài (~/.local/bin/openchamber-https-bridge)
+# nên đúng cả khi chạy dưới sudo (không phụ thuộc biến $HOME có thể bị đổi thành /root).
+shim_file_path() {
+  local bin_dir local_prefix
+  bin_dir="$(dirname "$SELF")"
+  local_prefix="$(dirname "$bin_dir")"
+  printf '%s' "$local_prefix/lib/openchamber-https-bridge/shim.js"
+}
+
+emit_shim() {
+  cat <<'EOF_OC_SHIM'
+// OpenChamber Cloud Shell HTTPS preview bridge.
+// Listens on 127.0.0.1:13000 and forwards to OpenChamber on 127.0.0.1:3000.
+// Upstream sockets bind source IP 127.0.0.2 so iptables OUTPUT REDIRECT of port 3000
+// never loops back into this bridge.
+//
+// Header policy:
+// - Requests arriving from Google Cloud Shell HTTPS Web Preview carry X-Forwarded-Host
+//   ending in ".cloudshell.dev" (browser <-> Google is HTTPS TLS, Google forces HTTPS on
+//   *.cloudshell.dev) but Google omits X-Forwarded-Proto. For those requests we forward
+//   X-Forwarded-Proto: https (exactly what OpenChamber's own error note asks for).
+// - Pure local loopback requests (no X-Forwarded-Host) get zero forwarding headers added,
+//   so OpenChamber sees the exact same loopback request as before.
+// - Non-Cloud-Shell proxies are passed through unchanged (we never fake HTTPS for them).
+// Always sets upstream Host to 127.0.0.1:3000 (loopback) so OpenChamber's passwordless
+// Host guard passes, while X-Forwarded-Host carries the external hostname so
+// isRequestOriginAllowed matches browser Origin.
+
+const http = require("http");
+const net = require("net");
+
+const UPSTREAM_HOST = "127.0.0.1";
+const UPSTREAM_PORT = 3000;
+const BIND_SOURCE_IP = "127.0.0.2";
+const LISTEN_HOST = "127.0.0.1";
+const LISTEN_PORT = 13000;
+
+const STRIP_REQ_HEADERS = new Set([
+  "connection",
+  "keep-alive",
+  "proxy-connection",
+  "forwarded",
+  "x-forwarded-for",
+  "x-forwarded-proto",
+  "x-forwarded-host",
+  "x-real-ip",
+  "cf-connecting-ip",
+  "true-client-ip",
+  "host",
+]);
+
+function firstHop(value) {
+  return String(value || "").split(",")[0].trim();
+}
+
+function buildUpstreamHeaders(reqHeaders) {
+  const out = {};
+  for (const [k, v] of Object.entries(reqHeaders)) {
+    if (STRIP_REQ_HEADERS.has(k.toLowerCase())) continue;
+    out[k] = v;
+  }
+  out["host"] = `${UPSTREAM_HOST}:${UPSTREAM_PORT}`;
+
+  const inXfh = reqHeaders["x-forwarded-host"] ? firstHop(reqHeaders["x-forwarded-host"]) : "";
+  const rawInProto = reqHeaders["x-forwarded-proto"] ? String(reqHeaders["x-forwarded-proto"]) : "";
+
+  if (inXfh && inXfh.toLowerCase().endsWith(".cloudshell.dev")) {
+    // Genuine HTTPS connection from browser to Google Cloud Shell preview
+    out["x-forwarded-host"] = inXfh;
+    out["x-forwarded-proto"] = "https";
+    out["x-forwarded-for"] = "127.0.0.1";
+  } else if (inXfh) {
+    // Unknown proxy: preserve original forwarded fields without faking HTTPS
+    out["x-forwarded-host"] = inXfh;
+    if (rawInProto) out["x-forwarded-proto"] = rawInProto;
+    if (reqHeaders["x-forwarded-for"]) out["x-forwarded-for"] = reqHeaders["x-forwarded-for"];
+  }
+  // Pure local loopback: no x-forwarded-* headers at all
+
+  return { headers: out, externalHost: inXfh || String(reqHeaders.host || `${UPSTREAM_HOST}:${UPSTREAM_PORT}`) };
+}
+
+const server = http.createServer((req, res) => {
+  const { headers, externalHost } = buildUpstreamHeaders(req.headers);
+  const preq = http.request(
+    {
+      host: UPSTREAM_HOST,
+      port: UPSTREAM_PORT,
+      localAddress: BIND_SOURCE_IP,
+      method: req.method,
+      path: req.url,
+      headers,
+      agent: false,
+      timeout: 0,
+    },
+    (pres) => {
+      const rh = { ...pres.headers };
+      rh["x-oc-https-bridge"] = "1";
+      delete rh["connection"];
+      delete rh["keep-alive"];
+      delete rh["transfer-encoding"];
+      if (typeof rh.location === "string") {
+        rh.location = rh.location
+          .replace(`http://${UPSTREAM_HOST}:${UPSTREAM_PORT}`, `https://${externalHost}`)
+          .replace("http://127.0.0.1:3000", `https://${externalHost}`);
+      }
+      res.writeHead(pres.statusCode || 502, rh);
+      pres.pipe(res);
+      pres.on("error", () => res.destroy());
+    }
+  );
+  preq.on("error", (err) => {
+    if (!res.headersSent) res.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Bridge upstream error: " + err.message);
+  });
+  req.on("aborted", () => preq.destroy());
+  req.pipe(preq);
+});
+
+server.on("upgrade", (req, clientSocket, head) => {
+  const upstream = net.connect(
+    { host: UPSTREAM_HOST, port: UPSTREAM_PORT, localAddress: BIND_SOURCE_IP },
+    () => {
+      const { headers } = buildUpstreamHeaders(req.headers);
+      headers["connection"] = req.headers["connection"] || "Upgrade";
+      headers["upgrade"] = req.headers["upgrade"] || "websocket";
+      const lines = [`${req.method} ${req.url} HTTP/1.1`];
+      for (const [k, v] of Object.entries(headers)) lines.push(`${k}: ${v}`);
+      lines.push("", "");
+      upstream.write(lines.join("\r\n"));
+      if (head && head.length) upstream.write(head);
+      upstream.pipe(clientSocket);
+      clientSocket.pipe(upstream);
+    }
+  );
+  upstream.on("error", () => clientSocket.destroy());
+  clientSocket.on("error", () => upstream.destroy());
+});
+
+server.on("error", (err) => {
+  process.stderr.write("Bridge listen error: " + err.message + "\n");
+  process.exit(1);
+});
+
+server.listen(LISTEN_PORT, LISTEN_HOST, () => {
+  process.stdout.write(
+    `OpenChamber HTTPS preview bridge ready: 127.0.0.1:${LISTEN_PORT} -> ${UPSTREAM_HOST}:${UPSTREAM_PORT} (src ${BIND_SOURCE_IP})\n`
+  );
+});
+EOF_OC_SHIM
+}
+
+ensure_root_or_reexec() {
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null 2>&1 || { echo "bridge: cần sudo để cấu hình iptables" >&2; exit 1; }
+    exec sudo -n "$SELF" "$@"
+  fi
+}
+
+find_node() {
+  local n
+  for n in /usr/local/nvm/versions/node/v*/bin/node /usr/bin/node /usr/local/bin/node /home/*/.nvm/versions/node/v*/bin/node /home/*/.local/share/nvm/versions/node/v*/bin/node; do
+    [ -x "$n" ] && { printf '%s' "$n"; return 0; }
+  done
+  command -v node 2>/dev/null && return 0
+  return 1
+}
+
+kill_pidfile() {
+  local f="$1" pid=""
+  [ -f "$f" ] || return 0
+  pid="$(cat "$f" 2>/dev/null || true)"
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    sleep 0.3
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+  rm -f "$f"
+}
+
+kill_listener_on_port() {
+  local port="$1" pids pid
+  pids="$(ss -ltnp 2>/dev/null | awk -v p=":$port" '$4 ~ p"$" {print $0}' | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u || true)"
+  for pid in $pids; do
+    kill "$pid" 2>/dev/null || true
+  done
+  sleep 0.4
+  for pid in $pids; do
+    kill -9 "$pid" 2>/dev/null || true
+  done
+}
+
+bridge_is_ours() {
+  local hdrs
+  hdrs="$(curl -sS -D - -o /dev/null -m 3 --noproxy '*' "http://127.0.0.1:${PORT_BRIDGE}/api/openchamber/secret/connection" 2>/dev/null || true)"
+  printf '%s' "$hdrs" | tr 'A-Z' 'a-z' | grep -q "x-oc-https-bridge: 1"
+}
+
+sync_shim_file() {
+  local shim_file="$1" dir tmp
+  dir="$(dirname "$shim_file")"
+  mkdir -p "$dir"
+  if [ -f "$shim_file" ] && emit_shim | cmp -s - "$shim_file"; then
+    chmod 644 "$shim_file"
+    return 0
+  fi
+  tmp="$(mktemp "$dir/.shim.js.XXXXXX")"
+  emit_shim > "$tmp"
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$shim_file"
+}
+
+do_ensure() {
+  local node_bin shim_file pidfile watchdog_pidfile logfile
+  shim_file="$(shim_file_path)"
+  pidfile="/run/openchamber-https-bridge.pid"
+  watchdog_pidfile="/run/openchamber-https-bridge-watchdog.pid"
+  logfile="/tmp/openchamber-https-bridge.log"
+
+  if ! command -v iptables >/dev/null 2>&1; then
+    echo "bridge: máy không có iptables — bỏ qua" >&2
+    return 1
+  fi
+  node_bin="$(find_node || true)"
+  if [ -z "$node_bin" ]; then
+    echo "bridge: không tìm thấy node" >&2
+    return 1
+  fi
+
+  sync_shim_file "$shim_file"
+
+  if ! bridge_is_ours; then
+    pkill -f "oc-https-shim\.js" 2>/dev/null || true
+    kill_listener_on_port "$PORT_BRIDGE"
+    setsid nohup "$node_bin" "$shim_file" >>"$logfile" 2>&1 < /dev/null &
+    echo $! > "$pidfile"
+    for _ in $(seq 1 25); do
+      bridge_is_ours && break
+      sleep 0.2
+    done
+  fi
+
+  if ! bridge_is_ours; then
+    echo "bridge: chưa lên được trên cổng $PORT_BRIDGE — không bật iptables để tránh chặn OpenChamber" >&2
+    return 1
+  fi
+
+  iptables -t nat -C OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null || iptables -t nat -A OUTPUT "${EXEMPT_SPEC[@]}"
+  iptables -t nat -C OUTPUT "${REDIR_SPEC[@]}" 2>/dev/null || iptables -t nat -A OUTPUT "${REDIR_SPEC[@]}"
+
+  local exempt_line redir_line
+  exempt_line="$(iptables -t nat -L OUTPUT -n --line-numbers 2>/dev/null | awk '$2=="RETURN" && $0 ~ /127\.0\.0\.2/ && $0 ~ /dpt:3000/ {print $1; exit}')"
+  redir_line="$(iptables -t nat -L OUTPUT -n --line-numbers 2>/dev/null | awk '$0 ~ /13000/ && ($2=="REDIRECT" || $2=="DNAT") {print $1; exit}')"
+  if [ -z "$exempt_line" ] || [ -z "$redir_line" ] || [ "$exempt_line" -ge "$redir_line" ] 2>/dev/null; then
+    while iptables -t nat -D OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null; do :; done
+    while iptables -t nat -D OUTPUT "${REDIR_SPEC[@]}" 2>/dev/null; do :; done
+    iptables -t nat -A OUTPUT "${EXEMPT_SPEC[@]}"
+    iptables -t nat -A OUTPUT "${REDIR_SPEC[@]}"
+  fi
+
+  local wpid=""
+  [ -f "$watchdog_pidfile" ] && wpid="$(cat "$watchdog_pidfile" 2>/dev/null || true)"
+  if [ -z "$wpid" ] || ! kill -0 "$wpid" 2>/dev/null; then
+    setsid nohup "$SELF" __watchdog >>"$logfile" 2>&1 < /dev/null &
+    echo $! > "$watchdog_pidfile"
+  fi
+  return 0
+}
+
+do_stop() {
+  while iptables -t nat -D OUTPUT "${EXEMPT_SPEC[@]}" 2>/dev/null; do :; done
+  while iptables -t nat -D OUTPUT "${REDIR_SPEC[@]}" 2>/dev/null; do :; done
+  kill_pidfile "/run/openchamber-https-bridge-watchdog.pid"
+  kill_pidfile "/run/openchamber-https-bridge.pid"
+  pkill -f "oc-https-shim\.js" 2>/dev/null || true
+  kill_listener_on_port "$PORT_BRIDGE"
+  return 0
+}
+
+write_bashrc_hook() {
+  local rc="$1"
+  python3 - "$rc" <<'PYEOF'
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+t = p.read_text(encoding="utf-8") if p.exists() else ""
+begin = "# >>> openchamber-https-bridge >>>"
+end = "# <<< openchamber-https-bridge <<<"
+block = "\n".join([
+    begin,
+    "# Tự khôi phục bridge HTTPS OpenChamber trên Cloud Shell khi mở shell / boot VM.",
+    'if [ "${CLOUD_SHELL:-}" = "true" ] && [ -x "$HOME/.local/bin/openchamber-https-bridge" ]; then',
+    '  "$HOME/.local/bin/openchamber-https-bridge" ensure >/dev/null 2>&1 || true',
+    "fi",
+    end,
+])
+if begin in t and end in t:
+    s = t.index(begin)
+    e = t.index(end, s) + len(end)
+    t = t[:s] + block + t[e:]
+else:
+    t = t.rstrip("\n") + "\n\n" + block + "\n"
+p.write_text(t, encoding="utf-8", newline="\n")
+PYEOF
+}
+
+do_install() {
+  local target="$HOME/.local/bin/openchamber-https-bridge"
+  mkdir -p "$HOME/.local/bin"
+  if [ "$SELF" != "$(readlink -f "$target" 2>/dev/null || true)" ]; then
+    install -m 755 "$SELF" "$target"
+  else
+    chmod 755 "$target"
+  fi
+  write_bashrc_hook "$HOME/.bashrc"
+  if [ "${CLOUD_SHELL:-}" = "true" ]; then
+    if [ -n "${SUDO_USER:-}" ] && [ "$(id -u)" -eq 0 ]; then
+      sudo -n -u "$SUDO_USER" "$target" ensure >/dev/null 2>&1 || "$target" ensure >/dev/null 2>&1 || true
+    else
+      "$target" ensure >/dev/null 2>&1 || true
+    fi
+  fi
+  echo "  ✓ openchamber-https-bridge đã cài (thẻ bí mật dùng được trực tiếp trên link preview HTTPS Cloud Shell)"
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+  install)
+    do_install
+    ;;
+  ensure)
+    ensure_root_or_reexec ensure
+    do_ensure
+    ;;
+  __watchdog)
+    ensure_root_or_reexec __watchdog
+    exec 9>/run/openchamber-https-bridge-watchdog.lock
+    flock -n 9 || exit 0
+    echo $$ > /run/openchamber-https-bridge-watchdog.pid
+    trap 'rm -f /run/openchamber-https-bridge-watchdog.pid; exit 0' TERM INT
+    while true; do
+      do_ensure >/dev/null 2>&1 || true
+      sleep 20 &
+      wait $! || true
+    done
+    ;;
+  stop)
+    ensure_root_or_reexec stop
+    do_stop
+    echo "Đã tắt bridge và gỡ rule iptables (OpenChamber chạy lại nguyên bản, không restart)."
+    ;;
+  status)
+    ensure_root_or_reexec status
+    echo "--- iptables nat OUTPUT (cổng 3000) ---"
+    iptables -t nat -L OUTPUT -n --line-numbers | grep -E "Chain|3000" || true
+    echo "--- bridge listener trên 127.0.0.1:${PORT_BRIDGE} ---"
+    ss -ltnp 2>/dev/null | grep "127.0.0.1:${PORT_BRIDGE} " || echo "KHÔNG có listener"
+    echo "--- kiểm tra thật qua cổng 3000 ---"
+    printf "local loopback: "; curl -s -m 3 --noproxy '*' "http://127.0.0.1:${PORT_REDIRECT}/api/openchamber/secret/connection"; echo
+    printf "cloudshell https preview: "; curl -s -m 3 --noproxy '*' -H "Host: 127.0.0.1:${PORT_REDIRECT}" -H "X-Forwarded-Host: 3000-cs-test.cloudshell.dev" "http://127.0.0.1:${PORT_REDIRECT}/api/openchamber/secret/connection"; echo
+    ;;
+  *)
+    echo "Usage: $0 {install|ensure|status|stop}" >&2
+    exit 2
+    ;;
+esac

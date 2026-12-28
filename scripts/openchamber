@@ -154,6 +154,7 @@ if ! curl -fsS -o /dev/null -m 3 "http://127.0.0.1:$OC_PORT/" 2>/dev/null; then
 fi
 
 # ------------------------------------------------------------------- link
+if [ "${CLOUD_SHELL:-}" = "true" ] && [ -x "$HOME/.local/bin/openchamber-https-bridge" ]; then "$HOME/.local/bin/openchamber-https-bridge" ensure >/dev/null 2>&1 || true; fi
 MP_URL="$(preview "$MP_PORT")?k=$MP_KEY"
 OC_URL="$(preview "$OC_PORT")"
 

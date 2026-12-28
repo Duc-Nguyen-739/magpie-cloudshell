@@ -117,6 +117,7 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `opencode-zen-free` **bật** (free tier hoạt động lại 2026-11-25); agnes bật;
   xem [`docs/zen-free.md`](docs/zen-free.md).
 - Settings giao diện OpenChamber nằm ở `config/openchamber-settings.json`, cài bằng
+- `openchamber-https-bridge` (script `scripts/openchamber-https-bridge`, cài bởi `setup-openchamber.sh` vào `~/.local/bin`, hook `.bashrc` + wrapper `openchamber` tự chạy `ensure`): sửa triệt để lỗi proxy preview HTTPS của Google Cloud Shell gửi `X-Forwarded-Host` mà thiếu `X-Forwarded-Proto` khiến thẻ `openchamber_secret` bị khoá (`Use HTTPS or the relay to send`, `canSendValues=false`). Bridge loopback `127.0.0.1:13000` + rule `iptables` nat OUTPUT redirect cổng `3000` (có loại trừ IP nguồn `127.0.0.2` của chính bridge để không lặp vòng) chỉ bổ sung `X-Forwarded-Proto: https` cho tên miền `.cloudshell.dev`; **không restart OpenChamber, không đổi URL cổng 3000**. Tắt/gỡ nếu cần: `openchamber-https-bridge stop` (script tự nâng `sudo -n`).
   `scripts/setup-openchamber.sh` (chỉ thêm khoá thiếu; OpenChamber 2.12 tách settings
   hồ sơ sang `preferences.json`, script ghi cả hai file khi preferences đã có): theme
   One Dark Pro (`onedarkpro-dark`), cỡ chữ 110, notification (gồm

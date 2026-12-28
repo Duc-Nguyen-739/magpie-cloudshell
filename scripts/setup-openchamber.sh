@@ -35,6 +35,12 @@ say()  { printf '  %s\n' "$*"; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*" >&2; }
 
+# Sửa triệt để thẻ bí mật OpenChamber bị khoá vì proxy preview Google thiếu X-Forwarded-Proto.
+# Idempotent; chỉ chạy trên Cloud Shell khi ensure (install vẫn ghi script + hook .bashrc an toàn).
+if [ "${DRY:-0}" != "1" ]; then
+  bash "$REPO_DIR/scripts/openchamber-https-bridge" install || warn "chưa cài được openchamber-https-bridge"
+fi
+
 [ -f "$SEED" ] || { warn "thiếu seed: $SEED"; exit 1; }
 command -v python3 >/dev/null 2>&1 || { warn "cần python3"; exit 1; }
 
