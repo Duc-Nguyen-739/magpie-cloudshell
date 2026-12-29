@@ -71,7 +71,7 @@ see [`AGENTS.md`](AGENTS.md). The exact setup reproduced: [`docs/inventory.md`](
 | OpenCode plugin | `~/.config/opencode/plugins/` | `sanitize-inline-data` (chặn data URI base64 bị cắt → FreePi `image_unscreenable`) + `jev-builtin` (tool `jev.decide`, gate staging/main, screen); `leader-gate` (GATE) đi kèm repo dự án tại `<repo>/.opencode/plugins/` |
 | skill thư viện | `~/.config/magpie/library/skills/` | 13 skill; agent **không** nạp, chỉ hai ngoại lệ `magpie-sessions`/`magpie-quota` |
 | skill Jev | `~/.config/opencode/skills/jev-judge/` | protocol gọi `jev.decide`; design doc `~/.config/opencode/jev-phase3-design.md` |
-| skill vận hành Leader | `~/.config/opencode/skills/leader-ops/` | runbook riêng cho `leader` tự nạp (`skill` id `leader-ops`): điều phối chống nghẽn tài khoản, xử lý lỗi quảng cáo/account-bound FreePi, 401/409/429/5xx/ECONNRESET, 105 turn, quá context, treo và mất báo cáo sau restart |
+| skill vận hành Leader | `~/.config/opencode/skills/leader-ops/` | `leader` tự nạp từ lúc chốt phạm vi: điều phối quyền ghi, kiểm rủi ro phát hành, đổi yêu cầu, bảo vệ tệp, gỡ điểm chặn chung, đo thời gian và xử lý sự cố subagent |
 | wrapper | `~/.local/bin/openchamber`, `openmagpie`, `magpie-headless-*` | bật + in link kèm key |
 | dữ liệu magpie | `~/.config/magpie/` (600) | provider, group, auth, web-key |
 | log | `~/.local/state/magpie/headless.log` | log supervisor |
@@ -99,6 +99,16 @@ Repo cài kèm plugin `jev-builtin` + skill `jev-judge`:
 luật cũ: bản global `skill` mặc định `deny`, `execute` global vẫn `deny` — khi `execute` bị `deny` skill
 dùng đường shell `curl` read-only và không tự hủy bằng `interrupt`).
 
+Các mục §9–14 trong [hướng dẫn điều phối](config/skills/leader-ops/SKILL.md) dùng ngay từ B0.
+Leader chuyển cùng bằng chứng về quyền ghi cho BRIEF và PREP, yêu cầu kiểm sớm rủi ro
+phát hành, phân loại tệp phải giữ khi đổi yêu cầu và ghi thời gian theo từng giai đoạn.
+Các vai vẫn kết luận độc lập. Các phiên con tự báo kết quả, không cần đặt hẹn giờ.
+
+- **Chỉ cập nhật nội dung skill** khi Leader đã có quyền: kiểm tra bản cài có sửa riêng
+  hay không rồi đồng bộ duy nhất `config/skills/leader-ops/SKILL.md` sang
+  `~/.config/opencode/skills/leader-ops/SKILL.md`. Các profile dùng chung tệp này.
+  Kiểm tra hai bản bằng `cmp` và nạp lại skill trong phiên cần dùng. Tránh chạy bộ cài
+  đầy đủ giữa lúc các phiên khác đang làm việc.
 - **Máy mới cài lần đầu** bằng `install.sh`/`bootstrap.sh`: tự có `~/.config/opencode/skills/leader-ops/SKILL.md`
   và `~/.config/opencode/agents/leader.md` đã mở quyền (không cần thêm bước).
 - **Máy đã cài trước đó** (đã có `~/.config/opencode/agents/leader.md`): `bootstrap.sh`/`setup-opencode.sh`

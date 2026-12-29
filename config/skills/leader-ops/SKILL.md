@@ -1,11 +1,13 @@
 ---
 name: leader-ops
-description: "Vận hành và điều phối 6 subagent (review, reviewplan, coder, tester, tester2, tester3) dành riêng cho agent Leader: phân loại và xử lý lỗi hạ tầng/tài khoản (401 hết hạn đăng nhập, 402/403 credits, 409 concurrent_session, 429 rate/spare capacity, 503/billing, ECONNRESET mất stream), thông báo quảng cáo FreePi lẫn vào text trả lời cùi (HTTP 200 không failover), lỗi session gắn tài khoản FreePi, giới hạn lượt/context (Xingchi 105 turn, 413/too long, image_unscreenable), session treo/kẹt, mất báo cáo sau Cloud Shell restart, lỗi leader-gate/judge và lỗi gọi tool subagent. Chỉ Leader tự nạp; không giao cho subagent."
+description: "Điều phối 6 subagent từ B0: kiểm quyền ghi, phát hiện sớm rủi ro phát hành, đổi phạm vi, bảo vệ tệp dùng chung, xử lý điểm chặn chung và đo thời gian từng giai đoạn. Xử lý lỗi tài khoản, quảng cáo FreePi, 401/402/403/409/429/5xx, ECONNRESET, Xingchi 105 lượt, 413, image_unscreenable, phiên treo, mất báo cáo sau restart và lỗi leader-gate/judge. Chỉ Leader tự nạp; không giao cho subagent."
 ---
 
 # leader-ops — điều phối subagent hợp lý và xử lý sự cố cho Leader
 
 Skill này là **runbook vận hành của riêng Leader**, bổ sung cho `leader.md` (không thay pipeline, cổng chất lượng hay `AGENTS.md` của repo đang làm). Không ghi `Skill: leader-ops` vào handoff của subagent — subagent không nạp skill này.
+
+**Tra nhanh:** trước khi giao việc xem §9; phát hành xem §10; đổi yêu cầu xem §11; hoàn nguyên hoặc dọn tệp xem §12; nhiều vai cùng bị chặn xem §13; tổng kết xem §14. Dùng các bước và sổ theo dõi (ledger) sẵn có của dự án, không thêm cổng hay cấp thêm quyền.
 
 ## 1. Nguyên tắc cứng (không bao giờ vi phạm khi xử sự cố)
 
@@ -22,6 +24,8 @@ Skill này là **runbook vận hành của riêng Leader**, bổ sung cho `leade
 5. **Không tự ý ghi file tracked vào working tree của repo đang chạy pipeline.** Kể cả file cấu hình agent (`.opencode/agents/*.md`) nếu repo đó đang `git track` file đó và có tester đang kiểm `git status` trước/sau — ghi vào sẽ làm bẩn baseline giả. Sửa cấu hình agent chỉ ở nguồn của repo cấu hình hoặc khi pipeline đang dừng sạch và user đồng ý.
 
 ## 2. Trước mọi lệnh gọi `subagent` — checklist 8 điểm (chống lỗi do chính Leader)
+
+Kiểm tra §9 lúc chốt phạm vi và khi thay đổi nơi ghi. Đưa phần bàn giao vào **sau** dòng `---` của `GATE:`/`STEER:` nếu có. Ghi mốc giao và nhận theo §14.
 
 1. **Đủ 3 khoá bắt buộc `agent`, `description`, `prompt` — kể cả STEER.** `subagent` schema bắt buộc cả ba khoá này ngay cả khi truyền `sessionID`. Thiếu `agent` hoặc `description` là lỗi đã từng xảy ra thật (`Invalid arguments for tool "subagent": - agent: Missing key` / `- description: Missing key`). `description` 3–5 từ; `sessionID` chỉ truyền khi STEER cùng phase và session đó là con trực tiếp của session Leader hiện tại.
 2. **Không truyền `model`** (trừ khi user vừa nêu rõ model trong lượt hiện tại). Ghi `Effort: auto (group classifier)` để group classifier tự chọn `low|high|max`.
@@ -98,9 +102,7 @@ Trước hết luôn xác nhận con **đã dừng hẳn chưa**: kiểm `GET ht
 
 ### 5.1 Khi nào được kiểm và cách kiểm không vi phạm chống poll
 
-Chỉ kiểm khi có một trong các điều kiện sau (không kiểm định kỳ liên tục):
-- Vừa nhận `<background-result>` (kể cả `state="running"`), user message, hoặc wake sau restart mà ledger cho thấy còn con chưa xong.
-- Con đã chạy vượt mốc hợp lý và bạn muốn tự bảo vệ khỏi mất `<background-result>`: được phép gọi **`openchamber` `wait.start` `source: "timer"` đúng MỘT lần** (ví dụ `minutes: 15` cho lần đầu) rồi **kết thúc lượt ngay**. Không sleep, không lặp `wait.start` liên tục, không poll trong cùng lượt.
+Chỉ kiểm khi nhận báo cáo, tin nhắn mới hoặc được đánh thức sau gián đoạn và ledger còn việc chưa rõ trạng thái. Với subagent tự báo kết quả, kết thúc lượt chờ sự kiện; không đặt hẹn giờ, `sleep` hay truy vấn định kỳ. Nếu `session.status` là `waiting`, xem `waitingOn` để xử lý yêu cầu đang chờ; không tính thời gian chờ người dùng là treo.
 
 ### 5.2 Đọc bằng chứng tiến độ (bao gồm tool calls, không chỉ text)
 
@@ -142,8 +144,8 @@ return {
 
 ### 5.3 Phân loại sau khi có bằng chứng
 
-1. **Còn tiến triển:** `isActive = true` và (`secondsSinceLastActivity` < 900 giây, hoặc log/process của lệnh nền còn hoạt động mới). → **Không hủy, không STEER chen ngang** (STEER vào lúc con đang chạy test dài có thể chen prompt làm lệch việc). Cập nhật ledger `running (progress lúc ...)`, kết thúc lượt chờ `<background-result>`. Chỉ hẹn lại **một** timer `15–20` phút nếu mục đích ban đầu là phòng mất `<background-result>` sau restart — không hẹn dây chuyền vô tận.
-2. **Nghi treo (mốc 1):** `isActive = true` và `secondsSinceLastActivity` ≥ 900–1200 giây (15–20 phút) **và** không thấy tiến trình test nền nào còn chạy tương ứng (hoặc không chắc tiến trình nền). → Chưa kết luận chắc treo nếu chưa có mốc thứ hai: ghi `suspectLastTs=<lastTs>` vào ledger, hẹn **đúng một** `wait.start` timer `15` phút rồi kết thúc lượt. (Ngoại lệ hành động ngay không cần mốc 2: user nói rõ con đã treo và yêu cầu xử lý, hoặc assistant cuối đã `finish:"error"` lỗi cứng nhưng session vẫn kẹt `busy` không chịu về `idle`.)
+1. **Còn tiến triển:** `isActive = true` và (`secondsSinceLastActivity` < 900 giây hoặc tiến trình/log nền còn tiến triển). Ghi thời điểm mới nhất, bỏ mốc nghi treo cũ, kết thúc lượt chờ `<background-result>`. Không hủy hay STEER chen ngang.
+2. **Nghi treo (mốc 1):** phiên `busy` ít nhất 15 phút không có hoạt động mới và chưa thấy tiến trình nền tương ứng. Ghi `suspectLastTs=<lastTs>` và giờ quan sát vào ledger. Chỉ đối chiếu ở sự kiện tiếp theo theo §5.1. Ngoại lệ: người dùng yêu cầu xử lý phiên đã treo hoặc lỗi cứng `finish:"error"` còn kẹt `busy`.
 3. **Treo chắc chắn (mốc 2 vẫn bất động: `lastTs` không đổi so với mốc 1 và cách nhau ≥ 10 phút, hoặc thuộc ngoại lệ trên):** thực hiện hủy an toàn ở 5.4.
 
 ### 5.4 Hủy subagent treo an toàn và chạy lại
@@ -181,6 +183,7 @@ Khi con bị dừng giữa chừng về `idle`, OpenCode có thể gửi `<backg
 
 ```text
 Nhận <background-result> / wake / lỗi subagent:
+0. Xác định đúng phiên, lượt và phạm vi còn hiệu lực (§11). Nếu nhiều vai thiếu cùng bằng chứng, áp dụng §13 sau khi kiểm trạng thái từng lượt.
 1. Session này có nằm trong ledger với nhãn interrupted-by-leader hoặc replaced-infra không?
    → Có: bỏ qua mọi tin hậu kỳ của sessionID đó (trừ khi nó là session thay thế mới đã ghi trong ledger).
 2. Có "Background work still running:" hoặc state="running" không?
@@ -237,3 +240,65 @@ Viết tiếng Việt, ngắn, đủ bằng chứng, nêu rõ user cần làm g�
 
 5. **Ràng buộc prompt `leader.md` hẹp hơn phạm vi user đang yêu cầu thì làm sao?**
    - Một số `leader.md` (hoặc mục `Probe SPX` cũ) giới hạn `secret.run` chỉ để đo WAF và độ trễ rồi đẩy mọi nhu cầu khác sang `review`/`coder`. Đó là chỉ dẫn prompt của profile, không phải luật trong `AGENTS.md` của repo và không phải rule `deny` runtime. Khi user đã **yêu cầu rõ** cho phép Leader chạy probe chỉ-đọc bằng cookie cho mục đích cụ thể (miễn script không lộ secret/ID, chỉ đọc, có giới hạn mẫu và dừng khi gặp 401/403/429), Leader được phép thực hiện quy trình ở trên mà không cần từ chối cứng; nếu còn phân vân thì hỏi user một lần bằng `question` xác nhận phạm vi mẫu (số chuyến, khung thời gian, API được đọc) thay vì lặp lại câu từ chối. Đừng gọi Jev với `state` đã mặc định loại trừ phương án đúng (`state` phải trung lập nêu rõ quyền `shell` allow hiện có và yêu cầu rõ của user).
+
+## 9. Trước khi giao việc: xác nhận quyền ghi và tài nguyên
+
+Ở B0, ghi thư mục làm việc, nhánh, `HEAD`, thay đổi có sẵn và tài nguyên dùng chung (thư mục tạm, cổng, trình duyệt). Khi nhiều phiên có thể chạm cùng đích, làm ba việc trước khi giao BRIEF và PREP:
+
+1. **Leader kiểm một lần** bằng `session.list` với `children: true, withStatus: true` trong đúng dự án nếu được phép. Đối chiếu ledger, phiên cha/con, công việc nền và đích ghi thực tế. Kiểm riêng phiên đã biết nếu danh sách bị giới hạn. Thiếu quyền hoặc thiếu dữ kiện thì ghi **chưa xác minh**. Không giao hai vai quét `/proc` hay dừng tiến trình của phiên khác.
+2. **Chỉ định một vai ghi cho mỗi đích.** Nếu đang có bên ghi hoặc chưa rõ xung đột, chỉ cho khảo sát đọc trên bản đã xác định, giữ lại bước ghi. Phân công tệp báo cáo riêng ngoài vùng sẽ dọn. Chạy song song các phần độc lập theo đúng quyền của từng vai.
+3. **Gửi cùng dữ kiện cho cả hai vai** theo mẫu dưới. Xác nhận của Leader chỉ bao phủ những phiên điều phối được. Danh sách phiên và hash ổn định không chứng minh toàn máy đã ngừng ghi. Kiểm lại trước khi chuyển quyền ghi, sau gián đoạn hoặc khi có phiên mới liên quan.
+
+```text
+Mốc kiểm: <giờ, múi giờ> | cây: <đường dẫn, HEAD, hash nếu có>
+Đích: <phạm vi> | giữ nguyên: <tệp/phần dùng chung> | chưa rõ: <điểm còn thiếu>
+Quyền ghi: <vai, đích, từ bước nào> | tài nguyên: <vai đang giữ> | dừng khi: <điều kiện>
+```
+
+## 10. Kiểm sớm rủi ro chặn phát hành
+
+Với `RELEASE`/`PROMOTE`, xác định commit nguồn và đích. Nếu thư mục đang có sửa dở, yêu cầu đọc đúng commit. Trong BRIEF/PREP, chọn rủi ro có thể làm dừng phát hành và yêu cầu vai được phép trả lời ngay bằng phép kiểm chỉ đọc nhỏ nhất: **điều kiện → `file:line` → tác động → điều còn phải thử**.
+
+| Bằng chứng | Quyết định |
+|---|---|
+| Đã chứng minh vi phạm tiêu chí bắt buộc | `BLOCKED` bước phụ thuộc; nêu phạm vi ảnh hưởng và điều kiện mở lại. Không tự chuyển phát hành thành sửa lỗi. |
+| Có dấu hiệu, còn thiếu dữ kiện | Ghi rõ giả thuyết, giao đúng vai kiểm tại bước sớm nhất được phép. Nếu đến cổng vẫn thiếu bằng chứng bắt buộc, giữ `BLOCKED`. |
+| Đã loại trừ rủi ro cụ thể | Ghi kết quả theo commit; giữ đủ kiểm thử, AUDIT và phê duyệt trước phát hành. |
+
+Ví dụ: máy chủ báo `capped=true`. Yêu cầu đối chiếu nhánh hiển thị tổng và cảnh báo cho cả dữ liệu mới lẫn bản lưu. Một lần gán biến chưa đủ kết luận lỗi; ghi riêng kết quả đọc mã và kết quả đã tái hiện trên giao diện.
+
+## 11. Đổi hoặc hủy yêu cầu giữa chừng
+
+- Nếu chỉ hỏi tiến độ, trả lời và giữ việc hiện tại. Nếu yêu cầu mới thay thế việc cũ, ghi phạm vi còn hiệu lực và phần đã hủy vào ledger. Ngừng giao các bước phụ thuộc, kể cả commit, push và dọn tệp của việc cũ.
+- Xác nhận lượt có thể ghi đã dừng theo §3–5 và quyền của cấu hình. Kiểm tra tệp, commit và tác dụng đã xảy ra trước khi bàn giao. Không tự hoàn tác việc đã ghi. Với **báo cáo đến muộn**, đối chiếu `sessionID`, lượt, `decision_id`, `scope`, `R` và snapshot; chỉ ghi nhận tác dụng thực tế của việc cũ, không dùng PASS hay `GATE_STEER` cũ để mở lại việc đó.
+- Nếu chỉ hủy, dừng tại đây. Nếu đổi `scope` hoặc `R`, chốt lại B0, mở phiên mới với `decision_id` mới và làm lại BRIEF/PREP theo quy trình dự án. Không chuyển tiếp phê duyệt cũ. Ví dụ: chuyển từ phát hành sang dọn bản dở thì chỉ lập danh sách đích dọn theo §12.
+
+## 12. Phân loại tệp trước khi hoàn nguyên hoặc xóa
+
+Yêu cầu vai kiểm kê lập danh sách (manifest) ngoài vùng cần dọn. Mỗi mục ghi đường dẫn, bằng chứng nguồn gốc, trạng thái trước, thao tác được duyệt và kết quả mong đợi. Tên phiên bản, thời gian sửa hay `git status` riêng lẻ đều chưa đủ để xác định quyền sở hữu.
+
+| Phân loại | Cách xử lý |
+|---|---|
+| Tệp đã có ở mốc gốc hoặc có nhiều việc cùng sửa | Chỉ hoàn nguyên đoạn thay đổi (hunk) đã chứng minh thuộc việc đó. Giữ phần khác, kể cả phần đã đưa vào index của Git. |
+| Tệp, kế hoạch hoặc bản sao tạm riêng | Chỉ dọn khi yêu cầu cho phép và đã kiểm đủ từng mục, kể cả tệp ẩn và tệp bị Git bỏ qua. |
+| Tệp phải giữ hoặc chưa rõ chủ | Bảo vệ nguyên trạng. Nếu không tách được các thay đổi, dừng phần liên quan và nêu chính xác điểm cần xác nhận. |
+
+**Ngay trước khi ghi**, vai thực thi kiểm lại §9, đường dẫn thực, phạm vi, loại tệp, chủ, `symlink`/`hardlink`, danh sách và hash đã chốt. Lệch mốc, thêm tệp, liên kết bất ngờ hoặc có bên ghi khác → `BLOCKED`, giữ nguyên đích, không tự cập nhật manifest cho khớp. Quyền lập kế hoạch chưa cho phép xóa. **Sau thao tác**, đối chiếu cả đích và phần bảo vệ với kết quả mong đợi; nếu dở dang, ghi mục đã làm và mục còn lại trước khi thử tiếp.
+
+## 13. Nhiều vai cùng bị chặn
+
+1. Nhóm theo **điều kiện còn thiếu + phạm vi + snapshot**. Ví dụ `BRIEF` và `PREP` cùng thiếu xác nhận quyền ghi: Leader kiểm §9 một lần và ghi mốc, nguồn, giới hạn của kết quả. Nếu hai bản khác nhau, kiểm riêng.
+2. Chuyển dữ kiện chung cho từng vai bị ảnh hưởng. Chỉ `STEER` khi cùng giai đoạn, đúng `sessionID` con trực tiếp và giữ `decision_id`/`scope`/`R` của từng lượt. Tuân §2–3 và `maxSteers`; một sự kiện đã xử lý không kích hoạt lượt gửi thứ hai. Đổi phạm vi thì theo §11.
+3. Mỗi vai tự đối chiếu và trả kết luận độc lập. Không chia sẻ bài làm giữa các tester, không lấy kết luận của vai này thay vai khác. Chỉ tiếp tục bước phụ thuộc khi đủ kết quả trên cùng snapshot. Phần độc lập vẫn được làm nếu không tranh tài nguyên.
+
+## 14. Đo thời gian và số lần làm lại
+
+Dùng mốc sự kiện có sẵn tại lúc giao, nhận báo cáo cuối và gỡ chặn. Ghi chú trong ledger hiện có, giữ nguyên trạng thái và bộ đếm của dự án. Không tạo tệp theo dõi trong cây đang kiểm thử.
+
+```text
+Giai đoạn / vai | giao → nhận (cùng múi giờ) | thời gian chờ và lý do | STEER | infra_retry | kết quả
+```
+
+- Đếm từng lượt thực sự đã gửi; tách bổ sung bằng chứng, sửa nội dung và thử lại hạ tầng theo §1. Báo tạm hoặc tin lặp không kết thúc lượt. Thiếu mốc ghi **chưa đo**, không mặc định bằng 0.
+- Với các lượt song song, tính từ lần giao đầu đến báo cáo bắt buộc cuối, không cộng thời lượng các vai. Ví dụ hai lượt 09:00–09:08 và 09:02–09:10 mất 10 phút thực tế. Tách thời gian chờ quyết định nếu đo được.
+- Khi tổng kết, nêu bước làm chậm tiến độ, bằng chứng và một cách tránh lặp nếu có. Thời gian dài chỉ là tín hiệu để kiểm theo §5, không tự hủy phiên hay bỏ cổng.

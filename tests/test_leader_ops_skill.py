@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,7 +39,7 @@ validator = load_validator()
 class SkillContentTests(unittest.TestCase):
     def test_skill_frontmatter_and_directory_match(self):
         self.assertTrue(SKILL_SRC.is_file(), f"missing {SKILL_SRC}")
-        text = SKILL_SRC.read_text(encoding="utf-8")
+        text = SKILL_SRC.read_bytes().decode("utf-8")
         self.assertFalse(text.startswith("\ufeff"), "SKILL.md must not have BOM")
         self.assertNotIn("\r\n", text, "SKILL.md must use LF")
         self.assertTrue(text.startswith("---\n"), "SKILL.md missing frontmatter")
@@ -46,6 +47,31 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn(f"name: {SKILL_ID}\n", frontmatter)
         self.assertIn("description:", frontmatter)
         self.assertIn("Chỉ Leader tự nạp", frontmatter)
+
+    def test_coordination_checks_are_in_their_own_sections(self):
+        text = SKILL_SRC.read_text(encoding="utf-8")
+        parts = re.split(r"^## (\d+)\. ", text, flags=re.MULTILINE)
+        self.assertEqual(parts[1::2][:14], [str(n) for n in range(1, 15)])
+        sections = dict(zip(parts[1::2], parts[2::2]))
+        checks = {
+            "9": ("session.list", "children: true", "withStatus: true", "BRIEF", "PREP", "quyền ghi"),
+            "10": ("PROMOTE", "file:line", "BLOCKED", "AUDIT"),
+            "11": ("decision_id", "scope", "báo cáo đến muộn", "PREP"),
+            "12": ("hunk", "manifest", "symlink", "hardlink", "BLOCKED"),
+            "13": ("STEER", "sessionID", "maxSteers", "độc lập"),
+            "14": ("infra_retry", "STEER", "song song", "chưa đo"),
+        }
+        for number, markers in checks.items():
+            with self.subTest(section=number):
+                for marker in markers:
+                    self.assertIn(marker, sections[number])
+
+    def test_waiting_for_subagents_is_event_driven(self):
+        text = SKILL_SRC.read_text(encoding="utf-8")
+        hang_check = text.split("\n## 5. ", 1)[1].split("\n## 6. ", 1)[0]
+        self.assertIn("waiting", hang_check)
+        self.assertIn("suspectLastTs", hang_check)
+        self.assertNotIn("wait.start", hang_check)
 
     def test_skill_covers_real_failure_signatures_and_safe_tools(self):
         text = SKILL_SRC.read_text(encoding="utf-8")
@@ -153,7 +179,7 @@ class InstallerWiringTests(unittest.TestCase):
             home = Path(tmp) / ".config" / "opencode"
             installed_skill = home / "skills" / "leader-ops" / "SKILL.md"
             self.assertTrue(installed_skill.is_file())
-            self.assertEqual(installed_skill.read_text(encoding="utf-8"), SKILL_SRC.read_text(encoding="utf-8"))
+            self.assertEqual(installed_skill.read_bytes(), SKILL_SRC.read_bytes())
             meta, _ = validator.parse_profile((home / "agents" / "leader.md").read_text(encoding="utf-8"), "leader")
             rules = validator.base_rules() + meta["permissions"]
             self.assertEqual(validator.decide(rules, "skill", SKILL_ID), "allow")
