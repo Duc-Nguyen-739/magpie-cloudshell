@@ -96,9 +96,11 @@ dù HTTP header đã là 200.
 - Cổng client: request có User-Agent lạ (ví dụ `curl/8`) bị chặn bằng **403
   `client_not_allowed`** kèm danh sách client được phép (Codex, Claude Code, OpenCode…).
   Muốn test bằng `curl` thì đặt `-H "User-Agent: opencode/2.3.0"`.
-- Chống lỗi 100 lượt hội thoại của Xingchi: plugin `xingchi-turn-guard` (chỉ áp dụng cho
-  `xingchi`, chiến lược theo lượt 85/30) — cài bằng
-  `bash scripts/setup-xingchi-turn-guard.sh`; xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
+- Chống lỗi 100 lượt hội thoại của Xingchi/Omni/KeyRuo: 百轮守护
+  (`magpie-turn-guard`) v1.4.2, ghim tag `github:q80480305/magpie-turn-guard#v1.4.2`
+  (tên cũ `xingchi-turn-guard`), chiến lược theo lượt 85/30, áp dụng cho
+  `xingchi`/`omni`/`keyruo` — cài bằng `bash scripts/setup-xingchi-turn-guard.sh`;
+  xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
 
 ### `omni` (Omni custom) — relay Sub2API `sub.omniai.cc/v1`
 

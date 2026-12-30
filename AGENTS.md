@@ -207,10 +207,11 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `codex_cli_rs/0.167.0` (`originator`, `version`), model `gpt-6.3-astra`; máy mới được
   `scripts/setup-omni-provider.sh` / `scripts/setup-keyruo-provider.sh` tạo record, key
   tự dán qua `login.sh omni` / `login.sh keyruo`.
-  Plugin `xingchi-turn-guard` (`github:q80480305/xingchi-turn-guard`) chỉ áp dụng cho
-  `xingchi` (turn strategy, checkpoint 85 lượt/giữ 30; `tokenProviders`/`callProviders`
-  trống để không đụng provider khác), cài bằng `bash scripts/setup-xingchi-turn-guard.sh`
-  — xem [`docs/xingchi-turn-guard.md`](docs/xingchi-turn-guard.md). WorkBuddy
+  Plugin 百轮守护 `magpie-turn-guard` v1.4.2 (tên cũ `xingchi-turn-guard`, ghim
+  `github:q80480305/magpie-turn-guard#v1.4.2`) áp dụng cho `xingchi`, `omni`, `keyruo`
+  (turn strategy, checkpoint 85 lượt/giữ 30; `tokenProviders` trống để không đụng
+  provider khác; Pirten protection bật), cài bằng `bash scripts/setup-xingchi-turn-guard.sh`
+  — xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md). WorkBuddy
   expose 3 model: `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `kimi-k3.2-flash-paid`;
   `aihubmix`, `agnes`, `tokenharbor`, `openrouter`, `nvidia`, `opencode-zen`,
   `opencode-zen-free` **bật**; `agy-cli` **không cài**. `aihubmix` chỉ còn 1 model
