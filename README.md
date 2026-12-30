@@ -428,6 +428,11 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
   (bootstrap/`plugins.sh` gọi) tạo provider custom nếu chưa có với key tạm, người dùng
   dán key thật bằng `bash scripts/login.sh xingchi` hoặc web UI; `setup-model-settings.sh`
   đặt endpoint Responses, `stream=only`, UA `opencode/2.3.0`, giá/context/output/efforts.
+- **Omni / KeyRuo**: relay kiểu Codex CLI; `scripts/setup-omni-provider.sh` và
+  `scripts/setup-keyruo-provider.sh` tạo provider custom với key tạm (người dùng dán key
+  thật qua `bash scripts/login.sh omni` / `login.sh keyruo` hoặc web UI);
+  `setup-model-settings.sh` đặt Responses-only + header Codex CLI
+  `codex_cli_rs/0.167.0` (`originator`, `version`) cho cả hai, model `gpt-6.3-astra`.
 
 Kiểm tra:
 

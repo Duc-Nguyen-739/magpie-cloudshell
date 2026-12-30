@@ -149,6 +149,10 @@ bash "$REPO_DIR/scripts/setup-xingchi-provider.sh" || rc=1
 # custom provider nếu chưa có, key người dùng tự dán sau.
 bash "$REPO_DIR/scripts/setup-omni-provider.sh" || rc=1
 
+# Provider custom KeyRuo (API key, api.keyruo.com). Không phải plugin; tạo record
+# custom provider kiểu Codex CLI (responses-only) nếu chưa có, key tự dán sau.
+bash "$REPO_DIR/scripts/setup-keyruo-provider.sh" || rc=1
+
 # Plugin xingchi-turn-guard: middleware chống lỗi 100 lượt của Xingchi, chỉ áp dụng
 # cho xingchi/xingchi-plugin (không đụng provider khác).
 if [ -x "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ] || [ -f "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ]; then

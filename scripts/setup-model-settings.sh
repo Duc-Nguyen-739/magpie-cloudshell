@@ -34,6 +34,8 @@ models="$(magpie models 2>/dev/null | awk '{print $1}')"
 providers="$(magpie providers 2>/dev/null || true)"
 has_model()    { printf '%s\n' "$models" | grep -Fxq "$1"; }
 has_provider() { printf '%s\n' "$providers" | awk -v id="$1" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; }
+# Header Codex CLI dùng cho relay Omni và KeyRuo (giống nhau trên máy tham chiếu).
+CODEX_UA='codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455'
 
 # ------------------------------------------------------------------ giá model
 # Giá tính bằng USD / 1 triệu token: in,out,cache-read,cache-write.
@@ -240,14 +242,15 @@ if has_provider xingchi; then
 fi
 
 # --------------------------------------------------------------- Omni
-# Relay Omni (Sub2API) cũng tắt /v1/chat/completions và chỉ nhận
-# /v1/responses; dùng stream=only + User-Agent opencode/2.3.0 cho chắc.
+# Relay Omni là kiểu Codex CLI giống KeyRuo: chỉ nhận /v1/responses với header
+# codex_cli_rs (User-Agent/originator/version); bỏ chat để base API là responses.
 if has_provider omni; then
-  if run magpie provider set omni responses=https://sub.omniai.cc/v1 \
-       stream=only header.User-Agent=opencode/2.3.0 >/dev/null 2>&1; then
-    ok "omni: responses endpoint + stream=only + User-Agent opencode/2.3.0"
+  if run magpie provider set omni responses=https://sub.omniai.cc/v1 chat= \
+       stream=on header.User-Agent="$CODEX_UA" header.originator=codex_cli_rs \
+       header.version=0.167.0 >/dev/null 2>&1; then
+    ok "omni: responses-only + header Codex CLI (codex_cli_rs/0.167.0)"
   else
-    warn "omni: không đặt được endpoint Responses/stream/User-Agent"
+    warn "omni: không đặt được endpoint Responses/header Codex"
   fi
   if has_model omni/gpt-6.3-astra; then
     run magpie model spec omni/gpt-6.3-astra --context 1050000 --output 128000 \
@@ -257,11 +260,24 @@ if has_provider omni; then
   fi
 fi
 
+# --------------------------------------------------------------- KeyRuo
+# Relay KeyRuo cũng kiểu Codex CLI: chỉ Responses API + header codex_cli_rs.
+if has_provider keyruo; then
+  if run magpie provider set keyruo responses=https://api.keyruo.com/v1 chat= \
+       header.User-Agent="$CODEX_UA" header.originator=codex_cli_rs \
+       header.version=0.167.0 >/dev/null 2>&1; then
+    ok "keyruo: responses-only + header Codex CLI (codex_cli_rs/0.167.0)"
+  else
+    warn "keyruo: không đặt được endpoint Responses/header Codex"
+  fi
+fi
+
 # --------------------------------------------------------------- API model
-# Xingchi/Omni chỉ sống trên Responses API; các model còn lại dùng chat mặc định.
+# Xingchi có cả chat lẫn responses nên cần ghim model sang Responses API;
+# Omni/KeyRuo chỉ có một API (responses) nên magpie tự dùng, không cần ghim.
 say ""
 say "API model"
-for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra omni/gpt-6.3-astra; do
+for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra; do
   has_model "$m" || continue
   run magpie model api "$m" responses >/dev/null 2>&1 \
     && ok "$m: responses" \

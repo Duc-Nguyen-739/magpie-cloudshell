@@ -88,7 +88,8 @@ xuất hiện.
 | `copilot` | Copilot | OAuth GitHub | 1 / 7 | **tắt** |
 | `kilo` | Kilo Gateway | API key | 1 / 413 | **tắt** |
 | `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, `stream=only`, UA `opencode/2.3.0`) |
-| `omni` | Omni custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, `stream=only`, UA `opencode/2.3.0`) |
+| `omni` | Omni custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, `stream=on`) |
+| `keyruo` | KeyRuo custom | API key + endpoint riêng | 1 / 2 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, responses-only) |
 
 `agy-cli` **không cài** trên máy này. `scripts/plugins.sh` cài bộ plugin nền tảng
 (14 entry) + 7 Pi - * + Sybil; máy này còn plugin thử nghiệm TokenHarbor
@@ -276,12 +277,12 @@ legacy trong `settings.json`); `setup-openchamber.sh` ghi cả hai file khi cầ
 | `textSize` | `110` | cỡ chữ UI (khoá cũ; OpenChamber dùng `fontSize`) |
 | `sessionReads` | `{asked: true, all: true}` | đã cho phép đọc lại phiên |
 | `pluginCheckins` | `{autoclaw: true, qoder: true, workbuddy-ai: true}` | điểm danh hằng ngày |
-| `usageOrder` | `freepi, workbuddy-ai, freepi2…7, opencode-zen-free, openrouter, xingchi, omni, opencode-zen, autoclaw` | thứ tự provider trong bảng usage |
+| `usageOrder` | `freepi, workbuddy-ai, freepi2…7, opencode-zen-free, openrouter, xingchi, omni, keyruo, opencode-zen, autoclaw` | thứ tự provider trong bảng usage |
 | `modelEfforts` | FreePi 1–7: `low,high,max` (cả `particle`, `glm-5.3-flash`) | override `low,medium,high,max` giữ `max` |
 | `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash` + `deepseek-v4.1-flash-1214`: `943718`; `particle`, `glm-5.3-flash`: `32768` | output theo FreePi công bố / cap model phụ |
 | `modelImages` | `particle`: `false`; `deepseek-v4.1-flash*`, `glm-5.3-flash` nhận ảnh | model nhận ảnh (vision input) |
 | `modelPrices` | xem dưới | giá input/output/cache |
-| `modelAPIs` | `xingchi/gpt-6.3-astra`, `omni/gpt-6.3-astra`: `responses` | API của model |
+| `modelAPIs` | `xingchi/gpt-6.3-astra`, `omni/gpt-6.3-astra`, `keyruo/gpt-6.3-astra`: `responses` | API của model |
 
 Giá model đang đặt (`magpie model prices`):
 
@@ -359,7 +360,8 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | Provider account/key | ➖ | **bạn đăng nhập** (phần duy nhất) |
 | Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
 | Provider custom `xingchi` | ✅ | `scripts/setup-xingchi-provider.sh` tạo record (endpoint Responses, `stream=only`, UA `opencode/2.3.0`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh xingchi` / web UI), không nằm trong repo |
-| Provider custom `omni` | ✅ | `scripts/setup-omni-provider.sh` tạo record (endpoint Responses `https://sub.omniai.cc/v1`, `stream=only`, UA `opencode/2.3.0`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh omni` / web UI), không nằm trong repo |
+| Provider custom `omni` | ✅ | `scripts/setup-omni-provider.sh` tạo record (Responses-only `https://sub.omniai.cc/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, `stream=on`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh omni` / web UI), không nằm trong repo |
+| Provider custom `keyruo` | ✅ | `scripts/setup-keyruo-provider.sh` tạo record (Responses-only `https://api.keyruo.com/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh keyruo` / web UI), không nằm trong repo |
 | MCP `appscript` | ❌ | local-only (`local: true`), Google Workspace MCP cài riêng |
 | Gemini CLI / Antigravity CLI | ➖ | tuỳ chọn, repo không cài |
 | RTK (`rtk.ts`, `rtk` binary) | ❌ | công cụ riêng, không thuộc magpie/OpenChamber; **đã tắt** bằng `scripts/disable-rtk.sh` (gỡ plugin khỏi OpenCode, gỡ hook Claude nếu có; agent giữ rule chặn `rtk*`/allow `rtk recall*`; Jev hiểu `rtk …`) — xem [`docs/rtk.md`](rtk.md) |

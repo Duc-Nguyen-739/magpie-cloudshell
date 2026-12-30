@@ -27,6 +27,7 @@ sửa cấu hình agent** — magpie tự ghi lại danh sách model.
 | `nvidia` | NVIDIA NIM | API key `nvapi-…` | key từ build.nvidia.com | `magpie provider test nvidia nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | `xingchi` | Xingchi custom | API key + `baseAPI` riêng | key + endpoint `api.xingchiapi.com` | `bash scripts/setup-xingchi-provider.sh` rồi `bash scripts/login.sh xingchi`; test: `magpie provider test xingchi gpt-6.3-astra` |
 | `omni` | Omni custom | API key + `baseAPI` riêng | key + endpoint `sub.omniai.cc/v1` | `bash scripts/setup-omni-provider.sh` rồi `bash scripts/login.sh omni`; test: `magpie provider test omni gpt-6.3-astra` |
+| `keyruo` | KeyRuo custom | API key + `baseAPI` riêng | key + endpoint `api.keyruo.com/v1` | `bash scripts/setup-keyruo-provider.sh` rồi `bash scripts/login.sh keyruo`; test: `magpie provider test keyruo gpt-6.3-astra` |
 | `aihubmix` | AiHubMix | API key `sk-e…` | key + **đã nạp tiền** | **tắt**; nếu bật, 36 model `-free` trả câu từ chối khi chưa nạp — xem dưới |
 | `opencode-zen` | OpenCode Zen | API key `oc_…` | key từ opencode.ai | đang **bật**, chỉ expose `jev-1.13-free` (classifier) |
 | `qoder` | Qoder | OAuth web (plugin) | tài khoản Qoder | record còn, **không hiện** (thiếu plugin) |
@@ -104,17 +105,32 @@ dù HTTP header đã là 200.
 Provider custom thêm bởi `scripts/setup-omni-provider.sh` (key tạm
 `PASTE_YOUR_OMNI_API_KEY`, không nằm trong repo); dán key thật bằng
 `bash scripts/login.sh omni` hoặc web UI `openmagpie → Settings → Providers → Omni`.
-`scripts/setup-model-settings.sh` đặt Responses endpoint
-`https://sub.omniai.cc/v1`, `stream=only`, `header.User-Agent=opencode/2.3.0`, model
-`omni/gpt-6.3-astra` (Responses API, context 1050000 · output 128000 · vision on ·
-efforts `low,medium,high,xhigh,max`). Giống Xingchi, relay tắt
-`/v1/chat/completions` (400 `chat_completions_disabled`) nên phải dùng
-`/v1/responses`; `magpie provider test omni gpt-6.3-astra` kiểm qua Responses.
+Giống KeyRuo, Omni là relay kiểu Codex CLI: `scripts/setup-model-settings.sh` đặt
+Responses-only `https://sub.omniai.cc/v1` (bỏ `chat`), `stream=on`, header Codex CLI
+`User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455`,
+`originator: codex_cli_rs`, `version: 0.167.0`, model `omni/gpt-6.3-astra`
+(Responses API, context 1050000 · output 128000 · vision on · efforts
+`low,medium,high,xhigh,max`). Relay tắt `/v1/chat/completions` (400
+`chat_completions_disabled`) nên phải dùng `/v1/responses`;
+`magpie provider test omni gpt-6.3-astra` kiểm qua Responses.
 `/v1/models` của tài khoản hiện trả `gpt-6.3-astra` (các model khác trong hướng dẫn
 OpenCode cũ như `gpt-6`, `gpt-6-astra`… trả 404 `model_not_found` với group này).
 `scripts/setup-omni-provider.sh` cũng đặt `routing=rotate`, `limit-rest=quota`,
 `limit-rest-cap=5m`, `retry-in-place=no`, `retries count=0` để 429 của relay không
 làm treo session.
+
+### `keyruo` (KeyRuo custom) — relay Codex `api.keyruo.com/v1`
+
+Provider custom thêm bởi `scripts/setup-keyruo-provider.sh` (key tạm
+`PASTE_YOUR_KEYRUO_API_KEY`, không nằm trong repo); dán key thật bằng
+`bash scripts/login.sh keyruo` hoặc web UI `openmagpie → Settings → Providers → KeyRuo`.
+Chỉ Responses API `https://api.keyruo.com/v1`, header Codex CLI
+`User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455`,
+`originator: codex_cli_rs`, `version: 0.167.0`, model `keyruo/gpt-6.3-astra`
+(Responses API; context 922K · output 128K · vision on · reasoning
+`low,medium,high,xhigh,max,ultra,persistent`; giá vendor/models.dev `8/40`, cache
+`0.4/10`, tier 272K `16/60`). `magpie provider test keyruo gpt-6.3-astra` kiểm qua
+Responses.
 
 ## Provider dùng OAuth (bấm trình duyệt)
 

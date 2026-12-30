@@ -150,6 +150,17 @@ else
   warn "chưa có provider Omni — chạy: bash scripts/setup-omni-provider.sh"
 fi
 
+if printf '%s\n' "$freepi_providers" | awk -v id="keyruo" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; then
+  ok "KeyRuo đã thêm"
+  if grep -q '"PASTE_YOUR_KEYRUO_API_KEY"' "$HOME/.config/magpie/providers.json" 2>/dev/null; then
+    warn "KeyRuo chưa dán API key — chạy: bash scripts/login.sh keyruo"
+  else
+    ok "KeyRuo đã có API key"
+  fi
+else
+  warn "chưa có provider KeyRuo — chạy: bash scripts/setup-keyruo-provider.sh"
+fi
+
 head_ "Model settings (giá, context/output)"
 prices="$(magpie model prices 2>/dev/null || true)"
 if printf '%s\n' "$prices" | grep -q 'deepseek-v4.1-flash'; then

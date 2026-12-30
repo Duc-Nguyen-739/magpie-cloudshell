@@ -80,7 +80,7 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   lại vẫn an toàn.
 - **27 provider** hiện trong `magpie providers`, **23 bật / 4 tắt** (`copilot`,
   `kilo`, `cline`, `autoclaw`); `agnes`, `aihubmix`, `openrouter`,
-  `nvidia`, `tokenharbor`, `xingchi` bật. `providers.json` còn record `qoder` và `antigravity`
+  `nvidia`, `tokenharbor`, `xingchi`, `omni`, `keyruo` bật. `providers.json` còn record `qoder` và `antigravity`
   nhưng không hiện vì thiếu plugin; `kiro`/`sybil` có plugin nhưng chưa đăng nhập.
   Mười bốn entry plugin nền tảng đang cài: AutoClaw (Zhipu) 0.2.9, WorkBuddy,
   OpenCode Zen Free + `opencode-zen-freex`, Kiro, Cline, agnes, FreePi, FreePi2,
@@ -203,6 +203,10 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
 - Provider đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`. `xingchi` bật
   (`gpt-6.3-astra`, Responses API + `stream=only` + UA `opencode/2.3.0`; máy mới được
   `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`).
+  `omni` và `keyruo` cũng bật: relay kiểu Codex CLI, chỉ Responses API + header
+  `codex_cli_rs/0.167.0` (`originator`, `version`), model `gpt-6.3-astra`; máy mới được
+  `scripts/setup-omni-provider.sh` / `scripts/setup-keyruo-provider.sh` tạo record, key
+  tự dán qua `login.sh omni` / `login.sh keyruo`.
   Plugin `xingchi-turn-guard` (`github:q80480305/xingchi-turn-guard`) chỉ áp dụng cho
   `xingchi` (turn strategy, checkpoint 85 lượt/giữ 30; `tokenProviders`/`callProviders`
   trống để không đụng provider khác), cài bằng `bash scripts/setup-xingchi-turn-guard.sh`
