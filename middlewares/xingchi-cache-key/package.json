@@ -1,0 +1,20 @@
+{
+  "name": "magpie-xingchi-cache-key",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tách prompt_cache_key theo từng hội thoại khi gửi lên Xingchi, tránh chặn 400 nhầm giữa các subagent song song.",
+  "magpie": {
+    "name": "Xingchi Session Cache Key",
+    "summary": {
+      "en": "Isolate prompt_cache_key per conversation on Xingchi so parallel subagents do not collide on session history tracking."
+    },
+    "middleware": "./xingchi-cache-key.middleware.js",
+    "options": {
+      "enabled": true,
+      "providers": [
+        "xingchi"
+      ]
+    }
+  }
+}

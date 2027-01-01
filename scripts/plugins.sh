@@ -159,4 +159,10 @@ if [ -x "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ] || [ -f "$REPO_DIR/scr
   bash "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" || rc=1
 fi
 
+# Middleware tách prompt_cache_key theo hội thoại cho Xingchi (tránh các subagent
+# song song dùng chung khóa phiên gốc bị Xingchi chặn 400 nhầm). Chỉ áp dụng xingchi.
+if [ -f "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" ]; then
+  bash "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" || rc=1
+fi
+
 exit "$rc"
