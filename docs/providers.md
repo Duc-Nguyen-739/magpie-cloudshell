@@ -51,7 +51,9 @@ Cài trên máy mới: `scripts/plugins.sh` (bootstrap gọi) tự chạy
 `PASTE_YOUR_XINGCHI_API_KEY` (API key không nằm trong repo). Dán key thật bằng
 `bash scripts/login.sh xingchi` (rồi script tự chạy `finish.sh`) hoặc web UI
 `openmagpie → Settings → Providers → Xingchi`. `scripts/setup-model-settings.sh` đặt
-đầy đủ: Responses endpoint, `stream=only`, `header.User-Agent=opencode/2.3.0`, giá
+đầy đủ: Responses endpoint, `stream=only`, bộ header preset **Codex CLI**
+(`User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455`,
+`originator: codex_cli_rs`, `version: 0.167.0` — giống Omni/KeyRuo), giá
 `8/40` (cache `0.4/10`, tier 272K `16/60`), context `922K`, output `128K`, vision on,
 reasoning `high,xhigh,max`.
 
@@ -65,13 +67,16 @@ dù HTTP header đã là 200.
 - `gpt-6.3-astra` (2026-12-26): relay đã tắt `/v1/chat/completions` (400
   `chat_completions_disabled`), chỉ nhận `/v1/responses`; request non-stream trả 400
   `Upstream request failed` nên phải đặt `stream=only`; cổng client trả 403
-  `client_not_allowed` nếu User-Agent không phải client lập trình chính thức — ghim
-  `header.User-Agent=opencode/2.3.0` thì `magpie provider test` ✓ (~2 s). Đo thực tế:
+  `client_not_allowed` nếu User-Agent không phải client lập trình chính thức — preset
+  Codex CLI (`codex_cli_rs/0.167.0` + `originator` + `version`) qua được cổng này
+  (kiểm 2027-01-01: `magpie provider test xingchi gpt-6.1-sol` ✓ ~2,4 s; trước đó repo
+  ghim `header.User-Agent=opencode/2.3.0` cũng ✓ ~2 s). Đo thực tế:
   prompt 20K/60K token xử lý ~5,3 s; 50 request đồng thời đều 200 (không 429/503);
   stream dài ~74–88 tok/s (tổng thể ~56–61 tok/s) ở `high`/`ultra`/`max`; `max` là mức
   cao nhất OpenCode chọn được (`ultra`/`persistent` là level riêng của Codex, magpie
   không đưa vào OpenCode). Cấu hình: `magpie provider set xingchi
-  responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0`
+  responses=https://api.xingchiapi.com stream=only header.User-Agent="$CODEX_UA"
+  header.originator=codex_cli_rs header.version=0.167.0`
   và `magpie model api xingchi/gpt-6.3-astra responses`.
 - **429/502 và treo session (2026-12-27):** relay có lúc trả 429 `Upstream rate limit
   exceeded, please retry later` (không có Retry-After) và 502 `Upstream service
@@ -95,7 +100,8 @@ dù HTTP header đã là 200.
   là phương sai phía họ, không sửa được từ phía mình.
 - Cổng client: request có User-Agent lạ (ví dụ `curl/8`) bị chặn bằng **403
   `client_not_allowed`** kèm danh sách client được phép (Codex, Claude Code, OpenCode…).
-  Muốn test bằng `curl` thì đặt `-H "User-Agent: opencode/2.3.0"`.
+  Muốn test bằng `curl` thì đặt `-H "User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455"`
+  (hoặc `opencode/2.3.0`).
 - Chống lỗi 100 lượt hội thoại của Xingchi/Omni/KeyRuo: 百轮守护
   (`magpie-turn-guard`) v1.4.2, ghim tag `github:q80480305/magpie-turn-guard#v1.4.2`
   (tên cũ `xingchi-turn-guard`), chiến lược theo lượt 85/30, áp dụng cho

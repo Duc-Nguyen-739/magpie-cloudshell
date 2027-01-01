@@ -201,7 +201,8 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `reviewplan` FreePi, `coder` FreePi3, `tester` FreePi2, `tester-2` FreePi7,
   `tester-3` FreePi5; `main` dùng FreePi chính; `leader` dùng WorkBuddy.
 - Provider đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`. `xingchi` bật
-  (`gpt-6.3-astra`, Responses API + `stream=only` + UA `opencode/2.3.0`; máy mới được
+  (Responses API + `stream=only` + header preset Codex CLI `codex_cli_rs/0.167.0`
+  gồm `User-Agent`/`originator`/`version`, giống Omni/KeyRuo; máy mới được
   `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`).
   `omni` và `keyruo` cũng bật: relay kiểu Codex CLI, chỉ Responses API + header
   `codex_cli_rs/0.167.0` (`originator`, `version`), model `gpt-6.3-astra`; máy mới được

@@ -3,7 +3,7 @@
 # nếu máy chưa có. API key KHÔNG nằm trong repo: khi chưa có key, provider được
 # thêm với key tạm PASTE_YOUR_XINGCHI_API_KEY để người dùng tự dán key thật sau
 # (web UI, `bash scripts/login.sh xingchi`, hoặc `magpie provider key xingchi`).
-# Endpoint Responses / stream=only / User-Agent và thông số model do
+# Endpoint Responses / stream=only / header Codex CLI và thông số model do
 # setup-model-settings.sh đặt (bootstrap.sh và finish.sh đều gọi script đó).
 #
 #   bash scripts/setup-xingchi-provider.sh
@@ -22,6 +22,7 @@ command -v magpie >/dev/null 2>&1 || { warn "chưa có magpie trên PATH"; exit 
 PROVIDER="xingchi"
 PLACEHOLDER="PASTE_YOUR_XINGCHI_API_KEY"
 CONF="$HOME/.config/magpie/providers.json"
+CODEX_UA='codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455'
 
 if magpie provider show "$PROVIDER" >/dev/null 2>&1; then
   say "đã có Xingchi ($PROVIDER)"
@@ -49,13 +50,18 @@ else
   fi
 fi
 
-# Luôn đảm bảo cổng Responses + stream-only + User-Agent qua được relay Xingchi.
+# Luôn đảm bảo cổng Responses + stream-only + bộ header preset Codex CLI
+# (Connection → Headers → Presets → Codex CLI) qua được relay Xingchi.
 # routing=rotate chia request giữa Duc/Duc2 khi có nhiều key.
 if magpie provider set "$PROVIDER" \
-    responses=https://api.xingchiapi.com stream=only header.User-Agent=opencode/2.3.0 routing=rotate >/dev/null 2>&1; then
-  ok "Xingchi: responses + stream=only + User-Agent opencode/2.3.0 + routing=rotate"
+    responses=https://api.xingchiapi.com stream=only \
+    header.User-Agent="$CODEX_UA" \
+    header.originator=codex_cli_rs \
+    header.version=0.167.0 \
+    routing=rotate >/dev/null 2>&1; then
+  ok "Xingchi: responses + stream=only + header Codex CLI (codex_cli_rs/0.167.0) + routing=rotate"
 else
-  warn "Xingchi: không đặt được endpoint Responses/stream/User-Agent/routing"
+  warn "Xingchi: không đặt được endpoint Responses/stream/header Codex/routing"
 fi
 # Relay Xingchi trả 429/502 không kèm Retry-After: đừng để magpie nghỉ key 1→2→… phút
 # và thử lại cùng key nhiều lần; chuyển key/group kế tiếp ngay để session không treo.

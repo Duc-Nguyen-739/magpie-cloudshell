@@ -87,7 +87,7 @@ xuất hiện.
 | `agnes` | Agnes | plugin | 1 / 5 | **bật**; `agnes-3.0-flash` |
 | `copilot` | Copilot | OAuth GitHub | 1 / 7 | **tắt** |
 | `kilo` | Kilo Gateway | API key | 1 / 413 | **tắt** |
-| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, `stream=only`, UA `opencode/2.3.0`) |
+| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; Responses API, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0` (`originator`/`version`) |
 | `omni` | Omni custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, `stream=on`) |
 | `keyruo` | KeyRuo custom | API key + endpoint riêng | 1 / 2 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, responses-only) |
 
@@ -359,7 +359,7 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | Một lệnh cài máy mới | ✅ | `install.sh` (clone repo + `bootstrap.sh`) |
 | Provider account/key | ➖ | **bạn đăng nhập** (phần duy nhất) |
 | Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
-| Provider custom `xingchi` | ✅ | `scripts/setup-xingchi-provider.sh` tạo record (endpoint Responses, `stream=only`, UA `opencode/2.3.0`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh xingchi` / web UI), không nằm trong repo |
+| Provider custom `xingchi` | ✅ | `scripts/setup-xingchi-provider.sh` tạo record (endpoint Responses, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh xingchi` / web UI), không nằm trong repo |
 | Provider custom `omni` | ✅ | `scripts/setup-omni-provider.sh` tạo record (Responses-only `https://sub.omniai.cc/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, `stream=on`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh omni` / web UI), không nằm trong repo |
 | Provider custom `keyruo` | ✅ | `scripts/setup-keyruo-provider.sh` tạo record (Responses-only `https://api.keyruo.com/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh keyruo` / web UI), không nằm trong repo |
 | MCP `appscript` | ❌ | local-only (`local: true`), Google Workspace MCP cài riêng |

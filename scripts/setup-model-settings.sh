@@ -219,15 +219,17 @@ fi
 
 # --------------------------------------------------------------- Xingchi
 # Relay Xingchi đã tắt /v1/chat/completions cho model OpenAI (gpt-6.3-astra):
-# phải dùng /v1/responses, và cổng client chỉ chấp nhận User-Agent của client
-# lập trình chính thức (opencode/2.3.0 qua). Upstream chỉ trả stream nên đặt
-# stream=only để các request non-stream (và `magpie provider test`) cũng chạy.
+# phải dùng /v1/responses. Cổng client chấp nhận client lập trình chính thức
+# (Codex, OpenCode…); dùng bộ header preset Codex CLI giống Omni/KeyRuo.
+# Upstream chỉ trả stream nên đặt stream=only để các request non-stream
+# (và `magpie provider test`) cũng chạy.
 if has_provider xingchi; then
   if run magpie provider set xingchi responses=https://api.xingchiapi.com \
-       stream=only header.User-Agent=opencode/2.3.0 >/dev/null 2>&1; then
-    ok "xingchi: responses endpoint + stream=only + User-Agent opencode/2.3.0"
+       stream=only header.User-Agent="$CODEX_UA" header.originator=codex_cli_rs \
+       header.version=0.167.0 >/dev/null 2>&1; then
+    ok "xingchi: responses endpoint + stream=only + header Codex CLI (codex_cli_rs/0.167.0)"
   else
-    warn "xingchi: không đặt được endpoint Responses/stream/User-Agent"
+    warn "xingchi: không đặt được endpoint Responses/stream/header Codex"
   fi
   if has_model xingchi/gpt-6.3-astra; then
     run magpie model price xingchi/gpt-6.3-astra 8,40,0.4,10 \
