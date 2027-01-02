@@ -202,17 +202,27 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   `tester-3` FreePi5; `main` dùng FreePi chính; `leader` dùng WorkBuddy.
 - Provider đang tắt: `copilot`, `kilo`, `cline`, `autoclaw`. `xingchi` bật
   (Responses API + `stream=only` + header preset Codex CLI `codex_cli_rs/0.167.0`
-  gồm `User-Agent`/`originator`/`version`, giống Omni/KeyRuo; máy mới được
+  gồm `User-Agent`/`originator`/`version`; `routing=order` không xoay key,
+  `limit-rest=both` + `limit-rest-cap=5m`; máy mới được
   `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`).
+  Ba provider Xingchi tách key theo vai `xingchi-reviewer` (Xingchi Reviewer),
+  `xingchi-reviewer-plan` (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder)
+  do `scripts/setup-xingchi-role-providers.sh` tạo/đồng bộ (mỗi provider 1 API key
+  riêng, key tạm riêng và `off` tới khi dán key thật bằng `login.sh <provider-id>`;
+  chỉ nối vào ladder của `review`/`reviewplan`/`coder` với `stays=session` khi chạy
+  `--wire-groups` — `finish.sh`/`plugins.sh` không reset ladder). Chi tiết:
+  [`docs/xingchi-role-providers.md`](docs/xingchi-role-providers.md).
   `omni` và `keyruo` cũng bật: relay kiểu Codex CLI, chỉ Responses API + header
   `codex_cli_rs/0.167.0` (`originator`, `version`), model `gpt-6.3-astra`; máy mới được
   `scripts/setup-omni-provider.sh` / `scripts/setup-keyruo-provider.sh` tạo record, key
   tự dán qua `login.sh omni` / `login.sh keyruo`.
-  Plugin 百轮守护 `magpie-turn-guard` v1.4.2 (tên cũ `xingchi-turn-guard`, ghim
-  `github:q80480305/magpie-turn-guard#v1.4.2`) áp dụng cho `xingchi`, `omni`, `keyruo`
-  (turn strategy, checkpoint 85 lượt/giữ 30; `tokenProviders` trống để không đụng
-  provider khác; Pirten protection bật), cài bằng `bash scripts/setup-xingchi-turn-guard.sh`
-  — xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md). WorkBuddy
+  Turn Guard (百轮守护, middleware checkpoint lượt) đã được ngường dùng gỡ khỏi
+  máy và loại hẳn khỏi bộ cài của repo (`plugins.sh`/`finish.sh` không cài, script/
+  tài liệu riêng đã xoá): đừng tự cài lại. Trần 105 lượt model của Xingchi/KeyRuo
+  (`session_turn_limit_exceeded`) xử lý bằng mở session mới kèm handoff rút gọn
+  (theo skill `leader-ops`), không STEER `"tiếp tục"` vào phiên đã chạm trần.
+  Middleware `xingchi-cache-key` vẫn dùng và mặc định áp cho cả 4 provider ID
+  `xingchi` + 3 provider vai — xem `docs/xingchi-cache-key.md`. WorkBuddy
   expose 3 model: `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `kimi-k3.2-flash-paid`;
   `aihubmix`, `agnes`, `tokenharbor`, `openrouter`, `nvidia`, `opencode-zen`,
   `opencode-zen-free` **bật**; `agy-cli` **không cài**. `aihubmix` chỉ còn 1 model

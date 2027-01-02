@@ -3,7 +3,10 @@
 Middleware gateway thuần của magpie (hook `onProvider`, chạy bằng engine **moejs**
 ngay trong tiến trình magpie) giúp giảm lỗi **HTTP 400 `session history turn
 regression / prefix sliding-window rewrite`** (mã nội bộ `session_turn_limit_exceeded`)
-cỦa relay **Xingchi** khi chạy nhiều subagent song song.
+cỦa relay **Xingchi** khi chạy nhiều subagent song song. Áp dụng mặc định cho 4
+provider Xingchi: `xingchi` chính và 3 provider tách key theo vai
+(`xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` — xem
+[`docs/xingchi-role-providers.md`](xingchi-role-providers.md)).
 
 ## Nguyên nhân và cách xử lý
 
@@ -31,17 +34,17 @@ hoặc 32 KB).
   instructions) có hash khác nhau nên không còn đạp lên trạng thái phiên của nhau.
 - **Cache trong từng session vẫn nóng:** các lượt gọi tool tiếp theo của cùng một
   subagent có phần mở đầu không đổi nên `prompt_cache_key` giữ nguyên suốt phiên.
-- **Tương thích turn-guard và nén ngữ cảnh:** khi lịch sử bị nén/gấp làm thay đổi phần
-  mở đầu, hash đổi theo -> Xingchi nhìn thấy khóa mới thay vì báo viết lại lịch sử
-  trên khóa cũ. Đuôi epoch `-epN` của `magpie-turn-guard` được giữ nguyên (bất kể
-  middleware nào chạy trước/sau).
+- **Tương thích nén ngữ cảnh:** khi lịch sử bị nén/gấp làm thay đổi phần mở đầu,
+  hash đổi theo -> Xingchi nhìn thấy khóa mới thay vì báo viết lại lịch sử trên
+  khóa cũ. Đuôi epoch `-epN` nếu có sẵn trong khóa cũ vẫn được giữ nguyên.
 - **An toàn với contract của magpie:** luôn trả object mới (không bao giờ trả `null`),
   idempotent (chạy lại nhiều lần không nối đuôi chồng nhau), tối đa **64 ký tự**,
   fail-open (mọi ngoại lệ -> trả `undefined` để magpie gửi nguyên body cũ), không
   `console.log` ồn ào, bỏ qua endpoint `/compact`.
 - **Không đụng gì khác:** không sửa `input`/`instructions`/`model`, không đổi API key
   hay header xác thực, không đổi quota/RPM/concurrency của tài khoản. Mặc định chỉ áp
-  dụng cho `xingchi` — **không** chạy lên `omni`, `keyruo` hay bất kỳ provider nào khác.
+  dụng cho 4 provider ID `xingchi`, `xingchi-reviewer`, `xingchi-reviewer-plan`,
+  `xingchi-coder` — **không** chạy lên `omni`, `keyruo` hay provider khác.
 
 ### Trường hợp chạy 3 session cùng provider
 
@@ -70,7 +73,7 @@ hoặc 32 KB).
 ## Cài đặt trên máy đã có sẵn magpie (khuyến nghị cho agent)
 
 Không cần chạy cả `scripts/plugins.sh` (vốn còn cài/cập nhật các provider plugin
-khác và turn-guard). Chỉ cần chạy đúng script đơn lẻ, idempotent này:
+khác). Chỉ cần chạy đúng script đơn lẻ, idempotent này:
 
 ```sh
 cd <thư-mục-repo-magpie-cloudshell>
@@ -88,8 +91,10 @@ Script làm 4 việc:
 2. Gọi `magpie plugin add --yes <thư-mục-đích>` nếu đường dẫn đích chưa có trong
    `plugins.json` (chỉ đọc `plugins.json` để kiểm tra, không bao giờ ghi tay file
    cấu hình của magpie).
-3. Đặt `options` `{"enabled": true, "providers": ["xingchi"]}` qua
-   `magpie plugin options` nếu đang lệch (giữ nguyên các key phụ khác nếu có).
+3. Đặt `options.enabled=true` và bảo đảm `options.providers` chứa đủ 4 ID
+   `["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]`
+   qua `magpie plugin options` nếu đang lệch (giữ nguyên các key phụ và provider
+   bổ sung khác nếu bạn tự thêm).
 4. Gọi `magpie plugin on` nếu plugin đang tắt.
 
 **Không cần restart gateway, OpenCode hay OpenChamber:** magpie tự kiểm tra file
@@ -114,7 +119,7 @@ Thay đổi tùy chọn (nếu muốn mở rộng sang provider relay khác tự
 
 ```sh
 magpie plugin options "$HOME/.local/share/magpie/middlewares/xingchi-cache-key" \
-  '{"enabled":true,"providers":["xingchi"]}'
+  '{"enabled":true,"providers":["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]}'
 ```
 
 Gỡ hẳn (hot-reload trong ~1 giây, không cần restart gateway):
@@ -134,7 +139,8 @@ Test bao gồm:
 - Hợp đồng cấu hình `package.json` (thuần middleware cho magpie, không host entry)
   và việc `scripts/plugins.sh` gọi script.
 - Chạy thật code JS bằng `node` trên nhiều kịch bản: tách khóa subagent, ổn định
-  qua nhiều lượt tool call, giữ `-epN` của turn-guard, trần 64 ký tự, idempotent,
+  qua nhiều lượt tool call, giữ đuôi `-epN` legacy, mặc định áp cho cả 4 provider
+  Xingchi (`xingchi` + 3 provider vai), trần 64 ký tự, idempotent,
   không đụng `omni`/`keyruo`, tôn trọng `enabled:false`/`providers`/`/compact`,
   fail-open trên input lạ.
 - Chạy script cài đặt bằng `magpie` CLI thật trong **thư mục `HOME` tạm cô lập**

@@ -52,23 +52,24 @@ fi
 
 # Luôn đảm bảo cổng Responses + stream-only + bộ header preset Codex CLI
 # (Connection → Headers → Presets → Codex CLI) qua được relay Xingchi.
-# routing=rotate chia request giữa Duc/Duc2 khi có nhiều key.
+# routing=order: giữ thứ tự key, KHÔNG xoay vòng (Xingchi cảnh báo chặn
+# multi-key rotation và yêu cầu giữ context cache).
 if magpie provider set "$PROVIDER" \
     responses=https://api.xingchiapi.com stream=only \
     header.User-Agent="$CODEX_UA" \
     header.originator=codex_cli_rs \
     header.version=0.167.0 \
-    routing=rotate >/dev/null 2>&1; then
-  ok "Xingchi: responses + stream=only + header Codex CLI (codex_cli_rs/0.167.0) + routing=rotate"
+    routing=order >/dev/null 2>&1; then
+  ok "Xingchi: responses + stream=only + header Codex CLI (codex_cli_rs/0.167.0) + routing=order"
 else
   warn "Xingchi: không đặt được endpoint Responses/stream/header Codex/routing"
 fi
-# Relay Xingchi trả 429/502 không kèm Retry-After: đừng để magpie nghỉ key 1→2→… phút
-# và thử lại cùng key nhiều lần; chuyển key/group kế tiếp ngay để session không treo.
-if magpie provider limit-rest "$PROVIDER" quota >/dev/null 2>&1; then
-  ok "Xingchi: limit-rest=quota (429 tạm thời không rest key)"
+# limit-rest=both: khi bị 429 thì cho key nghỉ (tối đa limit-rest-cap 5m) và để group
+# chuyển sang fallback khác, thay vì không rest rồi gọi dồn tiếp vào key đang nghẽn.
+if magpie provider limit-rest "$PROVIDER" both >/dev/null 2>&1; then
+  ok "Xingchi: limit-rest=both (nghỉ tối đa limit-rest-cap khi bị 429)"
 else
-  warn "Xingchi: không đặt được limit-rest=quota"
+  warn "Xingchi: không đặt được limit-rest=both"
 fi
 if magpie provider limit-rest-cap "$PROVIDER" 5m >/dev/null 2>&1; then
   ok "Xingchi: limit-rest-cap=5m"
@@ -90,6 +91,8 @@ if magpie model api xingchi/gpt-6.3-astra responses >/dev/null 2>&1; then
 else
   warn "xingchi/gpt-6.3-astra: không đặt được API responses (chạy lại sau khi có model/key)"
 fi
+magpie model api xingchi/gpt-6.1-sol responses >/dev/null 2>&1 \
+  && ok "xingchi/gpt-6.1-sol: Responses API" || true
 
 # Nhắc dán key nếu key đang là placeholder hoặc rỗng.
 key_now="$(python3 - "$CONF" <<'PY' 2>/dev/null || true

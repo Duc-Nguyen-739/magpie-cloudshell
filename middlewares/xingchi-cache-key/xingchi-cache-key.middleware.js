@@ -6,13 +6,14 @@
 // regression / prefix rewrite" của Xingchi có thể chặn nhầm bằng HTTP 400
 // (session_turn_limit_exceeded) khi các hội thoại đụng khóa trên upstream.
 //
-// Giải pháp: với request đi tới provider mục tiêu (mặc định chỉ `xingchi`), gắn
+// Giải pháp: với request đi tới provider mục tiêu (mặc định `xingchi` và 3 provider
+// vai `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder`), gắn
 // thêm hậu tố băm của phần mở đầu hội thoại (instructions + các lượt user mở đầu)
 // vào prompt_cache_key. Hậu tố này:
 //   - khác nhau giữa các subagent có brief/prompt khác nhau;
 //   - giữ nguyên suốt các lượt tool call của cùng một hội thoại (cache vẫn nóng);
-//   - đổi theo epoch khi lịch sử mở đầu bị nén/gấp (tương thích cả đuôi `-epN`
-//     của turn-guard, không phân biệt thứ tự chạy trước/sau turn-guard);
+//   - đổi hậu tố khi lịch sử mở đầu bị nén/gấp (đuôi `-epN` có sẵn trong khóa
+//     cũ thì vẫn được giữ nguyên);
 //   - luôn ≤ 64 ký tự, idempotent (chạy lại nhiều lần không nối đuôi chồng nhau).
 //
 // Không đụng body.input, instructions, model, API key hay provider khác. Lỗi bất
@@ -22,6 +23,7 @@ const MOD1 = 2147483647 // 2^31 - 1 (nguyên tố)
 const MOD2 = 2147483629 // nguyên tố kề dưới
 const TAG_RE = /-k[0-9a-f]{16}/g
 const MAX_KEY_LEN = 64
+const DEFAULT_PROVIDERS = ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]
 
 function hex8(n) {
   const s = n.toString(16)
@@ -43,7 +45,7 @@ export function hashOpening(text) {
 }
 
 // Trích phần mở đầu hội thoại — phần không đổi qua các bước gọi tool của cùng
-// một phiên (cho tới khi bị nén/cắt prefix hoặc turn-guard gấp sang epoch mới).
+// một phiên (cho tới khi bị nén/cắt prefix hoặc sang epoch mới).
 export function openingMaterial(body) {
   let material = ""
   if (body && typeof body.instructions === "string") {
@@ -73,7 +75,7 @@ export function openingMaterial(body) {
   return material
 }
 
-// Ghép khóa mới, giữ nguyên epoch `-epN` nếu turn-guard đã thêm, cắt gọn ≤ 64 ký tự.
+// Ghép khóa mới, giữ nguyên đuôi epoch `-epN` nếu khóa cũ có, cắt gọn ≤ 64 ký tự.
 export function composeCacheKey(orig, fp) {
   let base = typeof orig === "string" ? orig : ""
   base = base.replace(TAG_RE, "")
@@ -97,7 +99,7 @@ function matchesTarget(ctx) {
   if (!prov) return false
   const opts = ctx && ctx.options && typeof ctx.options === "object" ? ctx.options : {}
   if (opts.enabled === false) return false
-  const list = Array.isArray(opts.providers) ? opts.providers : ["xingchi"]
+  const list = Array.isArray(opts.providers) ? opts.providers : DEFAULT_PROVIDERS
   for (let i = 0; i < list.length; i++) {
     if (String(list[i]).trim().toLowerCase() === prov) return true
   }

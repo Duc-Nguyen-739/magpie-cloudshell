@@ -425,10 +425,17 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
   (alias 1214 → id free `deepseek-v4.1-flash`, Fetch models luôn `force: true`,
   báo ad `/ads/next` không chặn chat quá 250ms, timeout catalog 2s).
 - **Xingchi**: model đang có dùng Responses API; `scripts/setup-xingchi-provider.sh`
-  (bootstrap/`plugins.sh` gọi) tạo provider custom nếu chưa có với key tạm, người dùng
+  (bootstrap/`plugins.sh` gọi) tạo provider custom nếu chưa có với key tạm, ngường dùng
   dán key thật bằng `bash scripts/login.sh xingchi` hoặc web UI; `setup-model-settings.sh`
   đặt endpoint Responses, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0`
-  (`User-Agent`, `originator`, `version`), giá/context/output/efforts.
+  (`User-Agent`, `originator`, `version`), giá/context/output/efforts. Để tránh bị
+  Xingchi chặn do xoay nhiều key: `routing=order` (không rotate) và `limit-rest=both`.
+  Ba provider vai `xingchi-reviewer` (Xingchi Reviewer), `xingchi-reviewer-plan`
+  (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder) do
+  `scripts/setup-xingchi-role-providers.sh` tạo (mỗi provider 1 key riêng tự dán),
+  dùng chung middleware `xingchi-cache-key` — xem
+  [`docs/xingchi-role-providers.md`](docs/xingchi-role-providers.md). Turn Guard
+  đã gỡ khỏi bộ cài, không tự cài lại.
 - **Omni / KeyRuo**: relay kiểu Codex CLI; `scripts/setup-omni-provider.sh` và
   `scripts/setup-keyruo-provider.sh` tạo provider custom với key tạm (người dùng dán key
   thật qua `bash scripts/login.sh omni` / `login.sh keyruo` hoặc web UI);

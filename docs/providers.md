@@ -78,19 +78,21 @@ dù HTTP header đã là 200.
   responses=https://api.xingchiapi.com stream=only header.User-Agent="$CODEX_UA"
   header.originator=codex_cli_rs header.version=0.167.0`
   và `magpie model api xingchi/gpt-6.3-astra responses`.
-- **429/502 và treo session (2026-12-27):** relay có lúc trả 429 `Upstream rate limit
-  exceeded, please retry later` (không có Retry-After) và 502 `Upstream service
-  temporarily unavailable` cho cả hai key Duc/Duc2 khi nhiều request lớn chạy song song.
-  Mặc định magpie rest key 1→2→… phút, thử lại cùng key rồi mới sang key/group kế;
-  session review/reviewplan trông như treo ~7 phút. Đã giảm bằng:
-  `magpie provider limit-rest xingchi quota` (429 tạm thời không rest key),
-  `limit-rest-cap xingchi 5m`, `retry-in-place xingchi no`, `retries xingchi count=0`
-  (chuyển key/group kế ngay), `provider set xingchi routing=rotate` (chia Duc/Duc2), và
+- **429/502 và treo session — cập nhật theo chính sách chống ban của Xingchi
+  (2027-01-02):** relay có lúc trả 429 `Upstream rate limit exceeded` hoặc 502/503
+  khi pool quá tải. Cấu hình cũ `routing=rotate` + `limit-rest=quota` (xoay nhiều key
+  và không nghỉ key khi 429) đã bị thay vì:
+  1. Xingchi phát cảnh báo tự động ban với **xoay vòng nhiều key** (multi-key rotation),
+     bóc định danh phiên và chuyển đổi giao thức chéo.
+  2. Khi 429 mà không rest key, request sau vài giây lại gọi thẳng vào key đang nghẽn.
+  Hiện `scripts/setup-xingchi-provider.sh` đặt `provider set xingchi routing=order`
+  (không xoay key), `limit-rest xingchi both` + `limit-rest-cap xingchi 5m` (429 được
+  nghỉ tối đa 5 phút), `retry-in-place xingchi no`, `retries xingchi count=0`, và
   `group set review/reviewplan levels=low,high,xhigh,max classifier=opencode-zen/jev-1.13-free
-  effort=auto` để Jev đánh giá và nâng `#high` lên `xhigh`/`max` (model 6.3 astra có
-  `high,xhigh,max`). Đây là các phòng ngừa phía magpie; 429/502
-  gốc vẫn thuộc pool upstream Xingchi, không sửa được từ repo — khi cả 2 key bị chặn,
-  group sẽ fallback sang FreePi/WorkBuddy.
+  effort=auto` giữ nguyên cho Jev chọn mức. Khi Xingchi nghỉ hoặc lỗi, group fallback
+  sang thành viên kế tiếp (ví dụ KeyRuo/WorkBuddy) thay vì gọi dồn vào key Xingchi.
+  Ba group vai `review`/`reviewplan`/`coder` sau khi wire còn dùng provider Xingchi
+  riêng với `stays=session`.
 - `gpt-6-astra` hỏng theo kiểu này từ 2026-11-17 (4/4 lần 503, balance vẫn còn) → đã bỏ
   khỏi `group/leader`. Muốn thử lại: `magpie provider test xingchi gpt-6-astra`.
 - `gpt-6.1-sol` sống, nhưng upstream nhồi sẵn ~4.200 `prompt_tokens` system prompt vào
@@ -102,11 +104,19 @@ dù HTTP header đã là 200.
   `client_not_allowed`** kèm danh sách client được phép (Codex, Claude Code, OpenCode…).
   Muốn test bằng `curl` thì đặt `-H "User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455"`
   (hoặc `opencode/2.3.0`).
-- Chống lỗi 100 lượt hội thoại của Xingchi/Omni/KeyRuo: 百轮守护
-  (`magpie-turn-guard`) v1.4.2, ghim tag `github:q80480305/magpie-turn-guard#v1.4.2`
-  (tên cũ `xingchi-turn-guard`), chiến lược theo lượt 85/30, áp dụng cho
-  `xingchi`/`omni`/`keyruo` — cài bằng `bash scripts/setup-xingchi-turn-guard.sh`;
-  xem [`docs/xingchi-turn-guard.md`](xingchi-turn-guard.md).
+- Tách key Xingchi theo vai (không xoay key, tránh dính cảnh báo multi-key rotation
+  của Xingchi): ba provider riêng `xingchi-reviewer` (Xingchi Reviewer), `xingchi-reviewer-plan`
+  (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder), mỗi provider đúng 1 API key
+  thật khác nhau do ngường dùng dán qua `bash scripts/login.sh <provider-id>`. Cài bằng
+  `bash scripts/setup-xingchi-role-providers.sh` (`--wire-groups` để nối ladder 1 lần)
+  — xem [`docs/xingchi-role-providers.md`](xingchi-role-providers.md). Middleware
+  `xingchi-cache-key` tách `prompt_cache_key` theo subagent cho cả 4 provider ID
+  (`docs/xingchi-cache-key.md`).
+- Trần lượt model của Xingchi/KeyRuo: Turn Guard (百轮守护) **đã gỡ khỏi máy và bộ cài**
+  theo yêu cầu của chủ máy, repo không cài lại. Upstream chặn ở **105 lượt model**
+  (`HTTP 400 session_turn_limit_exceeded`, thông báo của XingChi bảo client khác
+  tạo hội thoại mới thay vì `/compact`); cách xử lý chuẩn là mở session mới với
+  handoff rút gọn (xem skill `leader-ops`), không retry vào phiên đã chạm trần.
 
 ### `omni` (Omni custom) — relay Sub2API `sub.omniai.cc/v1`
 

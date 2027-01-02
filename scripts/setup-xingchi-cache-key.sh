@@ -2,8 +2,9 @@
 # setup-xingchi-cache-key.sh — cài/đồng bộ gateway middleware Xingchi Session
 # Cache Key (magpie-xingchi-cache-key) cho magpie.
 #
-# Middleware này chỉ đổi body.prompt_cache_key cho request gửi tới provider
-# `xingchi` để các subagent song song dưới cùng một session cha không dùng chung
+# Middleware này chỉ đổi body.prompt_cache_key cho request gửi tới các provider
+# `xingchi`, `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` để các
+# subagent song song dưới cùng một session cha không dùng chung
 # khóa phiên (giảm lỗi 400 session history turn regression / session_turn_limit_exceeded
 # của Xingchi). Không đụng provider/model/ladder, không đụng API key, không restart
 # gateway (magpie tự hot-reload middleware khi file thay đổi, ~1 giây).
@@ -28,7 +29,8 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC_DIR="$REPO_DIR/middlewares/xingchi-cache-key"
 DEST_DIR="${XINGCHI_CACHE_KEY_DIR:-$HOME/.local/share/magpie/middlewares/xingchi-cache-key}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/magpie/plugins.json"
-WANT_OPTS='{"enabled":true,"providers":["xingchi"]}'
+ROLE_PROVIDERS='["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]'
+WANT_OPTS='{"enabled":true,"providers":["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]}'
 FILES=("package.json" "xingchi-cache-key.middleware.js")
 
 for f in "${FILES[@]}"; do
@@ -59,7 +61,7 @@ opts_ok() {
   python3 - "$CONF" "$DEST_DIR" <<'PY'
 import json, os, sys
 conf, dest = sys.argv[1], sys.argv[2]
-want = {"enabled": True, "providers": ["xingchi"]}
+want_provs = ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]
 try:
     with open(conf, encoding="utf-8") as f:
         data = json.load(f)
@@ -68,7 +70,9 @@ except Exception:
 for e in data.get("plugins", []):
     if isinstance(e, dict) and os.path.normpath(str(e.get("spec", ""))) == os.path.normpath(dest):
         o = e.get("options") or {}
-        sys.exit(0 if isinstance(o, dict) and all(o.get(k) == v for k, v in want.items()) else 1)
+        provs = o.get("providers") if isinstance(o, dict) else None
+        ok = isinstance(o, dict) and o.get("enabled") is True and isinstance(provs, list) and all(w in provs for w in want_provs)
+        sys.exit(0 if ok else 1)
 sys.exit(1)
 PY
 }
@@ -100,7 +104,7 @@ if [ "$CHECK" = 1 ]; then
     bad=1
   fi
   if opts_ok; then
-    ok "options đúng: enabled=true, providers=[\"xingchi\"]"
+    ok "options đúng: enabled=true, providers gồm xingchi + 3 provider vai (reviewer/reviewer-plan/coder)"
   else
     warn "options lệch — chạy lại: bash scripts/setup-xingchi-cache-key.sh"
     bad=1
@@ -147,8 +151,9 @@ else
   say "plugin đã có trong danh sách của magpie"
 fi
 
-# 3. Options mặc định: chỉ bật cho xingchi. Merge giữ lại key phụ nếu ngường dùng
-# tự thêm, chỉ gọi `magpie plugin options` khi giá trị cần thiết bị lệch.
+# 3. Options mặc định: bật cho xingchi và 3 provider Xingchi theo vai. Merge giữ lại
+# key phụ và các provider bổ sung khác nếu ngường dùng tự thêm; chỉ gọi
+# `magpie plugin options` khi giá trị cần thiết bị lệch.
 if ! opts_ok; then
   merged="$(python3 - "$CONF" "$DEST_DIR" <<'PY'
 import json, sys
@@ -161,13 +166,17 @@ out = {}
 for e in data.get("plugins", []):
     if isinstance(e, dict) and e.get("spec") == dest and isinstance(e.get("options"), dict):
         out.update(e["options"])
+provs = list(out.get("providers")) if isinstance(out.get("providers"), list) else []
+for w in ("xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"):
+    if w not in provs:
+        provs.append(w)
 out["enabled"] = True
-out["providers"] = ["xingchi"]
+out["providers"] = provs
 print(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 PY
 )"
   if [ -n "$merged" ] && magpie plugin options "$DEST_DIR" "$merged" >/dev/null 2>&1; then
-    ok "đã đặt options: enabled=true, providers=[\"xingchi\"]"
+    ok "đã đặt options: enabled=true, providers gồm xingchi + 3 provider vai"
   else
     warn "không đặt được options — chạy tay: magpie plugin options $DEST_DIR '$WANT_OPTS'"
     exit 1

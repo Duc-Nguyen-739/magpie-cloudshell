@@ -6,14 +6,21 @@
 #
 #   bash scripts/finish.sh
 #
-# Chạy lại bất cứ lúc nào: group được tạo lại theo đúng định nghĩa trong
-# scripts/setup-groups.sh (nên đừng sửa tay group nếu bạn còn chạy lệnh này).
+# Chạy lại bất cứ lúc nào: setup-groups.sh không --force nên chỉ tạo group còn thiếu;
+# các bước đồng bộ provider của finish.sh không ghi đè key hay ladder group đã sửa.
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 printf '\n\033[1m1/6 · cấu hình magpie (settings, trạng thái provider)\033[0m\n'
 bash "$REPO_DIR/scripts/setup-settings.sh"
+
+if [ -f "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" ]; then
+  bash "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" || true
+fi
+if [ -f "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" ]; then
+  bash "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" || true
+fi
 
 printf '\n\033[1m2/6 · cài đặt theo model + provider FreePi (giá, context/output, queue)\033[0m\n'
 bash "$REPO_DIR/scripts/setup-model-settings.sh"

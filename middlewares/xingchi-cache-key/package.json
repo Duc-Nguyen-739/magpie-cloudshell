@@ -13,7 +13,10 @@
     "options": {
       "enabled": true,
       "providers": [
-        "xingchi"
+        "xingchi",
+        "xingchi-reviewer",
+        "xingchi-reviewer-plan",
+        "xingchi-coder"
       ]
     }
   }

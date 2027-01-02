@@ -87,7 +87,8 @@ xuất hiện.
 | `agnes` | Agnes | plugin | 1 / 5 | **bật**; `agnes-3.0-flash` |
 | `copilot` | Copilot | OAuth GitHub | 1 / 7 | **tắt** |
 | `kilo` | Kilo Gateway | API key | 1 / 413 | **tắt** |
-| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; Responses API, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0` (`originator`/`version`) |
+| `xingchi` | Xingchi custom | API key + endpoint riêng | 1 / 1 | **bật**; Responses API, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0`, `routing=order`, `limit-rest=both` |
+| `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` | Xingchi Reviewer / Reviewer Plan / Coder | API key riêng từng provider | mặc định `gpt-6.1-sol` | Tạo bởi `setup-xingchi-role-providers.sh`; còn key tạm thì `off` chờ user dán key (`login.sh <id>`); khi `--wire-groups` thì phục vụ `review`/`reviewplan`/`coder` với `stays=session` |
 | `omni` | Omni custom | API key + endpoint riêng | 1 / 1 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, `stream=on`) |
 | `keyruo` | KeyRuo custom | API key + endpoint riêng | 1 / 2 | **bật**; `gpt-6.3-astra` (Responses API, header Codex CLI `codex_cli_rs/0.167.0`, responses-only) |
 
@@ -282,7 +283,7 @@ legacy trong `settings.json`); `setup-openchamber.sh` ghi cả hai file khi cầ
 | `modelOutputs` | FreePi 1–7 `deepseek-v4.1-flash` + `deepseek-v4.1-flash-1214`: `943718`; `particle`, `glm-5.3-flash`: `32768` | output theo FreePi công bố / cap model phụ |
 | `modelImages` | `particle`: `false`; `deepseek-v4.1-flash*`, `glm-5.3-flash` nhận ảnh | model nhận ảnh (vision input) |
 | `modelPrices` | xem dưới | giá input/output/cache |
-| `modelAPIs` | `xingchi/gpt-6.3-astra`, `omni/gpt-6.3-astra`, `keyruo/gpt-6.3-astra`: `responses` | API của model |
+| `modelAPIs` | Các model Xingchi trên `xingchi` + 3 provider vai, `omni/gpt-6.3-astra`, `keyruo/gpt-6.3-astra`: `responses` | API của model |
 
 Giá model đang đặt (`magpie model prices`):
 
@@ -359,7 +360,7 @@ kiểu `+model`, giữ danh sách model người dùng đã chọn).
 | Một lệnh cài máy mới | ✅ | `install.sh` (clone repo + `bootstrap.sh`) |
 | Provider account/key | ➖ | **bạn đăng nhập** (phần duy nhất) |
 | Provider gọi thẳng trong OpenCode (`kiraai`, `takenbarbor`, `dsh`) | ❌ | key/relay riêng của chủ máy, không đưa vào repo |
-| Provider custom `xingchi` | ✅ | `scripts/setup-xingchi-provider.sh` tạo record (endpoint Responses, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh xingchi` / web UI), không nằm trong repo |
+| Provider custom `xingchi` (+ 3 provider vai) | ✅ | `scripts/setup-xingchi-provider.sh` tạo `xingchi` và `scripts/setup-xingchi-role-providers.sh` tạo `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` (Responses, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0`, `routing=order`, `limit-rest=both`); API key tự dán (`login.sh <id>` / web UI), không nằm trong repo. Turn Guard đã gỡ khỏi bộ cài |
 | Provider custom `omni` | ✅ | `scripts/setup-omni-provider.sh` tạo record (Responses-only `https://sub.omniai.cc/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, `stream=on`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh omni` / web UI), không nằm trong repo |
 | Provider custom `keyruo` | ✅ | `scripts/setup-keyruo-provider.sh` tạo record (Responses-only `https://api.keyruo.com/v1`, header Codex CLI `codex_cli_rs/0.167.0` gồm `originator`/`version`, model `gpt-6.3-astra`); API key người dùng tự dán (`login.sh keyruo` / web UI), không nằm trong repo |
 | MCP `appscript` | ❌ | local-only (`local: true`), Google Workspace MCP cài riêng |

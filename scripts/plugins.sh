@@ -153,14 +153,19 @@ bash "$REPO_DIR/scripts/setup-omni-provider.sh" || rc=1
 # custom provider kiểu Codex CLI (responses-only) nếu chưa có, key tự dán sau.
 bash "$REPO_DIR/scripts/setup-keyruo-provider.sh" || rc=1
 
-# Plugin xingchi-turn-guard: middleware chống lỗi 100 lượt của Xingchi, chỉ áp dụng
-# cho xingchi/xingchi-plugin (không đụng provider khác).
-if [ -x "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ] || [ -f "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" ]; then
-  bash "$REPO_DIR/scripts/setup-xingchi-turn-guard.sh" || rc=1
+# Turn Guard đã được ngường dùng gỡ và loại khỏi bộ cài: không cài lại middleware
+# checkpoint lượt. Trần 105 lượt model của Xingchi xử lý
+# bằng mở session mới kèm handoff (xem skill leader-ops).
+
+# Ba provider Xingchi tách key theo vai (Reviewer / Reviewer Plan / Coder):
+# tạo record + đồng bộ endpoint/header/routing=order, không đụng ladder và không
+# ghi đè key đã có. Key ngường dùng tự dán bằng login.sh xingchi-<vai>.
+if [ -f "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" ]; then
+  bash "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" || rc=1
 fi
 
-# Middleware tách prompt_cache_key theo hội thoại cho Xingchi (tránh các subagent
-# song song dùng chung khóa phiên gốc bị Xingchi chặn 400 nhầm). Chỉ áp dụng xingchi.
+# Middleware tách prompt_cache_key theo hội thoại cho Xingchi và 3 provider vai
+# (tránh các subagent song song dùng chung khóa phiên gốc bị Xingchi chặn 400 nhầm).
 if [ -f "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" ]; then
   bash "$REPO_DIR/scripts/setup-xingchi-cache-key.sh" || rc=1
 fi

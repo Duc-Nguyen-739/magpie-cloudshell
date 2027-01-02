@@ -26,6 +26,7 @@ import { pathToFileURL } from 'node:url'
 const mwFile = process.argv[1]
 const mod = await import(pathToFileURL(path.resolve(mwFile)).href)
 const { onProvider } = mod
+const ALL_PROVS = ['xingchi', 'xingchi-reviewer', 'xingchi-reviewer-plan', 'xingchi-coder']
 if (typeof onProvider !== 'function') throw new Error('missing onProvider export')
 
 const failures = []
@@ -85,15 +86,20 @@ check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', { enabled: false
 check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', { enabled: true, providers: [] })) === undefined, 'empty providers respected')
 check(onProvider(mkBody('ses_root', 'brief'), ctxFor('keyruo', { enabled: true, providers: ['keyruo'] })) !== undefined, 'explicit custom providers respected')
 check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', {})) !== undefined, 'default options apply to xingchi')
+for (const rp of ALL_PROVS) {
+  check(onProvider(mkBody('ses_root', 'brief ' + rp), ctxFor(rp, {})) !== undefined, 'default options apply to ' + rp)
+}
+const revA = onProvider(mkBody('ses_root', 'brief A decision_id=1'), ctxFor('xingchi-reviewer', {}))
+check(revA && revA.prompt_cache_key === a1.prompt_cache_key, 'xingchi-reviewer with default options hashes like xingchi')
 
 // 7. /compact skip
 check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', {}, { path: '/v1/responses/compact' })) === undefined, '/compact must pass through')
 
-// 8. Turn-guard -ep suffix preserved, key <=64 chars, non-accumulating
+// 8. Legacy -ep epoch suffix preserved, key <=64 chars, non-accumulating
 const epBody = mkBody('ses_root-ep7', 'folded summary of session A', 4)
 const ep1 = onProvider(epBody, ctxFor())
 const ep2 = onProvider(ep1, ctxFor())
-check(ep1.prompt_cache_key.includes('-ep7'), 'turn-guard epoch suffix -ep7 kept: ' + ep1.prompt_cache_key)
+check(ep1.prompt_cache_key.includes('-ep7'), 'epoch suffix -ep7 kept: ' + ep1.prompt_cache_key)
 check(ep1.prompt_cache_key === ep2.prompt_cache_key, 'no tag stacking with -ep7')
 const veryLong = onProvider(mkBody('k'.repeat(120) + '-ep12345', 'brief', 1), ctxFor())
 check(veryLong.prompt_cache_key.length <= 64, 'long key exceeds 64 chars: ' + veryLong.prompt_cache_key.length)
@@ -132,7 +138,7 @@ class XingchiCacheKeyTests(unittest.TestCase):
         self.assertNotIn("main", pkg)
         self.assertNotIn("exports", pkg)
         self.assertEqual(pkg["magpie"]["middleware"], "./xingchi-cache-key.middleware.js")
-        self.assertEqual(pkg["magpie"]["options"], {"enabled": True, "providers": ["xingchi"]})
+        self.assertEqual(pkg["magpie"]["options"], {"enabled": True, "providers": ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]})
         self.assertTrue(MW_JS.is_file())
         text = MW_JS.read_text(encoding="utf-8")
         self.assertIn("export function onProvider(", text)
@@ -200,7 +206,7 @@ class XingchiCacheKeyTests(unittest.TestCase):
             data = json.loads(conf_file.read_text(encoding="utf-8"))
             entries = [e for e in data["plugins"] if e.get("spec") == str(dest)]
             self.assertEqual(len(entries), 1)
-            self.assertEqual(entries[0].get("options"), {"enabled": True, "providers": ["xingchi"]})
+            self.assertEqual(entries[0].get("options"), {"enabled": True, "providers": ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]})
             self.assertTrue((dest / "xingchi-cache-key.middleware.js").is_file())
 
             # 2. Chạy lại idempotent: vẫn đúng 1 entry, không nhân đôi

@@ -139,6 +139,24 @@ else
   warn "chưa có provider Xingchi — chạy: bash scripts/setup-xingchi-provider.sh"
 fi
 
+# Ba provider Xingchi tách key theo vai (Reviewer / Reviewer Plan / Coder).
+for role_pair in \
+    "xingchi-reviewer:PASTE_YOUR_XINGCHI_REVIEWER_API_KEY" \
+    "xingchi-reviewer-plan:PASTE_YOUR_XINGCHI_REVIEWER_PLAN_API_KEY" \
+    "xingchi-coder:PASTE_YOUR_XINGCHI_CODER_API_KEY"; do
+  rid="${role_pair%%:*}"
+  rph="${role_pair#*:}"
+  if printf '%s\n' "$freepi_providers" | awk -v id="$rid" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; then
+    if grep -q "\"$rph\"" "$HOME/.config/magpie/providers.json" 2>/dev/null; then
+      warn "$rid đã có record, chưa dán API key (đang off) — chạy: bash scripts/login.sh $rid"
+    else
+      ok "$rid đã có API key thật"
+    fi
+  else
+    warn "chưa có provider $rid — chạy: bash scripts/setup-xingchi-role-providers.sh"
+  fi
+done
+
 if printf '%s\n' "$freepi_providers" | awk -v id="omni" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; then
   ok "Omni đã thêm"
   if grep -q '"PASTE_YOUR_OMNI_API_KEY"' "$HOME/.config/magpie/providers.json" 2>/dev/null; then

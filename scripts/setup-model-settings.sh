@@ -34,6 +34,26 @@ models="$(magpie models 2>/dev/null | awk '{print $1}')"
 providers="$(magpie providers 2>/dev/null || true)"
 has_model()    { printf '%s\n' "$models" | grep -Fxq "$1"; }
 has_provider() { printf '%s\n' "$providers" | awk -v id="$1" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; }
+PROVIDER_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/magpie/providers.json"
+# provider_lists_model: kiểm tra model có trong cấu hình provider, kể cả khi provider
+# đang off (chờ dán key) nên `magpie models` không liệt kê. Chỉ đọc JSON.
+provider_lists_model() {
+  python3 - "$PROVIDER_CONF" "$1" "$2" <<'PYCFG'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    sys.exit(1)
+pid, mid = sys.argv[2], sys.argv[3]
+for p in d.get("providers", []):
+    if p.get("id") == pid:
+        ms = p.get("models")
+        if ms is None:
+            sys.exit(1)
+        sys.exit(0 if mid in ms else 1)
+sys.exit(1)
+PYCFG
+}
 # Header Codex CLI dùng cho relay Omni và KeyRuo (giống nhau trên máy tham chiếu).
 CODEX_UA='codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455'
 
@@ -218,30 +238,32 @@ if has_model opencode-zen-free/deepseek-v4.1-flash-free; then
 fi
 
 # --------------------------------------------------------------- Xingchi
-# Relay Xingchi đã tắt /v1/chat/completions cho model OpenAI (gpt-6.3-astra):
-# phải dùng /v1/responses. Cổng client chấp nhận client lập trình chính thức
-# (Codex, OpenCode…); dùng bộ header preset Codex CLI giống Omni/KeyRuo.
-# Upstream chỉ trả stream nên đặt stream=only để các request non-stream
-# (và `magpie provider test`) cũng chạy.
-if has_provider xingchi; then
-  if run magpie provider set xingchi responses=https://api.xingchiapi.com \
+# Relay Xingchi đã tắt /v1/chat/completions cho model OpenAI: phải dùng /v1/responses.
+# Cấu hình giống nhau cho xingchi chính và 3 provider Xingchi theo vai
+# (xingchi-reviewer, xingchi-reviewer-plan, xingchi-coder): Responses endpoint,
+# stream=only, bộ header preset Codex CLI, giá/spec gpt-6.3-astra. Không đổi routing
+# hay key ở đây; chạy được cả khi provider vai đang off chờ dán key.
+XINGCHI_PROVIDERS=(xingchi xingchi-reviewer xingchi-reviewer-plan xingchi-coder)
+for xp in "${XINGCHI_PROVIDERS[@]}"; do
+  has_provider "$xp" || continue
+  if run magpie provider set "$xp" responses=https://api.xingchiapi.com \
        stream=only header.User-Agent="$CODEX_UA" header.originator=codex_cli_rs \
        header.version=0.167.0 >/dev/null 2>&1; then
-    ok "xingchi: responses endpoint + stream=only + header Codex CLI (codex_cli_rs/0.167.0)"
+    ok "$xp: responses endpoint + stream=only + header Codex CLI (codex_cli_rs/0.167.0)"
   else
-    warn "xingchi: không đặt được endpoint Responses/stream/header Codex"
+    warn "$xp: không đặt được endpoint Responses/stream/header Codex"
   fi
-  if has_model xingchi/gpt-6.3-astra; then
-    run magpie model price xingchi/gpt-6.3-astra 8,40,0.4,10 \
+  if has_model "$xp/gpt-6.3-astra" || provider_lists_model "$xp" gpt-6.3-astra; then
+    run magpie model price "$xp/gpt-6.3-astra" 8,40,0.4,10 \
         --tier 272k 16,60,0.8,20 >/dev/null 2>&1 \
-      && ok "xingchi/gpt-6.3-astra: giá 8/40, cache 0.4/10, tier 272k 16/60" \
-      || warn "xingchi/gpt-6.3-astra: không đặt được giá"
-    run magpie model spec xingchi/gpt-6.3-astra --context 922000 --output 128000 \
+      && ok "$xp/gpt-6.3-astra: giá 8/40, cache 0.4/10, tier 272k 16/60" \
+      || warn "$xp/gpt-6.3-astra: không đặt được giá"
+    run magpie model spec "$xp/gpt-6.3-astra" --context 922000 --output 128000 \
         --vision on --reasoning high,xhigh,max >/dev/null 2>&1 \
-      && ok "xingchi/gpt-6.3-astra: context 922k · output 128k · vision on · efforts high,xhigh,max" \
-      || warn "xingchi/gpt-6.3-astra: không đặt được context/output/efforts"
+      && ok "$xp/gpt-6.3-astra: context 922k · output 128k · vision on · efforts high,xhigh,max" \
+      || warn "$xp/gpt-6.3-astra: không đặt được context/output/efforts"
   fi
-fi
+done
 
 # --------------------------------------------------------------- Omni
 # Relay Omni là kiểu Codex CLI giống KeyRuo: chỉ nhận /v1/responses với header
@@ -275,15 +297,21 @@ if has_provider keyruo; then
 fi
 
 # --------------------------------------------------------------- API model
-# Xingchi có cả chat lẫn responses nên cần ghim model sang Responses API;
+# Xingchi (chính + 3 provider vai) ghim model sang Responses API;
 # Omni/KeyRuo chỉ có một API (responses) nên magpie tự dùng, không cần ghim.
 say ""
 say "API model"
-for m in xingchi/gpt-5.3-codex-spark xingchi/gpt-6 xingchi/gpt-6.1-sol xingchi/gpt-6.3-astra; do
-  has_model "$m" || continue
-  run magpie model api "$m" responses >/dev/null 2>&1 \
-    && ok "$m: responses" \
-    || warn "$m: không đặt được API responses"
+for xp in xingchi xingchi-reviewer xingchi-reviewer-plan xingchi-coder; do
+  has_provider "$xp" || continue
+  for mid in gpt-5.3-codex-spark gpt-6 gpt-6.1-sol gpt-6.3-astra; do
+    m="$xp/$mid"
+    if ! has_model "$m" && ! provider_lists_model "$xp" "$mid"; then
+      continue
+    fi
+    run magpie model api "$m" responses >/dev/null 2>&1 \
+      && ok "$m: responses" \
+      || warn "$m: không đặt được API responses"
+  done
 done
 
 say ""
