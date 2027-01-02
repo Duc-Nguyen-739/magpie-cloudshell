@@ -65,12 +65,23 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   ngụy trang `state="completed"` (quảng cáo FreePi HTTP 200 `Requests stay paused...`,
   session gắn tài khoản FreePi khác, hết 105 turn Xingchi, `ECONNRESET`...), phân biệt
   `<background-result state="running">` (còn job nền), xử lý mất báo cáo sau Cloud
-  Shell restart, và quy trình kiểm/hủy subagent treo (`tools.opencode.session.interrupt`
-  qua `execute` khi profile có `execute: allow`). Các `leader.md` chỉ thêm
-  `skill leader-ops allow` sau `skill * deny` (6 subagent không allow skill này);
-  thêm ngoại lệ cho `spx-exception-handling` vào `AGENTS.md` của repo đó thì phải làm
-  khi pipeline dừng sạch vì `.opencode/agents/leader.md` là file git-tracked (và
-  `AGENTS.md` của repo đó phải có ngoại lệ rõ trong Luật 16 vì đó là Nhóm C). Không
+  Shell restart, và quy trình xử lý subagent treo. Hai luật điều phối lõi (đã đồng bộ
+  vào cả `config/agents/leader.md` lẫn mọi `config/profiles/*/agents/leader.md`):
+  (1) **ưu tiên mở session mới** khi gọi `subagent` (không `sessionID`), chỉ dùng
+  `sessionID` cho 3 ngoại lệ hẹp: nhắc phiên treo, `GATE_STEER` hợp lệ của plugin
+  `leader-gate`, hoặc user yêu cầu rõ sessionID; (2) **subagent bị treo thì nhắc tiếp
+  tục vào chính session bị treo đó đúng 2 lần, nếu lỗi/vẫn treo thì mở session mới**
+  (`tools.opencode.session.interrupt` qua `execute` khi profile có `execute: allow`
+  chỉ để dứt lượt kẹt giữ nguyên `sessionID` trước khi nhắc, hoặc dừng hẳn phiên cũ
+  trước khi mở session mới; lỗi cứng của session như 105 turn/413/quảng cáo FreePi
+  thì mở session mới ngay). Các `leader.md` chỉ thêm `skill leader-ops allow` sau
+  `skill * deny` (6 subagent không allow skill này). Ngoài bản toàn máy, `leader-ops`
+  còn được giữ bản git-tracked **đồng bộ nguyên byte** tại `skills/leader-ops/SKILL.md`
+  trong repo `spx-exception-handling` (được đưa vào nhánh/PR của repo đó để mang theo
+  repo). Mọi thay đổi vào `.opencode/agents/*.md` hay `AGENTS.md` của
+  `spx-exception-handling` phải tránh lúc pipeline release đang chạy kiểm snapshot
+  (`.opencode/agents/leader.md` là file git-tracked bị pin hash; luật ngoại lệ
+  `leader-ops` đã được ghi rõ tại `AGENTS.md` §6.4 và Luật 16 của repo đó). Không
   chạy `setup-opencode.sh` ghi đè `~/.config/opencode/plugins/*.js` giữa lúc pipeline
   đang chạy: OpenCode reload plugin (`plugin.loaded`) làm mất cache `childGates` trong
   bộ nhớ của `leader-gate.js` cho các session `review`/`reviewplan` đã mở trước đó.

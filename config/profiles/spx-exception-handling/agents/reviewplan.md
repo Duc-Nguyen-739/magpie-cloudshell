@@ -172,6 +172,30 @@ permissions:
     resource: "xargs -r ls*"
     effect: allow
   - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
     resource: "wget*"
     effect: deny
   - action: shell
@@ -290,6 +314,30 @@ permissions:
     effect: allow
   - action: shell
     resource: "git config --list*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
     effect: allow
   - action: shell
     resource: "git tag*"
@@ -516,7 +564,8 @@ Bạn là `reviewplan` (subagent do Leader giao qua `subagent`). Gác bằng `fi
 - `artifact_hash`: phase `GATE`/`AUDIT` **copy y hệt `GATE.artifact_hash`** (plugin đối chiếu cả file lẫn field này — đừng thay hash `audit.md`/code). Các phase khác ghi sha256 artifact vừa ghi hoặc giá trị `GATE` cho sẵn.
 - `evidence`: lệnh + exit/kết quả thật + `file:line` (nếu `BLOCKED` do `FAIL — ...` thì ghi nhãn đó đầu `evidence` để Leader rẽ đúng nhánh).
 
-- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng.
+- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng. Cách tránh lỗi scanner/permission hợp lệ (không phải lách `deny`): tránh `$(...)`/backtick trong câu shell (portable shell scanner từ chối khi có rule `deny`) — viết script `.py`/`.mjs` vào `/tmp/opencode/...` rồi chạy trực tiếp; `rm`/`mv`/`tee`/`sed -i` trong `/tmp/opencode` phải viết đường dẫn tuyệt đối literal đầy đủ (không `cd` rồi dùng path tương đối); hash manifest dùng `xargs sha256sum`/`xargs -0 sha256sum` (đã `allow`); `git config` chỉ dùng mẫu read-only đã `allow` (`--get*`, `--list*`, `-l*`, `--name-only*`, `--show-origin*`, `--show-scope*`); **không chạy `opencode debug ...`** (lệnh CLI này kích hoạt background service ngầm, làm nhiễu/quên gate và ngắt phiên đang chạy) — muốn xem rule hiệu lực dùng `curl -s http://127.0.0.1:3000/api/agent/<vai>`.
+- Mẹo shell tránh deny/scanner (không phải lách quyền): `xargs sha256sum`/`xargs -0 sha256sum` và `git config` chỉ đọc (`-l`, `--get`, `--list`, `--name-only`, `--show-origin`, `--show-scope`) đã `allow`; tránh `$(...)`/backtick/`eval` (portable shell scanner từ chối khi có rule `deny`) — ghi script `.py`/`.mjs` vào `/tmp/opencode/...` bằng tool `write` rồi chạy `python3`/`node` trên file đó; `mv`/`rm`/`tee`/`sed -i` trong `/tmp/opencode` phải dùng đường dẫn tuyệt đối literal đầy đủ (`mv /tmp/opencode/a /tmp/opencode/b`), không `cd` rồi dùng path tương đối; dọn tiến trình do chính mình mở dùng `kill <PID>` (không `pkill`/`killall`); tuyệt đối không chạy `opencode debug agents`/`opencode debug config` (làm nhiễu server/plugin giữa phiên) — kiểm quyền bằng `curl -s http://127.0.0.1:3000/api/agent/<id>` nếu cần.
 
 ## 3. Chi tiết các Mode
 

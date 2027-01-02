@@ -110,6 +110,12 @@ read-only. Sau mỗi lần giao việc cho subagent, Leader chạy
 `cloudshell-keepalive-ssh --ensure` im lặng (không gửi thông báo cho user); nếu lỗi
 thì báo `BLOCKED` kèm log.
 
+`magpie-headless-start` (được `.bashrc` gọi tự động mỗi lần mở shell) cũng tự gọi
+`cloudshell-keepalive-ssh --ensure` trong nền trước cả khi magpie đã chạy — nên sau
+khi Cloud Shell **restart container** (tiến trình/tmux chết, `/tmp` bị xoá), chỉ cần
+có shell đầu tiên mở ra là keepalive tự chạy lại mà không cần chờ agent gõ lệnh.
+Muốn tắt hành vi tự bật này: đặt `MAGPIE_KEEPALIVE_AUTOSTART=0` trước khi mở shell.
+
 ### `cloudshell-keepalive` — chỉ khi tab Cloud Shell đang mở
 
 Script cũ tạo hoạt động trên **terminal tmux đang mở** (status line + refresh client).

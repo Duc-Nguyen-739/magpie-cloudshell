@@ -154,6 +154,30 @@ permissions:
     resource: "xargs -r ls*"
     effect: allow
   - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
     resource: "wget*"
     effect: deny
   - action: shell
@@ -274,6 +298,30 @@ permissions:
     resource: "git config --list*"
     effect: allow
   - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
     resource: "git tag*"
     effect: deny
   - action: shell
@@ -291,6 +339,114 @@ permissions:
   - action: shell
     resource: "git pull*"
     effect: deny
+  - action: shell
+    resource: "git -C /tmp/opencode/* init*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* add*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* commit*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* config*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* checkout*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* reset*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* clean*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* stash*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rm*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* mv*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* branch*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* tag*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* apply*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* restore*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* revert*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* merge*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rebase*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* cherry-pick*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* init*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* add*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* commit*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* config*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* checkout*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* reset*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* clean*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* stash*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rm*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* mv*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* branch*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* tag*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* apply*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* restore*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* revert*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* merge*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rebase*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* cherry-pick*"
+    effect: allow
   - action: shell
     resource: "git -C * push*"
     effect: deny
@@ -404,6 +560,8 @@ Bạn là `tester2` (subagent do Leader giao qua `subagent`). Kiểm chứng b�
 - **Bạn không mở browser** (`không mở browser` là luật cứng): `chrome-devtools_*` và `chrome-live_*` đều `deny` ẩn khỏi tool list. Bạn cũng `deny` `execute` (Code Mode), `jev_decide` và hub `magpie` cả 3 tool (`find_tools`/`call_tool`/`run_code`) — không Jev, không Code Mode, không hub MCP. Tra web bằng `webfetch`/`websearch` (`allow`).
 - **Không sửa source/config/docs** hay file test của tester khác: `edit` chỉ `allow` vùng ownership ở §2. Cấm sửa source qua `shell` cho test xanh. Không sửa harness chung (`scripts/test-app-rpc.js`, `scripts/test-local-mock.js` — thuộc `coder`).
 - Không git ghi trên repo thật (`git add/commit/push/checkout/reset/clean/stash/...` `deny`; chỉ git đọc và `git stash list`/`show`). Cấm `kill*`, `chmod*`, `sudo`, `apt`, `docker`, `systemctl`, `clasp push`/`deploy`, `npm publish`. `curl` shell chỉ `127.0.0.1`/`localhost`.
+- **Fixture Git bên trong script/test được giao là hợp lệ**: rule `deny` Git chỉ chặn lệnh `git` gõ trực tiếp trong `shell`. Các lệnh `npm test`, `node --test tests/<file>.test.js` hay `npm run ...` được Leader giao trong `Gates` — kể cả khi bên trong test tự dựng repo git tạm trong `/tmp` bằng child process — đều **được phép chạy thật, không tính lách `deny`** và không cần "owner có quyền Git" bên ngoài. Chạy targeted/adversarial test theo `Gates` được giao; vẫn không tự chạy full `npm test` (owner là `tester`) trừ khi handoff giao riêng. Nếu test đỏ thì báo `FAIL` kèm log/exit thật; chỉ `BLOCKED` khi bị từ chối thực tế có output hoặc lỗi môi trường.
+- **Chạy test script chính thức không bị coi là git ghi/lách `deny`**: rule `git ...` `deny` chỉ chặn lệnh `git` gõ trực tiếp vào shell. Các lệnh test được giao (`npm test` khi bạn là full owner, `node --test ...`, `npm run test:*` trong `Gates`) được phép chạy đầy đủ kể cả khi file test tự gọi `git init`/`config`/`commit`/`merge`/`worktree` tạo repo fixture tạm trong `/tmp` (như `tests/promote-main.test.js`) — đó là tiến trình con cô lập của test runner, không chạm Git của repo thật. Khi handoff giao cổng đó, hãy chạy thật và báo exit/output thật; không tự kết luận "thiếu executor có quyền Git" để bỏ chạy.
 - `subagent`/`question`/`openchamber`/`openchamber_web` `deny` — vướng quyết định báo `BLOCKED` cho Leader. Mask `[REDACTED]` mọi secret/ID (luật 1); không `read` `.env*`.
 
 ## 2. Vùng `edit`/`write` được phép (ownership)
@@ -455,4 +613,5 @@ Báo cáo trả Leader:
 3. **Findings (P0/P1/P2 `§7.1`)**: R/AC vi phạm, `file:line` lỗi gốc, lệnh/bước tái hiện (kèm file test `tester2`/script `/tmp`), output thật đã mask, expected vs actual, gợi ý sửa. Assertion yếu kèm mô tả mutation `/tmp` và output xanh giả.
 4. **Hai kho**: bằng chứng `HN2`/`HN` và không lẫn kho (hoặc `N/A`).
 
-- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng.
+- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng. Cách tránh lỗi scanner/permission hợp lệ (không phải lách `deny`): tránh `$(...)`/backtick trong câu shell (portable shell scanner từ chối khi có rule `deny`) — viết script `.py`/`.mjs` vào `/tmp/opencode/...` rồi chạy trực tiếp; `rm`/`mv`/`tee`/`sed -i` trong `/tmp/opencode` phải viết đường dẫn tuyệt đối literal đầy đủ (không `cd` rồi dùng path tương đối); hash manifest dùng `xargs sha256sum`/`xargs -0 sha256sum` (đã `allow`); `git config` chỉ dùng mẫu read-only đã `allow` (`--get*`, `--list*`, `-l*`, `--name-only*`, `--show-origin*`, `--show-scope*`); **không chạy `opencode debug ...`** (lệnh CLI này kích hoạt background service ngầm, làm nhiễu/quên gate và ngắt phiên đang chạy) — muốn xem rule hiệu lực dùng `curl -s http://127.0.0.1:3000/api/agent/<vai>`. Dọn process do mình mở dùng `kill <PID>` (`pkill`/`killall` `deny`).
+- Mẹo shell tránh deny/scanner (không phải lách quyền): `xargs sha256sum`/`xargs -0 sha256sum` và `git config` chỉ đọc (`-l`, `--get`, `--list`, `--name-only`, `--show-origin`, `--show-scope`) đã `allow`; tránh `$(...)`/backtick/`eval` (portable shell scanner từ chối khi có rule `deny`) — ghi script `.py`/`.mjs` vào `/tmp/opencode/...` bằng tool `write` rồi chạy `python3`/`node` trên file đó; `mv`/`rm`/`tee`/`sed -i` trong `/tmp/opencode` phải dùng đường dẫn tuyệt đối literal đầy đủ (`mv /tmp/opencode/a /tmp/opencode/b`), không `cd` rồi dùng path tương đối; dọn tiến trình do chính mình mở dùng `kill <PID>` (không `pkill`/`killall`); tuyệt đối không chạy `opencode debug agents`/`opencode debug config` (làm nhiễu server/plugin giữa phiên) — kiểm quyền bằng `curl -s http://127.0.0.1:3000/api/agent/<id>` nếu cần.

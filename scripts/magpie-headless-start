@@ -9,6 +9,12 @@ STATE="$HOME/.local/state/magpie"
 PID_FILE="$STATE/headless.pid"
 mkdir -p "$STATE"
 
+# Tự bật lại cloudshell-keepalive-ssh sau mỗi lần container Cloud Shell restart.
+# Chạy detached để shell mở mới (.bashrc) không bao giờ phải chờ SSH/tmux.
+if [ "${MAGPIE_KEEPALIVE_AUTOSTART:-1}" = "1" ] && [ -x "$HOME/.local/bin/cloudshell-keepalive-ssh" ]; then
+  setsid sh -c 'exec "$HOME/.local/bin/cloudshell-keepalive-ssh" --ensure' >/dev/null 2>&1 < /dev/null &
+fi
+
 if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
   echo "đã chạy (pid $(cat "$PID_FILE"))"
   exit 0

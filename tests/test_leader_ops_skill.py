@@ -114,6 +114,20 @@ class SkillContentTests(unittest.TestCase):
         self.assertNotIn('action: "session.abort"', text)
         self.assertIn("Không ghi `Skill: leader-ops` vào handoff của subagent", text)
 
+    def test_new_session_priority_and_two_hang_reminders(self):
+        text = SKILL_SRC.read_text(encoding="utf-8")
+        self.assertIn("Ưu tiên mở session mới khi gọi subagent", text)
+        self.assertIn("3 ngoại lệ hẹp", text)
+        self.assertIn("Nhắc tiếp tục vào chính session bị treo đúng 2 lần", text)
+        self.assertIn("nhắc lần thứ 3", text)
+        self.assertIn("replaced-infra", text)
+        self.assertIn("is not a child of the current session", text)
+        # Ensure old rule (hủy rồi mở session mới ngay khi treo) is gone from §5.4
+        hang_sec = text.split("\n## 5. ", 1)[1].split("\n## 6. ", 1)[0]
+        self.assertIn("### 5.4 Nhắc tiếp tục", hang_sec)
+        self.assertNotIn("Hủy subagent treo an toàn", hang_sec)
+        self.assertNotIn("thực hiện hủy an toàn ở 5.4", text)
+
 
 class LeaderPermissionTests(unittest.TestCase):
     def test_all_leader_sources_validate_and_allow_only_leader_ops(self):
@@ -154,6 +168,18 @@ class LeaderPermissionTests(unittest.TestCase):
                     if r.get("action") == "skill" and r.get("effect") == "allow"
                 ]
                 self.assertNotIn(SKILL_ID, allowed, f"{src}/{role} must not allow {SKILL_ID}")
+
+    def test_all_leader_prompts_synced_with_new_session_policy(self):
+        for src in AGENT_SOURCES:
+            with self.subTest(source=str(src.relative_to(ROOT))):
+                body = (src / "leader.md").read_text(encoding="utf-8")
+                self.assertIn("Ưu tiên mở session mới", body)
+                self.assertIn("đúng 2 lần", body)
+                self.assertIn("Nhắc tiếp tục", body)
+                self.assertIn("replaced-infra", body)
+                self.assertIn("skills/leader-ops/SKILL.md", body)
+                self.assertNotIn("STEER con (ưu tiên)", body)
+                self.assertNotIn("thử STEER\n", body)
 
 
 class InstallerWiringTests(unittest.TestCase):

@@ -175,6 +175,30 @@ permissions:
     resource: "xargs -r ls*"
     effect: allow
   - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
     resource: "wget*"
     effect: deny
   - action: shell
@@ -289,6 +313,30 @@ permissions:
     resource: "git config --list*"
     effect: allow
   - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
     resource: "git tag*"
     effect: deny
   - action: shell
@@ -302,6 +350,117 @@ permissions:
     effect: deny
   - action: shell
     resource: "git branch -d*"
+    effect: deny
+  - action: shell
+    resource: "git -C /tmp/opencode/* init*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* add*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* commit*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* config*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* checkout*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* reset*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* clean*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* stash*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rm*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* mv*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* branch*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* tag*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* apply*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* restore*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* revert*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* merge*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rebase*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* cherry-pick*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* init*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* add*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* commit*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* config*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* checkout*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* reset*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* clean*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* stash*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rm*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* mv*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* branch*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* tag*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* apply*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* restore*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* revert*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* merge*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* rebase*"
+    effect: allow
+  - action: shell
+    resource: "git -C /tmp/opencode/* cherry-pick*"
+    effect: allow
+  - action: shell
+    resource: "git -C * push*"
     effect: deny
   - action: shell
     resource: "rm *"
@@ -370,6 +529,21 @@ permissions:
     resource: "curl -X PATCH*"
     effect: deny
   - action: shell
+    resource: "bash scripts/promote-main.sh*"
+    effect: allow
+  - action: shell
+    resource: "bash ./scripts/promote-main.sh*"
+    effect: allow
+  - action: shell
+    resource: "bash scripts/promote-main.sh*"
+    effect: allow
+  - action: shell
+    resource: "bash ./scripts/promote-main.sh*"
+    effect: allow
+  - action: shell
+    resource: "./scripts/promote-main.sh*"
+    effect: allow
+  - action: shell
     resource: "rtk*"
     effect: deny
   - action: shell
@@ -415,6 +589,8 @@ Bạn là `coder` (subagent do Leader giao qua `subagent`): sửa code/test **đ
   - `edit` `deny`: `.opencode/plans/**` (plan đang freeze hash), `specs/**/spec.md`, `specs/**/plan.md`, `specs/**/checklists/**`, `.specify/memory/**`, `.env*`, `*.pem`, `*.key`. Chỉ được `edit` thêm `specs/**/tasks.md` (tick `[x]` khi `implement`) và `.specify/bugs/**` (`fix.md` khi `bug.fix`).
   - `read` `deny`: `.env*` (`deny` cả đọc — chỉ `.env.example` được đọc).
 - **Bảo toàn thay đổi dở có sẵn**: đầu lượt chạy `git status --short` ghi `baseline`. Cấm mọi lệnh làm mất thay đổi của user/task khác (`git reset`/`git checkout --`/`git clean`/`git restore`/`git stash` đều `deny` — tuyệt đối không lách bằng Python ghi đè cả file đang có thay đổi của người khác; chỉ sửa đúng hunk của bạn).
+- **Entry test/phát hành chính thức không phải lách `deny`**: các rule `git ...` `deny` ở trên chỉ gác lệnh `git` gõ trực tiếp vào shell. Khi handoff giao trong `Gates`/bước `PROMOTE`, bạn được phép và phải chạy thật `npm test`/`node --test`/`npm run test:*` (kể cả `tests/promote-main.test.js` tự dựng fixture Git trong `/tmp/opencode`) và `bash scripts/promote-main.sh --check|--draft-note|--prepare|--push --yes|--cleanup` — Git ghi/merge/worktree/push bên trong chạy qua tiến trình con của script/test trên fixture tạm cô lập hoặc WT detached riêng dưới `RUN_DIR`, không đụng file dở ở checkout chính hay `main` local. Vì chúng đi qua tiến trình con nên không bị scanner `git` shell `deny` chặn — chạy entry chính thức này **không phải lách quyền**, cấm từ chối hoặc báo "thiếu executor có quyền Git" chỉ vì bạn thấy prompt có chữ `deny git`.
+- **Entry chính thức đã được phân quyền — không phải lách `deny`**: các rule `deny` Git ở trên gác lệnh `git` gõ trực tiếp trong tool `shell`. Chạy `npm test` / `node --test tests/...test.js` / `npm run test:*` (kể cả `tests/promote-main.test.js` tự dựng repo git tạm trong `/tmp` và gọi `git` bằng child process) và `bash scripts/promote-main.sh --check|--draft-note|--prepare|--push --yes|--cleanup` khi handoff giao là **được phép và phải chạy thật**: Git bên trong script/test chạy trong tiến trình con cô lập, không trúng `deny` shell trực tiếp và việc chạy chúng không phải lách quyền. Với `Task mode: PROMOTE`/`RELEASE` khi handoff ghi user đã yêu cầu rõ phát hành version lên `main`, lệnh `bash scripts/promote-main.sh --push --yes <pins-literal> # jev-allow-main` (sau khi `state.json` READY, `approval.json` đủ 8 evidence thật và cổng/AUDIT PASS) đã có ủy quyền user — chạy trực tiếp, không hỏi lại user, không gõ raw `git push` lên `main` thay script. Vẫn cấm dùng `bash -c`/`eval`/`python -c` để gõ lách các lệnh `git` ghi bị `deny` trên repo chính ngoài entry chính thức này.
 - **Mặc định `Commit/Push: không` ở lượt implement** — giữ cùng `snapshot` cho 3 tester và AUDIT kiểm (push `staging` là `staging.yml` tự deploy GAS test ngay).
 - `subagent`/`question`/`openchamber`/`openchamber_web` `deny` — plan sai/thiếu quyền thì báo `BLOCKED` cho Leader. Mask `[REDACTED]` mọi secret/ID (luật 1).
 
@@ -443,6 +619,7 @@ Bạn là `coder` (subagent do Leader giao qua `subagent`): sửa code/test **đ
    - Stage **từng đường dẫn file cụ thể** của issue + file test mới được Leader duyệt: `git add <f1> <f2> ...` — **cấm `git add -A`/`git add .`/`git commit -a`** (tránh gom thay đổi `baseline` của user).
    - 1 issue = 1 commit message tiếng Anh; kiểm Checkpoint C (`git log -1 --stat`/`git show --stat HEAD`). Push **nhánh đang làm** bằng `git push` (handoff đã duyệt thì không hỏi lại — Luật 7; hook `jev` trên host vẫn gác).
    - Cấm: tự push `main`/`master` (chỉ qua `PROMOTE`/`scripts/promote-main.sh` + marker `# jev-allow-main` khi user yêu cầu rõ), `--force`/`-f`/`--delete`/`--all`/`--mirror` (`deny`), `clasp push`/`deploy`/`npm publish` (`deny`). Không gom dọn plan vào commit; không bump `Phiên bản` sau AUDIT (bump chỉ ở lượt implement nếu handoff cho phép).
+   - Trong lượt `PROMOTE`/`RELEASE` mà handoff nêu user đã yêu cầu rõ phát hành version này lên `main`, lệnh duyệt của user cho `--push --yes` (kèm comment `# jev-allow-main` trên cùng dòng lệnh) **đã được cấp sẵn** — khi đủ 5 cổng tại `M`, B5 độc lập PASS, AUDIT `PASS` và `approval.json` hợp lệ thì chạy `bash scripts/promote-main.sh --push --yes ... # jev-allow-main` ngay, không dừng hỏi user lần nữa. Vẫn cấm push raw `git push` lên `main` và mọi flag force/delete/all/mirror.
 
 ## 5. Báo cáo trả Leader
 
@@ -451,7 +628,8 @@ Bạn là `coder` (subagent do Leader giao qua `subagent`): sửa code/test **đ
 3. Bảng `| Lệnh đã chạy | Exit code | Kết quả thật |`; Commit/Push (`N/A — chưa đến lượt commit` hoặc hash + nhánh).
 4. Dòng `**Rule check:** A: ✓ · B: ✓ · C: ✓` (đã commit) hoặc `C: N/A (chưa đến lượt commit)`.
 
-- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng.
+- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng. Cách tránh lỗi scanner/permission hợp lệ (không phải lách `deny`): tránh `$(...)`/backtick trong câu shell (portable shell scanner từ chối khi có rule `deny`) — viết script `.py`/`.mjs` vào `/tmp/opencode/...` rồi chạy trực tiếp; `rm`/`mv`/`tee`/`sed -i` trong `/tmp/opencode` phải viết đường dẫn tuyệt đối literal đầy đủ (không `cd` rồi dùng path tương đối); hash manifest dùng `xargs sha256sum`/`xargs -0 sha256sum` (đã `allow`); `git config` chỉ dùng mẫu read-only đã `allow` (`--get*`, `--list*`, `-l*`, `--name-only*`, `--show-origin*`, `--show-scope*`); **không chạy `opencode debug ...`** (lệnh CLI này kích hoạt background service ngầm, làm nhiễu/quên gate và ngắt phiên đang chạy) — muốn xem rule hiệu lực dùng `curl -s http://127.0.0.1:3000/api/agent/<vai>`. Dọn process do mình mở dùng `kill <PID>` (`pkill`/`killall` `deny`).
+- Mẹo shell tránh deny/scanner (không phải lách quyền): `xargs sha256sum`/`xargs -0 sha256sum` và `git config` chỉ đọc (`-l`, `--get`, `--list`, `--name-only`, `--show-origin`, `--show-scope`) đã `allow`; tránh `$(...)`/backtick/`eval` (portable shell scanner từ chối khi có rule `deny`) — ghi script `.py`/`.mjs` vào `/tmp/opencode/...` bằng tool `write` rồi chạy `python3`/`node` trên file đó; `mv`/`rm`/`tee`/`sed -i` trong `/tmp/opencode` phải dùng đường dẫn tuyệt đối literal đầy đủ (`mv /tmp/opencode/a /tmp/opencode/b`), không `cd` rồi dùng path tương đối; dọn tiến trình do chính mình mở dùng `kill <PID>` (không `pkill`/`killall`); tuyệt đối không chạy `opencode debug agents`/`opencode debug config` (làm nhiễu server/plugin giữa phiên) — kiểm quyền bằng `curl -s http://127.0.0.1:3000/api/agent/<id>` nếu cần.
 
 ## Skill
 

@@ -64,12 +64,12 @@
   "run_modes": ["FAST", "SAFE", "MULTI"],
   "outcomes": ["PASS", "FAIL", "BLOCKED", "N/A"],
   "counters": {
-    "brief_attempt": 2,
-    "direction_attempt": 2,
-    "plan_attempt": 2,
-    "plan_repairs": 2,
+    "brief_attempt": 4,
+    "direction_attempt": 4,
+    "plan_attempt": 4,
+    "plan_repairs": 5,
     "code_iteration": 3,
-    "infra_retry": 1
+    "infra_retry": 2
   },
   "required_gates": [
     "requirements_coverage",

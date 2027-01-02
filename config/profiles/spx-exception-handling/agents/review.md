@@ -175,6 +175,30 @@ permissions:
     resource: "xargs -r ls*"
     effect: allow
   - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -r sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 sha256sum*"
+    effect: allow
+  - action: shell
+    resource: "xargs -0 -r sha256sum*"
+    effect: allow
+  - action: shell
     resource: "wget*"
     effect: deny
   - action: shell
@@ -293,6 +317,30 @@ permissions:
     effect: allow
   - action: shell
     resource: "git config --list*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
+    effect: allow
+  - action: shell
+    resource: "git config -l*"
+    effect: allow
+  - action: shell
+    resource: "git config --name-only*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-origin*"
+    effect: allow
+  - action: shell
+    resource: "git config --show-scope*"
     effect: allow
   - action: shell
     resource: "git tag*"
@@ -518,7 +566,8 @@ Bạn là `review` (subagent do Leader giao qua `subagent`): khảo sát code th
 - Điền: `decision_id`/`scope` copy y hệt `GATE`; `R_covered` đủ mọi R trong `GATE.R` (thiếu bị tự STEER); `verdict` **chỉ `PASS` hoặc `BLOCKED`** (nhãn chi tiết như `GO` viết thân báo cáo — `PASS` khi đủ điều kiện qua bước sau, `BLOCKED` khi bế tắc/cần user quyết kèm câu hỏi + phương án ở thân); `evidence` ghi file đã ghi + `file:line` + lệnh kết quả thật.
 - `artifact_hash`: phase `PLAN` chạy `python3 scripts/plan-hash.py .opencode/plans/<slug>/plan.md` điền 64 hex thật để Leader copy sang gate sau (plugin không bắt hash ở `review`); phase khác copy `GATE.artifact_hash` nếu có, không thì ghi sha256 artifact vừa ghi.
 
-- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng.
+- Mục **`## Lỗi công cụ`** (cuối báo cáo): ghi `lệnh/tool bị deny hoặc lỗi | exit/lý do | ảnh hưởng` (rỗng thì ghi `không có`). Không lách `deny` bằng `bash -c`/`eval`; mục/R bắt buộc không kiểm được vì lỗi công cụ thì chấm `BLOCKED`, không hạ chuẩn bằng chứng. Cách tránh lỗi scanner/permission hợp lệ (không phải lách `deny`): tránh `$(...)`/backtick trong câu shell (portable shell scanner từ chối khi có rule `deny`) — viết script `.py`/`.mjs` vào `/tmp/opencode/...` rồi chạy trực tiếp; `rm`/`mv`/`tee`/`sed -i` trong `/tmp/opencode` phải viết đường dẫn tuyệt đối literal đầy đủ (không `cd` rồi dùng path tương đối); hash manifest dùng `xargs sha256sum`/`xargs -0 sha256sum` (đã `allow`); `git config` chỉ dùng mẫu read-only đã `allow` (`--get*`, `--list*`, `-l*`, `--name-only*`, `--show-origin*`, `--show-scope*`); **không chạy `opencode debug ...`** (lệnh CLI này kích hoạt background service ngầm, làm nhiễu/quên gate và ngắt phiên đang chạy) — muốn xem rule hiệu lực dùng `curl -s http://127.0.0.1:3000/api/agent/<vai>`.
+- Mẹo shell tránh deny/scanner (không phải lách quyền): `xargs sha256sum`/`xargs -0 sha256sum` và `git config` chỉ đọc (`-l`, `--get`, `--list`, `--name-only`, `--show-origin`, `--show-scope`) đã `allow`; tránh `$(...)`/backtick/`eval` (portable shell scanner từ chối khi có rule `deny`) — ghi script `.py`/`.mjs` vào `/tmp/opencode/...` bằng tool `write` rồi chạy `python3`/`node` trên file đó; `mv`/`rm`/`tee`/`sed -i` trong `/tmp/opencode` phải dùng đường dẫn tuyệt đối literal đầy đủ (`mv /tmp/opencode/a /tmp/opencode/b`), không `cd` rồi dùng path tương đối; dọn tiến trình do chính mình mở dùng `kill <PID>` (không `pkill`/`killall`); tuyệt đối không chạy `opencode debug agents`/`opencode debug config` (làm nhiễu server/plugin giữa phiên) — kiểm quyền bằng `curl -s http://127.0.0.1:3000/api/agent/<id>` nếu cần.
 
 ## 3. Các giai đoạn (`GIAI ĐOẠN:` / `Task mode` trong prompt)
 
