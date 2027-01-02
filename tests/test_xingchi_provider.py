@@ -44,9 +44,9 @@ class XingchiProviderTests(unittest.TestCase):
 
     def test_model_settings_set_full_xingchi_config(self) -> None:
         model = (SCRIPTS / "setup-model-settings.sh").read_text(encoding="utf-8")
-        self.assertIn("xingchi-reviewer", model)
-        self.assertIn("xingchi-reviewer-plan", model)
-        self.assertIn("xingchi-coder", model)
+        self.assertIn("XINGCHI_PROVIDERS=(xingchi reviewer reviewer-plan coder)", model)
+        self.assertIn("for xp in xingchi reviewer reviewer-plan coder; do", model)
+        self.assertIn('magpie model tier "$xp/gpt-6.1-sol" ultrafast', model)
         self.assertIn("$xp/gpt-6.3-astra", model)
         self.assertIn("responses=https://api.xingchiapi.com", model)
         self.assertIn("stream=only", model)

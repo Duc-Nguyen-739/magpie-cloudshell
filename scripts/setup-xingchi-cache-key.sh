@@ -3,7 +3,7 @@
 # Cache Key (magpie-xingchi-cache-key) cho magpie.
 #
 # Middleware này chỉ đổi body.prompt_cache_key cho request gửi tới các provider
-# `xingchi`, `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` để các
+# `xingchi`, `reviewer`, `reviewer-plan`, `coder` để các
 # subagent song song dưới cùng một session cha không dùng chung
 # khóa phiên (giảm lỗi 400 session history turn regression / session_turn_limit_exceeded
 # của Xingchi). Không đụng provider/model/ladder, không đụng API key, không restart
@@ -29,8 +29,8 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC_DIR="$REPO_DIR/middlewares/xingchi-cache-key"
 DEST_DIR="${XINGCHI_CACHE_KEY_DIR:-$HOME/.local/share/magpie/middlewares/xingchi-cache-key}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/magpie/plugins.json"
-ROLE_PROVIDERS='["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]'
-WANT_OPTS='{"enabled":true,"providers":["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]}'
+ROLE_PROVIDERS='["xingchi","reviewer","reviewer-plan","coder"]'
+WANT_OPTS='{"enabled":true,"providers":["xingchi","reviewer","reviewer-plan","coder"]}'
 FILES=("package.json" "xingchi-cache-key.middleware.js")
 
 for f in "${FILES[@]}"; do
@@ -61,7 +61,8 @@ opts_ok() {
   python3 - "$CONF" "$DEST_DIR" <<'PY'
 import json, os, sys
 conf, dest = sys.argv[1], sys.argv[2]
-want_provs = ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]
+want_provs = ["xingchi", "reviewer", "reviewer-plan", "coder"]
+legacy_provs = ["xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]
 try:
     with open(conf, encoding="utf-8") as f:
         data = json.load(f)
@@ -71,7 +72,11 @@ for e in data.get("plugins", []):
     if isinstance(e, dict) and os.path.normpath(str(e.get("spec", ""))) == os.path.normpath(dest):
         o = e.get("options") or {}
         provs = o.get("providers") if isinstance(o, dict) else None
-        ok = isinstance(o, dict) and o.get("enabled") is True and isinstance(provs, list) and all(w in provs for w in want_provs)
+        ok = (
+            isinstance(o, dict) and o.get("enabled") is True and isinstance(provs, list)
+            and all(w in provs for w in want_provs)
+            and not any(l in provs for l in legacy_provs)
+        )
         sys.exit(0 if ok else 1)
 sys.exit(1)
 PY
@@ -166,8 +171,18 @@ out = {}
 for e in data.get("plugins", []):
     if isinstance(e, dict) and e.get("spec") == dest and isinstance(e.get("options"), dict):
         out.update(e["options"])
-provs = list(out.get("providers")) if isinstance(out.get("providers"), list) else []
-for w in ("xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"):
+raw_provs = list(out.get("providers")) if isinstance(out.get("providers"), list) else []
+legacy_map = {
+    "xingchi-reviewer": "reviewer",
+    "xingchi-reviewer-plan": "reviewer-plan",
+    "xingchi-coder": "coder",
+}
+provs = []
+for p in raw_provs:
+    mapped = legacy_map.get(p, p)
+    if mapped not in provs:
+        provs.append(mapped)
+for w in ("xingchi", "reviewer", "reviewer-plan", "coder"):
     if w not in provs:
         provs.append(w)
 out["enabled"] = True

@@ -430,9 +430,12 @@ chạy `python3 scripts/check-agents.py --source config/profiles/<tên>/agents` 
   đặt endpoint Responses, `stream=only`, header Codex CLI `codex_cli_rs/0.167.0`
   (`User-Agent`, `originator`, `version`), giá/context/output/efforts. Để tránh bị
   Xingchi chặn do xoay nhiều key: `routing=order` (không rotate) và `limit-rest=both`.
-  Ba provider vai `xingchi-reviewer` (Xingchi Reviewer), `xingchi-reviewer-plan`
-  (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder) do
-  `scripts/setup-xingchi-role-providers.sh` tạo (mỗi provider 1 key riêng tự dán),
+  Ba provider vai `reviewer` (Reviewer), `reviewer-plan`
+  (Reviewer Plan), `coder` (Coder) do
+  `scripts/setup-xingchi-role-providers.sh` tạo (mỗi provider 1 key riêng tự dán qua
+  `login.sh reviewer` / `reviewer-plan` / `coder`, model `gpt-6.1-sol` Responses API
+  tier `ultrafast`; tự migrate từ id cũ `xingchi-reviewer`/`xingchi-reviewer-plan`/
+  `xingchi-coder` nếu máy còn id cũ),
   dùng chung middleware `xingchi-cache-key` — xem
   [`docs/xingchi-role-providers.md`](docs/xingchi-role-providers.md). Turn Guard
   đã gỡ khỏi bộ cài, không tự cài lại.

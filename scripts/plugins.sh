@@ -159,7 +159,7 @@ bash "$REPO_DIR/scripts/setup-keyruo-provider.sh" || rc=1
 
 # Ba provider Xingchi tách key theo vai (Reviewer / Reviewer Plan / Coder):
 # tạo record + đồng bộ endpoint/header/routing=order, không đụng ladder và không
-# ghi đè key đã có. Key ngường dùng tự dán bằng login.sh xingchi-<vai>.
+# ghi đè key đã có. Key ngường dùng tự dán bằng login.sh reviewer / reviewer-plan / coder.
 if [ -f "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" ]; then
   bash "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" || rc=1
 fi

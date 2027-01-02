@@ -14,9 +14,9 @@
       "enabled": true,
       "providers": [
         "xingchi",
-        "xingchi-reviewer",
-        "xingchi-reviewer-plan",
-        "xingchi-coder"
+        "reviewer",
+        "reviewer-plan",
+        "coder"
       ]
     }
   }

@@ -16,9 +16,9 @@
 #   bash scripts/login.sh zcode        ZCode
 #   bash scripts/login.sh sybil        Sybil (dán API key từ sybil.com/keys)
 #   bash scripts/login.sh xingchi      Xingchi (dán API key api.xingchiapi.com)
-#   bash scripts/login.sh xingchi-reviewer       Xingchi Reviewer (1 API key riêng cho group/review)
-#   bash scripts/login.sh xingchi-reviewer-plan  Xingchi Reviewer Plan (1 API key riêng cho group/reviewplan)
-#   bash scripts/login.sh xingchi-coder          Xingchi Coder (1 API key riêng cho group/coder)
+#   bash scripts/login.sh reviewer             Reviewer (1 API key Xingchi riêng cho group/review)
+#   bash scripts/login.sh reviewer-plan        Reviewer Plan (1 API key Xingchi riêng cho group/reviewplan)
+#   bash scripts/login.sh coder                Coder (1 API key Xingchi riêng cho group/coder)
 #   bash scripts/login.sh omni         Omni (dán API key sub.omniai.cc)
 #   bash scripts/login.sh keyruo       KeyRuo (dán API key api.keyruo.com)
 #   bash scripts/login.sh keys         dán API key (OpenCode Zen, Kilo)
@@ -70,7 +70,7 @@ status() {
   say "Plugin:"
   magpie plugin list 2>/dev/null | sed 's/^/  /'
   say ""
-  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|xingchi|xingchi-reviewer|xingchi-reviewer-plan|xingchi-coder|omni|keyruo|keys"
+  say "Đăng nhập: bash scripts/login.sh autoclaw|workbuddy|freepi|freepi2|freepi3|freepi4|freepi5|freepi6|freepi7|qoder|zcode|sybil|xingchi|reviewer|reviewer-plan|coder|omni|keyruo|keys"
 }
 
 # Server callback của AutoClaw chỉ nghe 127.0.0.1, nên trình duyệt phải ở cùng máy.
@@ -224,13 +224,12 @@ case "$1" in
     fi
     ;;
 
-  xingchi-reviewer|xingchi-reviewer-plan|xingchi-coder)
+  reviewer|reviewer-plan|coder|xingchi-reviewer|xingchi-reviewer-plan|xingchi-coder)
     case "$1" in
-      xingchi-reviewer)      ROLE_LABEL="Xingchi Reviewer" ;;
-      xingchi-reviewer-plan) ROLE_LABEL="Xingchi Reviewer Plan" ;;
-      xingchi-coder)         ROLE_LABEL="Xingchi Coder" ;;
+      reviewer|xingchi-reviewer)           ROLE_PID="reviewer";      ROLE_LABEL="Reviewer" ;;
+      reviewer-plan|xingchi-reviewer-plan) ROLE_PID="reviewer-plan"; ROLE_LABEL="Reviewer Plan" ;;
+      coder|xingchi-coder)                 ROLE_PID="coder";         ROLE_LABEL="Coder" ;;
     esac
-    ROLE_PID="$1"
     say "$ROLE_LABEL ($ROLE_PID) — dán 1 API key Xingchi RIÊNG cho vai này (https://api.xingchiapi.com)"
     say "  Mỗi provider chỉ nên có 1 key và không trùng key của provider Xingchi khác (magpie chặn trùng key)."
     bash "$REPO_DIR/scripts/setup-xingchi-role-providers.sh" || true
@@ -333,6 +332,6 @@ case "$1" in
     ;;
 
   *)
-    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, xingchi, xingchi-reviewer, xingchi-reviewer-plan, xingchi-coder, omni, keyruo, keys, status)"
+    die "không biết provider '$1' (autoclaw, autoclaw-cn, workbuddy, freepi, freepi2…freepi7, qoder, zcode, sybil, xingchi, reviewer, reviewer-plan, coder, omni, keyruo, keys, status)"
     ;;
 esac

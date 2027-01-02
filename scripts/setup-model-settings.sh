@@ -240,10 +240,11 @@ fi
 # --------------------------------------------------------------- Xingchi
 # Relay Xingchi đã tắt /v1/chat/completions cho model OpenAI: phải dùng /v1/responses.
 # Cấu hình giống nhau cho xingchi chính và 3 provider Xingchi theo vai
-# (xingchi-reviewer, xingchi-reviewer-plan, xingchi-coder): Responses endpoint,
-# stream=only, bộ header preset Codex CLI, giá/spec gpt-6.3-astra. Không đổi routing
-# hay key ở đây; chạy được cả khi provider vai đang off chờ dán key.
-XINGCHI_PROVIDERS=(xingchi xingchi-reviewer xingchi-reviewer-plan xingchi-coder)
+# (reviewer, reviewer-plan, coder): Responses endpoint,
+# stream=only, bộ header preset Codex CLI, giá/spec gpt-6.3-astra, tier ultrafast
+# cho gpt-6.1-sol. Không đổi routing hay key ở đây; chạy được cả khi provider vai
+# đang off chờ dán key.
+XINGCHI_PROVIDERS=(xingchi reviewer reviewer-plan coder)
 for xp in "${XINGCHI_PROVIDERS[@]}"; do
   has_provider "$xp" || continue
   if run magpie provider set "$xp" responses=https://api.xingchiapi.com \
@@ -262,6 +263,11 @@ for xp in "${XINGCHI_PROVIDERS[@]}"; do
         --vision on --reasoning high,xhigh,max >/dev/null 2>&1 \
       && ok "$xp/gpt-6.3-astra: context 922k · output 128k · vision on · efforts high,xhigh,max" \
       || warn "$xp/gpt-6.3-astra: không đặt được context/output/efforts"
+  fi
+  if has_model "$xp/gpt-6.1-sol" || provider_lists_model "$xp" gpt-6.1-sol; then
+    run magpie model tier "$xp/gpt-6.1-sol" ultrafast >/dev/null 2>&1 \
+      && ok "$xp/gpt-6.1-sol: tier ultrafast" \
+      || warn "$xp/gpt-6.1-sol: không đặt được tier ultrafast"
   fi
 done
 
@@ -301,7 +307,7 @@ fi
 # Omni/KeyRuo chỉ có một API (responses) nên magpie tự dùng, không cần ghim.
 say ""
 say "API model"
-for xp in xingchi xingchi-reviewer xingchi-reviewer-plan xingchi-coder; do
+for xp in xingchi reviewer reviewer-plan coder; do
   has_provider "$xp" || continue
   for mid in gpt-5.3-codex-spark gpt-6 gpt-6.1-sol gpt-6.3-astra; do
     m="$xp/$mid"

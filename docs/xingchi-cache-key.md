@@ -5,7 +5,7 @@ ngay trong tiến trình magpie) giúp giảm lỗi **HTTP 400 `session history 
 regression / prefix sliding-window rewrite`** (mã nội bộ `session_turn_limit_exceeded`)
 cỦa relay **Xingchi** khi chạy nhiều subagent song song. Áp dụng mặc định cho 4
 provider Xingchi: `xingchi` chính và 3 provider tách key theo vai
-(`xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder` — xem
+(`reviewer`, `reviewer-plan`, `coder` — xem
 [`docs/xingchi-role-providers.md`](xingchi-role-providers.md)).
 
 ## Nguyên nhân và cách xử lý
@@ -43,8 +43,8 @@ hoặc 32 KB).
   `console.log` ồn ào, bỏ qua endpoint `/compact`.
 - **Không đụng gì khác:** không sửa `input`/`instructions`/`model`, không đổi API key
   hay header xác thực, không đổi quota/RPM/concurrency của tài khoản. Mặc định chỉ áp
-  dụng cho 4 provider ID `xingchi`, `xingchi-reviewer`, `xingchi-reviewer-plan`,
-  `xingchi-coder` — **không** chạy lên `omni`, `keyruo` hay provider khác.
+  dụng cho 4 provider ID `xingchi`, `reviewer`, `reviewer-plan`,
+  `coder` — **không** chạy lên `omni`, `keyruo` hay provider khác.
 
 ### Trường hợp chạy 3 session cùng provider
 
@@ -92,9 +92,11 @@ Script làm 4 việc:
    `plugins.json` (chỉ đọc `plugins.json` để kiểm tra, không bao giờ ghi tay file
    cấu hình của magpie).
 3. Đặt `options.enabled=true` và bảo đảm `options.providers` chứa đủ 4 ID
-   `["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]`
+   `["xingchi", "reviewer", "reviewer-plan", "coder"]`
    qua `magpie plugin options` nếu đang lệch (giữ nguyên các key phụ và provider
-   bổ sung khác nếu bạn tự thêm).
+   bổ sung khác nếu bạn tự thêm; tự thay các ID cũ `xingchi-reviewer`,
+   `xingchi-reviewer-plan`, `xingchi-coder` còn sót sau khi rename provider
+   bằng 3 ID mới tương ứng).
 4. Gọi `magpie plugin on` nếu plugin đang tắt.
 
 **Không cần restart gateway, OpenCode hay OpenChamber:** magpie tự kiểm tra file
@@ -119,7 +121,7 @@ Thay đổi tùy chọn (nếu muốn mở rộng sang provider relay khác tự
 
 ```sh
 magpie plugin options "$HOME/.local/share/magpie/middlewares/xingchi-cache-key" \
-  '{"enabled":true,"providers":["xingchi","xingchi-reviewer","xingchi-reviewer-plan","xingchi-coder"]}'
+  '{"enabled":true,"providers":["xingchi","reviewer","reviewer-plan","coder"]}'
 ```
 
 Gỡ hẳn (hot-reload trong ~1 giây, không cần restart gateway):

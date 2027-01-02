@@ -141,9 +141,9 @@ fi
 
 # Ba provider Xingchi tách key theo vai (Reviewer / Reviewer Plan / Coder).
 for role_pair in \
-    "xingchi-reviewer:PASTE_YOUR_XINGCHI_REVIEWER_API_KEY" \
-    "xingchi-reviewer-plan:PASTE_YOUR_XINGCHI_REVIEWER_PLAN_API_KEY" \
-    "xingchi-coder:PASTE_YOUR_XINGCHI_CODER_API_KEY"; do
+    "reviewer:PASTE_YOUR_XINGCHI_REVIEWER_API_KEY" \
+    "reviewer-plan:PASTE_YOUR_XINGCHI_REVIEWER_PLAN_API_KEY" \
+    "coder:PASTE_YOUR_XINGCHI_CODER_API_KEY"; do
   rid="${role_pair%%:*}"
   rph="${role_pair#*:}"
   if printf '%s\n' "$freepi_providers" | awk -v id="$rid" '{ for (i = 1; i <= NF; i++) if ($i == id) { found = 1; exit } } END { exit !found }'; then

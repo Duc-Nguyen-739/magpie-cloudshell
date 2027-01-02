@@ -105,10 +105,12 @@ dù HTTP header đã là 200.
   Muốn test bằng `curl` thì đặt `-H "User-Agent: codex_cli_rs/0.167.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455"`
   (hoặc `opencode/2.3.0`).
 - Tách key Xingchi theo vai (không xoay key, tránh dính cảnh báo multi-key rotation
-  của Xingchi): ba provider riêng `xingchi-reviewer` (Xingchi Reviewer), `xingchi-reviewer-plan`
-  (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder), mỗi provider đúng 1 API key
-  thật khác nhau do ngường dùng dán qua `bash scripts/login.sh <provider-id>`. Cài bằng
-  `bash scripts/setup-xingchi-role-providers.sh` (`--wire-groups` để nối ladder 1 lần)
+  của Xingchi): ba provider riêng `reviewer` (Reviewer), `reviewer-plan`
+  (Reviewer Plan), `coder` (Coder), mỗi provider đúng 1 API key
+  thật khác nhau do ngường dùng dán qua `bash scripts/login.sh <provider-id>` (`login.sh`
+  cũng nhận alias id cũ `xingchi-reviewer…`). Cài bằng
+  `bash scripts/setup-xingchi-role-providers.sh` (tự migrate id cũ sang id mới nếu còn;
+  `--wire-groups` để nối ladder 1 lần)
   — xem [`docs/xingchi-role-providers.md`](xingchi-role-providers.md). Middleware
   `xingchi-cache-key` tách `prompt_cache_key` theo subagent cho cả 4 provider ID
   (`docs/xingchi-cache-key.md`).

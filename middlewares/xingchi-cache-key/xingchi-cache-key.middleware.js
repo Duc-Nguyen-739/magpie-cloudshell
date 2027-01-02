@@ -7,7 +7,7 @@
 // (session_turn_limit_exceeded) khi các hội thoại đụng khóa trên upstream.
 //
 // Giải pháp: với request đi tới provider mục tiêu (mặc định `xingchi` và 3 provider
-// vai `xingchi-reviewer`, `xingchi-reviewer-plan`, `xingchi-coder`), gắn
+// vai `reviewer`, `reviewer-plan`, `coder`), gắn
 // thêm hậu tố băm của phần mở đầu hội thoại (instructions + các lượt user mở đầu)
 // vào prompt_cache_key. Hậu tố này:
 //   - khác nhau giữa các subagent có brief/prompt khác nhau;
@@ -23,7 +23,7 @@ const MOD1 = 2147483647 // 2^31 - 1 (nguyên tố)
 const MOD2 = 2147483629 // nguyên tố kề dưới
 const TAG_RE = /-k[0-9a-f]{16}/g
 const MAX_KEY_LEN = 64
-const DEFAULT_PROVIDERS = ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]
+const DEFAULT_PROVIDERS = ["xingchi", "reviewer", "reviewer-plan", "coder"]
 
 function hex8(n) {
   const s = n.toString(16)

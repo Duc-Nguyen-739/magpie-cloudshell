@@ -205,12 +205,20 @@ mâu thuẫn với file này, tài liệu chính thức thắng — và hãy nó
   gồm `User-Agent`/`originator`/`version`; `routing=order` không xoay key,
   `limit-rest=both` + `limit-rest-cap=5m`; máy mới được
   `scripts/setup-xingchi-provider.sh` tạo record, key tự dán qua `login.sh xingchi`).
-  Ba provider Xingchi tách key theo vai `xingchi-reviewer` (Xingchi Reviewer),
-  `xingchi-reviewer-plan` (Xingchi Reviewer Plan), `xingchi-coder` (Xingchi Coder)
+  Ba provider Xingchi tách key theo vai `reviewer` (`name=Reviewer`),
+  `reviewer-plan` (`name=Reviewer Plan`), `coder` (`name=Coder`)
   do `scripts/setup-xingchi-role-providers.sh` tạo/đồng bộ (mỗi provider 1 API key
-  riêng, key tạm riêng và `off` tới khi dán key thật bằng `login.sh <provider-id>`;
-  chỉ nối vào ladder của `review`/`reviewplan`/`coder` với `stays=session` khi chạy
-  `--wire-groups` — `finish.sh`/`plugins.sh` không reset ladder). Chi tiết:
+  riêng, icon `openai`, model `gpt-6.1-sol` ghim Responses API + tier `ultrafast`,
+  key tạm riêng và `off` tới khi dán key thật bằng `login.sh reviewer` /
+  `login.sh reviewer-plan` / `login.sh coder` — `login.sh` cũng nhận alias id cũ;
+  máy còn id cũ `xingchi-reviewer`/`xingchi-reviewer-plan`/`xingchi-coder` được tự
+  migrate bằng `magpie provider set <id-cũ> id=<id-mới>` giữ key và tham chiếu group;
+  chỉ nối vào ladder của `review`/`reviewplan`/`coder` — provider vai đứng đầu
+  `members` + nằm trong `fast`, không nằm `ultra`, `stays=session` — khi chạy
+  `--wire-groups`, còn `finish.sh`/`plugins.sh` không reset ladder). Middleware
+  `xingchi-cache-key` mặc định áp cho `xingchi` + 3 provider vai mới
+  (`reviewer`, `reviewer-plan`, `coder`) và script cài tự migrate `options.providers`
+  khỏi 3 id cũ. Chi tiết:
   [`docs/xingchi-role-providers.md`](docs/xingchi-role-providers.md).
   `omni` và `keyruo` cũng bật: relay kiểu Codex CLI, chỉ Responses API + header
   `codex_cli_rs/0.167.0` (`originator`, `version`), model `gpt-6.3-astra`; máy mới được

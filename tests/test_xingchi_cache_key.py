@@ -26,7 +26,7 @@ import { pathToFileURL } from 'node:url'
 const mwFile = process.argv[1]
 const mod = await import(pathToFileURL(path.resolve(mwFile)).href)
 const { onProvider } = mod
-const ALL_PROVS = ['xingchi', 'xingchi-reviewer', 'xingchi-reviewer-plan', 'xingchi-coder']
+const ALL_PROVS = ['xingchi', 'reviewer', 'reviewer-plan', 'coder']
 if (typeof onProvider !== 'function') throw new Error('missing onProvider export')
 
 const failures = []
@@ -89,8 +89,8 @@ check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', {})) !== undefin
 for (const rp of ALL_PROVS) {
   check(onProvider(mkBody('ses_root', 'brief ' + rp), ctxFor(rp, {})) !== undefined, 'default options apply to ' + rp)
 }
-const revA = onProvider(mkBody('ses_root', 'brief A decision_id=1'), ctxFor('xingchi-reviewer', {}))
-check(revA && revA.prompt_cache_key === a1.prompt_cache_key, 'xingchi-reviewer with default options hashes like xingchi')
+const revA = onProvider(mkBody('ses_root', 'brief A decision_id=1'), ctxFor('reviewer', {}))
+check(revA && revA.prompt_cache_key === a1.prompt_cache_key, 'reviewer with default options hashes like xingchi')
 
 // 7. /compact skip
 check(onProvider(mkBody('ses_root', 'brief'), ctxFor('xingchi', {}, { path: '/v1/responses/compact' })) === undefined, '/compact must pass through')
@@ -138,7 +138,7 @@ class XingchiCacheKeyTests(unittest.TestCase):
         self.assertNotIn("main", pkg)
         self.assertNotIn("exports", pkg)
         self.assertEqual(pkg["magpie"]["middleware"], "./xingchi-cache-key.middleware.js")
-        self.assertEqual(pkg["magpie"]["options"], {"enabled": True, "providers": ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]})
+        self.assertEqual(pkg["magpie"]["options"], {"enabled": True, "providers": ["xingchi", "reviewer", "reviewer-plan", "coder"]})
         self.assertTrue(MW_JS.is_file())
         text = MW_JS.read_text(encoding="utf-8")
         self.assertIn("export function onProvider(", text)
@@ -206,7 +206,7 @@ class XingchiCacheKeyTests(unittest.TestCase):
             data = json.loads(conf_file.read_text(encoding="utf-8"))
             entries = [e for e in data["plugins"] if e.get("spec") == str(dest)]
             self.assertEqual(len(entries), 1)
-            self.assertEqual(entries[0].get("options"), {"enabled": True, "providers": ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder"]})
+            self.assertEqual(entries[0].get("options"), {"enabled": True, "providers": ["xingchi", "reviewer", "reviewer-plan", "coder"]})
             self.assertTrue((dest / "xingchi-cache-key.middleware.js").is_file())
 
             # 2. Chạy lại idempotent: vẫn đúng 1 entry, không nhân đôi
@@ -229,6 +229,22 @@ class XingchiCacheKeyTests(unittest.TestCase):
             self.assertEqual(run_script().returncode, 0)
             self.assertEqual(run_script("--check").returncode, 0)
             self.assertEqual(mw_copy.read_text(encoding="utf-8"), MW_JS.read_text(encoding="utf-8"))
+
+            # 5. Options cũ còn id xingchi-reviewer... -> --check báo lỗi -> script migrate sang id mới
+            legacy_opts = json.dumps({
+                "enabled": True,
+                "providers": ["xingchi", "xingchi-reviewer", "xingchi-reviewer-plan", "xingchi-coder", "my-extra"],
+            }, separators=(",", ":"))
+            subprocess.run(
+                [magpie_bin, "plugin", "options", str(dest), legacy_opts],
+                env=env, check=True, capture_output=True,
+            )
+            self.assertNotEqual(run_script("--check").returncode, 0)
+            self.assertEqual(run_script().returncode, 0)
+            self.assertEqual(run_script("--check").returncode, 0)
+            data5 = json.loads(conf_file.read_text(encoding="utf-8"))
+            opts5 = [e for e in data5["plugins"] if e.get("spec") == str(dest)][0]["options"]
+            self.assertEqual(opts5["providers"], ["xingchi", "reviewer", "reviewer-plan", "coder", "my-extra"])
 
         after = real_conf.read_bytes() if real_conf.exists() else None
         self.assertEqual(before, after, "test must never modify the real ~/.config/magpie/plugins.json")
